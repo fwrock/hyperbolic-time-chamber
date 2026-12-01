@@ -132,4 +132,80 @@ class ProgressiveSourceSafetySpec extends TestKit(ActorSystem("ProgressiveSource
       f.manager.expectNoMessage(100.millis)
     }
   }
+
+  "JSON preparation" should "hold future input without creating actors and reuse the prepared source after admission" in {
+    val f = new Fixture(false)
+    f.indexed()
+    f.loader ! PrepareActorsForTickRange(0L, 10L)
+    f.manager.expectMsg(TickRangePrepared("test", 0L, 10L))
+    f.creator.expectNoMessage(100.millis)
+    f.pool.expectNoMessage(100.millis)
+    // The prepared chunk and its open cursor must suffice; reopening this path would fail.
+    Files.delete(f.path)
+    f.loader ! LoadActorsForTickRange(0L, 10L)
+    val first = f.creator.expectMsgType[CreateActorsEvent](5.seconds)
+    val second = f.pool.expectMsgType[CreateActorsEvent](5.seconds)
+    f.ack(f.creator, first)
+    f.manager.expectNoMessage(100.millis)
+    f.ack(f.pool, second)
+    f.manager.expectMsg(TickRangeLoadedEvent("test", 0L, 10L, 2L))
+  }
+
+  it should "round-trip the preparation protocol through the configured cluster serializer" in {
+    val codec = org.apache.pekko.serialization.SerializationExtension(system)
+    val request = PrepareActorsForTickRange(10001L, 20001L)
+    codec.deserialize(codec.serialize(request).get, classOf[PrepareActorsForTickRange]).get shouldBe request
+    val ready = TickRangePrepared("source", 10001L, 20001L)
+    codec.deserialize(codec.serialize(ready).get, classOf[TickRangePrepared]).get shouldBe ready
+  }
+
+  it should "discard a different prepared range and load the requested cohort exactly once" in {
+    val f = new Fixture(false)
+    f.indexed()
+    f.loader ! PrepareActorsForTickRange(0L, 10L)
+    f.manager.expectMsg(TickRangePrepared("test", 0L, 10L))
+    f.loader ! LoadActorsForTickRange(11L, 100L)
+    val event = f.creator.expectMsgType[CreateActorsEvent](5.seconds)
+    event.actors.map(_.actor.id) shouldBe List(3L)
+    f.ack(f.creator, event)
+    f.manager.expectMsg(TickRangeLoadedEvent("test", 11L, 100L, 1L))
+    f.pool.expectNoMessage(100.millis)
+  }
+
+  it should "accept a demand that arrives before asynchronous preparation completes" in {
+    val f = new Fixture(false)
+    f.indexed()
+    f.loader ! PrepareActorsForTickRange(0L, 100L)
+    f.loader ! LoadActorsForTickRange(0L, 100L)
+    f.manager.expectMsg(TickRangePrepared("test", 0L, 100L))
+    val first = f.creator.expectMsgType[CreateActorsEvent](5.seconds)
+    first.actors.map(_.actor.id) shouldBe List(1L, 3L)
+    val second = f.pool.expectMsgType[CreateActorsEvent](5.seconds)
+    f.ack(f.creator, first)
+    f.ack(f.pool, second)
+    f.manager.expectMsg(TickRangeLoadedEvent("test", 0L, 100L, 3L))
+    f.manager.expectNoMessage(100.millis)
+  }
+
+  it should "continue past a bounded prepared chunk without skipping or duplicating records" in {
+    val f = new Fixture(false)
+    val rows = (1L to 700L).map(id => (id, 0L, "LoadBalancedDistributed")).toList
+    // Await the original index before rebuilding it for the expanded fixture.
+    f.indexed()
+    write(f.path, false, rows)
+    f.loader ! BuildTickIndex()
+    f.manager.expectMsgType[TickIndexBuiltEvent](10.seconds).totalActors shouldBe 700
+    f.loader ! PrepareActorsForTickRange(0L, 10L)
+    f.manager.expectMsg(TickRangePrepared("test", 0L, 10L))
+    f.loader ! LoadActorsForTickRange(0L, 10L)
+    var ids = Vector.empty[Long]
+    while (ids.size < rows.size) {
+      val batch = f.creator.expectMsgType[CreateActorsEvent](5.seconds)
+      ids ++= batch.actors.map(_.actor.id)
+      f.ack(f.creator, batch)
+    }
+    ids.sorted shouldBe (1L to 700L).toVector
+    f.manager.expectMsg(TickRangeLoadedEvent("test", 0L, 10L, 700L))
+    f.creator.expectNoMessage(100.millis)
+  }
 }

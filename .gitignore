@@ -40,6 +40,7 @@ build/
 !**/src/test/**/build/
 
 scripts/*
+!scripts/engine_service.py
 !scripts/scenario/
 scripts/scenario/*
 !scripts/scenario/validate_balancing_traffic.py
@@ -247,6 +248,10 @@ crash.log
 /artifacts/
 !scripts/scenario/audit_sumo_memory.py
 !scripts/scenario/build_outcome_report.py
+!scripts/report_storage.py
+!scripts/tests/
+scripts/tests/*
+!scripts/tests/test_report_storage.py
 
 # Retain the reviewed research reports without checking in temporary analysis views.
 !/docs/reports/

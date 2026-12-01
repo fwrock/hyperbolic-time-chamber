@@ -157,18 +157,21 @@ class SimulationBaseActorReportBufferSpec extends AnyFlatSpec with Matchers with
     reporter.expectNoMessage(100.millis)
   }
 
-  "mirrored reports" should "commit both destinations only after GVT covers their event" in {
+  "mirrored reports" should "release live output only after GVT without using the Kafka actor mailbox" in {
     val tm = TestProbe()
     val reporter = TestProbe()
     val kafka = TestProbe()
     val actor = newActor(TimeManagerTypeEnum.TIME_WARP, tm, reporter, Map(ReportTypeEnum.kafka -> kafka.ref))
     actor.underlyingActor.mirror = true
+    val live = core.actor.manager.report.LiveReportOutput(system)
+    val before = live.offered.get()
     actor ! interaction(1L, 101L, 1L)
     reporter.expectNoMessage(100.millis)
     kafka.expectNoMessage(100.millis)
+    live.offered.get() shouldBe before
     actor ! SpontaneousEvent(tick = 2L, actorRef = tm.ref, gvt = Some(2L))
     reporter.expectMsgType[ReportEvent].data shouldBe 1L
-    kafka.expectMsgType[ReportEvent].data shouldBe 1L
+    live.offered.get() shouldBe before + 1L
     reporter.expectNoMessage(100.millis)
     kafka.expectNoMessage(100.millis)
   }

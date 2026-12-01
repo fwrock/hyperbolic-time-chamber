@@ -350,7 +350,7 @@ abstract class SimulationBaseActor[T <: BaseState](
   // undoes has already reported data for a branch that turns out never to have happened — silently,
   // since nothing about rollbackTo touches the reporter pipeline. Only ever populated when
   // isTimeWarp (see report(event)), so this stays empty and unused for conservative-mode actors.
-  private final case class BufferedReport(event: ReportEvent, target: ActorRef, eventSeq: Long)
+  private final case class BufferedReport(event: ReportEvent, target: ActorRef, eventSeq: Long, live: Boolean = false)
   private val reportBuffer: mutable.ArrayBuffer[BufferedReport] = mutable.ArrayBuffer.empty
 
   /** Coast-forward reconstructs a surviving prefix without repeating its external effects.
@@ -2231,7 +2231,8 @@ abstract class SimulationBaseActor[T <: BaseState](
     val selected = Option(state).flatMap(s => Option(s.getReporterType)).getOrElse(cachedDefaultReportType)
     if (usesConservativeRuntime && migrationRequest.nonEmpty) {
       val defaultTarget = if (defaultReportsEnabled) available.get(selected).orElse(available.get(cachedDefaultReportType)).toVector else Vector.empty
-      val targets = if (runtimeBorn) (defaultTarget ++ available.get(ReportTypeEnum.kafka)).distinct else Vector.empty
+      val targets = if (runtimeBorn) defaultTarget.filterNot(ref => available.get(ReportTypeEnum.kafka).contains(ref)) else Vector.empty
+      if (runtimeBorn) available.get(ReportTypeEnum.kafka).foreach(ref => reportToTarget(event, ref))
       currentTimeManager ! PublishConservativePlacement(runtimeEpoch.get, migrationRequest.get, targets.map(nodeLocalTarget), event)
       return
     }
@@ -2274,6 +2275,9 @@ abstract class SimulationBaseActor[T <: BaseState](
   private lazy val cachedDefaultReportType: ReportTypeEnum =
     try ReportTypeEnum.valueOf(config.getString("htc.report-manager.default-strategy"))
     catch { case _: Exception => ReportTypeEnum.valueOf("csv") }
+
+  protected lazy val linkFlowReporter: ReportTypeEnum =
+    ReportTypeEnum.valueOf(core.api.SimulatorSettingsRegistry.getString("htc.report-manager.link-flow-strategy", config))
 
   private lazy val defaultReportsEnabled: Boolean =
     !config.hasPath("htc.report-manager.default-enabled") || config.getBoolean("htc.report-manager.default-enabled")
@@ -2339,6 +2343,12 @@ abstract class SimulationBaseActor[T <: BaseState](
   private def reportToTarget(event: ReportEvent, router: ActorRef): Unit = {
     require(horizonReporting.forall(_ == event.tick), "horizon report has a different timestamp")
     if (isReplaying) return
+    if (Option(reporters).flatMap(_.get(ReportTypeEnum.kafka)).contains(router)) {
+      // Speculative states must not escape, but committed visualization never holds a tick receipt.
+      if (isTimeWarp) reportBuffer += BufferedReport(event, router, currentEventSeq, live = true)
+      else core.actor.manager.report.LiveReportOutput(context.system).offer(event)
+      return
+    }
     val target = nodeLocalTarget(router)
     if (directScope.nonEmpty) directScope.get.reports += DirectReport(target, event)
     else if (usesConservativeRuntime && runtimeEpoch.nonEmpty) currentTimeManager ! PublishConservativeReport(target, event)
@@ -2364,7 +2374,8 @@ abstract class SimulationBaseActor[T <: BaseState](
         ready.foreach {
           case buffered =>
             if (buffered.event.label != null) ActorMetrics.reportFlushed.labels(buffered.event.label).inc()
-            accountedCoordinator match {
+            if (buffered.live) core.actor.manager.report.LiveReportOutput(context.system).offer(buffered.event)
+            else accountedCoordinator match {
               case Some(_) if usesConservativeRuntime => currentTimeManager ! PublishConservativeReport(buffered.target, buffered.event)
               case Some(_) if distributedRuntime => currentTimeManager ! PublishCommittedReport(buffered.target, buffered.event)
               case Some(coordinator) => coordinator ! PublishCommittedReport(buffered.target, buffered.event)
@@ -2416,9 +2427,8 @@ abstract class SimulationBaseActor[T <: BaseState](
   /** Reports to the default strategy (e.g. Parquet) and mirrors the same payload to the `kafka`
     * reporter for live consumers (htc-play), if and only if `kafka` is present in
     * `htc.report-manager.enabled-strategies`. No-op mirror otherwise — see
-    * [[reportToSpecificReporter]]. `KafkaReportData`/`KafkaPublisher` are themselves fail-safe if
-    * Redpanda is unreachable, so this call never affects simulation correctness or liveness
-    * regardless of whether Redpanda is configured, running, or reachable.
+    * [[reportToSpecificReporter]]. Live admission is bounded and lossy; it never creates
+    * a runtime receipt or a disk write. Replay reads the authoritative Parquet output.
     */
   protected def reportMirrored(data: Any, label: String = null): Unit = {
     report(data = data, label = label)

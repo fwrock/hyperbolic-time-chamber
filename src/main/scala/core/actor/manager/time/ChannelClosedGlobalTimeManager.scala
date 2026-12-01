@@ -58,6 +58,7 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
   private var migrationResumeNanos = 0L
   private var lastMetricTick: Option[Tick] = None
   private var lastTickBroadcastNanos = 0L
+  private var inputWaitStartedNanos = 0L
 
   protected def simulationMetrics: SimulationMetricSet = SimulationMetrics
   protected lazy val nodeLocalScheduling: Boolean = {
@@ -182,6 +183,11 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
       loadedThrough = event.readyUpToTick
       if (loadedThrough == Long.MaxValue) inputClosed = true
       loadingRequested = false
+      if (inputWaitStartedNanos != 0L) {
+        core.metrics.core.ProgressiveLoadingMetrics.blockedWaitDurationSeconds
+          .observe((System.nanoTime() - inputWaitStartedNanos) / 1e9)
+        inputWaitStartedNanos = 0L
+      }
       if (!started) maybeStart()
       else if (phase == WaitingInput) collect()
     }
@@ -297,6 +303,7 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
     require(producer.nonEmpty && !loadingRequested, "overlapping input request")
     phase = WaitingInput
     loadingRequested = true
+    if (started) inputWaitStartedNanos = System.nanoTime()
     producer.get ! TickWindowRequest(from, Math.addExact(from, lookAhead))
   }
   private def maybeStart(): Unit = if (!started && pendingStart.nonEmpty && workers.size == expectedWorkers &&

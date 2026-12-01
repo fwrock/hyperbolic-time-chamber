@@ -85,6 +85,11 @@ class ProgressiveLoadDataManager(
   private var currentLoadToTick: Tick = 0L
 
   private var loadInFlight = false
+  private var preparationRange: Option[(Tick, Tick)] = None
+  private var pendingPreparation = List.empty[String]
+  private val preparingSources = mutable.Set.empty[String]
+  private var windowStartedNanos = 0L
+  private lazy val prefetchEnabled = config.getBoolean("htc.progressive-load.prefetch-enabled")
 
   private val sourceMaxTicks = mutable.Map[String, Tick]()
 
@@ -164,6 +169,10 @@ class ProgressiveLoadDataManager(
     case event: TickIndexBuiltEvent                           => handleTickIndexBuilt(event)
     case event: TickWindowRequest                              => handleTickWindowRequest(event)
     case event: TickRangeLoadedEvent                           => handleTickRangeLoaded(event)
+    case event: TickRangePrepared if !sourceFailed =>
+      if (preparationRange.contains(event.fromTick -> event.toTick) &&
+        loaders.get(event.sourceId).contains(sender()) && preparingSources.remove(event.sourceId))
+        startPreparedSources()
     case event: FinishCreationEvent                            => handleFinishCreation(event)
     case event: FinishLoadDataEvent                             => handleSourceFinished(event)
     case _: StopSimulationEvent                                 => handleStopSimulation()
@@ -412,6 +421,9 @@ class ProgressiveLoadDataManager(
 
   private def processTickWindowRequest(request: TickWindowRequest): Unit = {
     pendingWindowRequest = None
+    preparationRange = None
+    pendingPreparation = Nil
+    preparingSources.clear()
 
     val fromTick = loadedUpToTick + 1
     val maxHorizon = request.horizonTick
@@ -436,6 +448,7 @@ class ProgressiveLoadDataManager(
 
     require(windowTiming.isEmpty, "overlapping progressive load stopwatches")
     windowTiming = Some(ExecutionTimingMetrics.timers.start(TimedOperation.ProgressiveLoad))
+    windowStartedNanos = System.nanoTime()
     val toTick = calculateAdaptiveHorizon(fromTick, maxHorizon)
 
     logDebug(
@@ -541,6 +554,30 @@ class ProgressiveLoadDataManager(
           pendingWindowRequest = None
           processTickWindowRequest(pending)
       }
+      if (!loadInFlight) prepareNextWindow()
+    }
+  }
+
+  private def prepareNextWindow(): Unit = {
+    if (!prefetchEnabled || allSourcesFullyLoaded || optimisticRequester.nonEmpty || sourceFailed ||
+      loadedUpToTick >= Long.MaxValue - maxLookAheadTicks - 1L) return
+    val from = loadedUpToTick + 1L
+    val to = calculateAdaptiveHorizon(from, from + maxLookAheadTicks)
+    preparationRange = Some(from -> to)
+    preparingSources.clear()
+    // At most one bounded chunk per JSON source; SQLite already selects indexed ranges directly.
+    pendingPreparation = loaders.keysIterator.filter(id =>
+      loaderSources(id).dataSource.sourceType == core.enumeration.DataSourceTypeEnum.json &&
+        sourceMaxTicks.get(id).exists(_ >= from)).toList.sorted
+    startPreparedSources()
+  }
+
+  private def startPreparedSources(): Unit = preparationRange.foreach { case (from, to) =>
+    while (pendingPreparation.nonEmpty && preparingSources.size < LOAD_BATCH_SIZE) {
+      val id = pendingPreparation.head
+      pendingPreparation = pendingPreparation.tail
+      preparingSources.add(id)
+      loaders(id) ! PrepareActorsForTickRange(from, to)
     }
   }
 
@@ -621,6 +658,10 @@ class ProgressiveLoadDataManager(
     */
   private def notifyTimeManagerReady(readyUpToTick: Tick, actorsCreated: Long): Unit = {
     windowTiming.foreach(_.stop()); windowTiming = None
+    if (windowStartedNanos != 0L) {
+      ProgressiveLoadingMetrics.windowLoadDurationSeconds.observe((System.nanoTime() - windowStartedNanos) / 1e9)
+      windowStartedNanos = 0L
+    }
     ProgressiveLoadingMetrics.progressiveLoadedUpToTick.set(readyUpToTick.toDouble)
     ProgressiveLoadingMetrics.progressiveWindowsLoaded.inc()
     optimisticWindow match {

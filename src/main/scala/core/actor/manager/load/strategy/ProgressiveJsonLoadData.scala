@@ -67,6 +67,15 @@ class ProgressiveJsonLoadData(private val properties: Properties)
   private var pendingActorsSent = 0
   private var pendingActorsRead = 0 // before the partial filter; the tick index counts these
   private var failed = false
+  private val ownedStreams = java.util.concurrent.ConcurrentHashMap.newKeySet[InputStream]()
+  private val stopped = new java.util.concurrent.atomic.AtomicBoolean(false)
+  private var preparing: Option[PrepareActorsForTickRange] = None
+  private var prepared: Option[PreparedJsonRange] = None
+  private lazy val prepareChunkSize = {
+    val size = config.getInt("htc.progressive-load.prefetch-chunk-size")
+    require(size > 0 && size <= CHUNK_SIZE, "progressive prefetch chunk must fit one source chunk")
+    size
+  }
 
   override def preRestart(reason: Throwable, message: Option[Any]): Unit = {
     Option(managerRef).foreach(_ ! ProgressiveSourceFailed(sourceId, s"loader restarted: ${reason.getMessage}"))
@@ -89,6 +98,14 @@ class ProgressiveJsonLoadData(private val properties: Properties)
     case _: BuildTickIndex             => buildTickIndexAsync()
     case event: TickIndexBuiltEvent    => handleTickIndexBuilt(event)
     case event: LoadActorsForTickRange => handleLoadForTickRange(event)
+    case event: PrepareActorsForTickRange => prepareRange(event)
+    case result: PreparedJsonRange =>
+      require(preparing.contains(result.request), "unexpected prepared JSON input")
+      preparing = None
+      core.metrics.core.ProgressiveLoadingMetrics.preparedRecords.inc(result.actors.size.toDouble)
+      managerRef ! TickRangePrepared(sourceId, result.request.fromTick, result.request.toTick)
+      if (activeRequest != null) usePreparedOrOpen(result)
+      else prepared = Some(result)
     case FileChunkReady(actors, done)  => handleFileChunkReady(actors, done)
     case event: FinishCreationEvent    => handleFinishCreation(event)
     case CloseAndFinish()              => finishLoading()
@@ -168,12 +185,67 @@ class ProgressiveJsonLoadData(private val properties: Properties)
     pendingActorsRead = 0
     streamExhausted = false
 
+    prepared match {
+      case Some(result) =>
+        prepared = None
+        usePreparedOrOpen(result)
+      case None if preparing.nonEmpty => ()
+      case None => openActiveRange()
+    }
+  }
+
+  private def openOwnedStream(path: String): InputStream = {
+    val stream = new BufferedInputStream(new FileInputStream(new File(path)))
+    ownedStreams.add(stream)
+    if (stopped.get()) { closeOwnedStream(stream); throw new java.io.IOException("loader stopped") }
+    stream
+  }
+
+  private def closeOwnedStream(stream: InputStream): Unit = {
+    scala.util.Try(stream.close())
+    ownedStreams.remove(stream)
+    ()
+  }
+
+  private def prepareRange(request: PrepareActorsForTickRange): Unit = {
+    if (activeRequest != null || preparing.nonEmpty || prepared.nonEmpty || fullyConsumed ||
+      lightIndex == null || TickIndexUtil.countActorsInRange(lightIndex.tickCounts, request.fromTick, request.toTick) == 0) {
+      managerRef ! TickRangePrepared(sourceId, request.fromTick, request.toTick)
+      return
+    }
+    preparing = Some(request)
+    val path = sourceFilePath
+    val id = sourceId
+    val size = prepareChunkSize
+    Future {
+      val stream = openOwnedStream(path)
+      try {
+        val iter = JsonStreamingUtil.createParser(stream)._2
+        val (actors, done) = TickIndexUtil.readMatchingChunk(iter, request.fromTick, request.toTick, size)
+        PreparedJsonRange(request, stream, iter, actors, done)
+      } catch { case scala.util.control.NonFatal(e) => closeOwnedStream(stream); throw e }
+    }.recover { case scala.util.control.NonFatal(e) => ProgressiveSourceFailed(id, s"prepare: ${e.getMessage}") }.pipeTo(self)
+  }
+
+  private def usePreparedOrOpen(result: PreparedJsonRange): Unit = {
+    if (result.request.fromTick == activeRequest.fromTick && result.request.toTick == activeRequest.toTick) {
+      core.metrics.core.ProgressiveLoadingMetrics.preparedChunksUsed.inc()
+      activeInputStream = result.stream
+      activeIterator = result.iter
+      handleFileChunkReady(result.actors, result.done)
+    } else {
+      closeOwnedStream(result.stream)
+      openActiveRange()
+    }
+  }
+
+  private def openActiveRange(): Unit = {
     val path = sourceFilePath
     val id = sourceId
     Future {
-      val stream = new BufferedInputStream(new FileInputStream(new File(path)))
+      val stream = openOwnedStream(path)
       try JsonStreamOpened(stream, JsonStreamingUtil.createParser(stream)._2)
-      catch { case scala.util.control.NonFatal(e) => stream.close(); throw e }
+      catch { case scala.util.control.NonFatal(e) => closeOwnedStream(stream); throw e }
     }.recover { case scala.util.control.NonFatal(e) => ProgressiveSourceFailed(id, s"open: ${e.getMessage}") }.pipeTo(self)
   }
 
@@ -273,8 +345,7 @@ class ProgressiveJsonLoadData(private val properties: Properties)
     */
   private def closeStreamAndReport(): Unit = {
     if (activeInputStream != null) {
-      try activeInputStream.close()
-      catch { case _: Exception => }
+      closeOwnedStream(activeInputStream)
       activeInputStream = null
       activeIterator = null
     }
@@ -309,8 +380,7 @@ class ProgressiveJsonLoadData(private val properties: Properties)
     )
 
     if (activeInputStream != null) {
-      try activeInputStream.close()
-      catch { case _: Exception => }
+      closeOwnedStream(activeInputStream)
       activeInputStream = null
       activeIterator = null
     }
@@ -326,13 +396,17 @@ class ProgressiveJsonLoadData(private val properties: Properties)
   }
 
   override def postStop(): Unit = {
-    if (activeInputStream != null) scala.util.Try(activeInputStream.close())
+    stopped.set(true)
+    val streams = ownedStreams.iterator()
+    while (streams.hasNext) closeOwnedStream(streams.next())
     super.postStop()
   }
 }
 
 private[strategy] case class ProgressiveIndexReady(index: LightTickIndex)
 private[strategy] case class JsonStreamOpened(stream: InputStream, iter: Iterator[ActorSimulation])
+private[strategy] case class PreparedJsonRange(request: PrepareActorsForTickRange, stream: InputStream,
+  iter: Iterator[ActorSimulation], actors: List[ActorSimulation], done: Boolean)
 
 /** Internal message: a chunk of actors was read from the file.
   */

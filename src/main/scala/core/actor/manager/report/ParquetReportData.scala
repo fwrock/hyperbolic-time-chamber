@@ -26,9 +26,9 @@ import scala.collection.mutable
   * is closed (and the Parquet footer is written) in postStop(), ensuring readable files even on
   * graceful shutdown.
   *
-  * Compression codec is configurable via `htc.report-manager.parquet.compression`: snappy (default)
-  * — fast, moderate ratio; good for GCS / HDFS zstd — better ratio, tunable level; good for
-  * long-term storage gzip — maximum ratio, slow; included for compatibility uncompressed — no
+  * Compression codec is configurable via `htc.report-manager.parquet.compression`: snappy
+  * — fast, moderate ratio; zstd (default) — tunable level; good for
+  * long-term storage; gzip — included for compatibility; uncompressed — no
   * compression, maximum write throughput
   *
   * Schema (flat, queryable with Spark / DuckDB / AWS Athena): entity_id STRING tick INT64
@@ -90,7 +90,7 @@ class ParquetReportData(
 
   private val compressionCodecName: String =
     try config.getString("htc.report-manager.parquet.compression")
-    catch { case _: Exception => "snappy" }
+    catch { case _: Exception => "zstd" }
 
   private val batchSize: Int =
     try config.getInt("htc.report-manager.parquet.batch-size")
@@ -102,7 +102,7 @@ class ParquetReportData(
 
   private val zstdLevel: Int =
     try config.getInt("htc.report-manager.parquet.zstd-level")
-    catch { case _: Exception => 6 }
+    catch { case _: Exception => 3 }
 
   private val codec: CompressionCodecName = compressionCodecName match {
     case "snappy"       => CompressionCodecName.SNAPPY
@@ -138,6 +138,8 @@ class ParquetReportData(
   private var writer: ParquetWriter[GenericRecord] = _
   private var currentFilePath: String = _
   private var flushCount: Long = 0L
+  // AvroParquetWriter consumes fields synchronously; no record escapes a write call.
+  private lazy val record = new GenericData.Record(SCHEMA)
 
   private def getOrCreateWriter(): ParquetWriter[GenericRecord] = {
     if (writer == null) {
@@ -187,12 +189,13 @@ class ParquetReportData(
   private def flushBuffer(): Unit = {
     if (buffer.isEmpty) return
     val sid = simulationId
+    val timing = core.metrics.core.ExecutionTimingMetrics.timers.start(core.metrics.core.TimedOperation.ParquetBatchWrite)
+    var failed = true
 
     try {
       val w = getOrCreateWriter()
       buffer.foreach {
         event =>
-          val record = new GenericData.Record(SCHEMA)
           record.put("entity_id", Option(event.entityId).getOrElse(""))
           record.put("tick", event.tick)
           record.put("real_time_ms", System.currentTimeMillis())
@@ -214,12 +217,13 @@ class ParquetReportData(
       if (flushCount % 50 == 0)
         logInfo(s"Wrote ${buffer.size} events to $currentFilePath (total flushes: $flushCount)")
       buffer.clear()
+      failed = false
     } catch {
       case e: Exception =>
         logError(s"Failed to write Parquet report: ${e.getMessage}", e)
         closeWriter()
         throw e
-    }
+    } finally timing.stop(failed)
   }
 
   override protected def flushCommittedReports(): scala.concurrent.Future[Unit] = {

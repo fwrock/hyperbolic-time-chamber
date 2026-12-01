@@ -45,7 +45,12 @@ class ConservativeEmptyInputWindowSpec extends AnyFlatSpec with Matchers with Be
     producer.expectNoMessage(100.millis)
     workers.last.send(global, ConservativeReady(rounds.head, None, 0))
     producer.expectMsg(TickWindowRequest(10001L, 20001L))
+    val beforeWaits = core.metrics.core.ProgressiveLoadingMetrics.blockedWaitDurationSeconds.collect()
+      .get(0).samples.stream().filter(s => s.name.endsWith("_count")).findFirst().get().value
     producer.send(global, TickWindowReady(20001L, 0L))
+    val afterWaits = core.metrics.core.ProgressiveLoadingMetrics.blockedWaitDurationSeconds.collect()
+      .get(0).samples.stream().filter(s => s.name.endsWith("_count")).findFirst().get().value
+    afterWaits shouldBe (beforeWaits + 1.0)
     workers.foreach { w =>
       val request = w.expectMsgType[CollectConservativeReady]
       w.send(global, ConservativeReady(request.round, None, 0))

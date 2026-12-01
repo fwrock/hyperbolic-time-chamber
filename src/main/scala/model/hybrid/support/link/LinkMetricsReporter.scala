@@ -87,25 +87,35 @@ class LinkMetricsReporter(
     val state   = getLinkStateFn()
     val secondsPerTick = if (state.isMicroMode) state.microTimeStep * state.microTicksPerGlobalTick else 1.0
     val running = state.totalVehicles
-    val halting = if (state.isMicroMode)
-      state.vehiclesByLane.valuesIterator.map(_.count(_.velocity <= 0.1)).sum
-    else 0
+    var halting = 0
+    var speedSum = 0.0
+    var speedCount = 0
+    if (state.isMicroMode) {
+      val vehicles = state.vehiclesByLane.valuesIterator.flatMap(_.iterator)
+      while (vehicles.hasNext) {
+        val vehicle = vehicles.next()
+        if (vehicle.velocity <= 0.1) halting += 1
+        speedSum += vehicle.velocity
+        speedCount += 1
+      }
+    }
     val meanSpeed = if (state.isMicroMode) {
-      val all = state.vehiclesByLane.valuesIterator.flatMap(_.iterator).toVector
-      if (all.nonEmpty) all.map(_.velocity).sum / all.size else 0.0
+      if (speedCount > 0) speedSum / speedCount else 0.0
     } else state.currentSpeed
     val freeSpeedMps = if (state.isMicroMode) state.freeSpeed / 3.6 else state.freeSpeed
     val meanSpeedRelative = if (freeSpeedMps > 0) meanSpeed / freeSpeedMps else 0.0
     // Registration sets can have a different traversal order after replay; floating sums must not.
     val vehicleIds        = getRegisteredVehicleIdsFn().toVector.sorted
-    val meanTravelTime =
-      if (vehicleIds.nonEmpty)
-        vehicleIds.map(id => math.max(0L, tick - getVehicleEntryTickFn(id).getOrElse(tick)).toDouble * secondsPerTick).sum / vehicleIds.size
-      else 0.0
-    val meanWaitingTime =
-      if (vehicleIds.nonEmpty)
-        vehicleIds.map(id => getVehicleWaitingSecondsFn(id)).sum / vehicleIds.size
-      else 0.0
+    var travelTimeSum = 0.0
+    var waitingTimeSum = 0.0
+    val ids = vehicleIds.iterator
+    while (ids.hasNext) {
+      val id = ids.next()
+      travelTimeSum += math.max(0L, tick - getVehicleEntryTickFn(id).getOrElse(tick)).toDouble * secondsPerTick
+      waitingTimeSum += getVehicleWaitingSecondsFn(id)
+    }
+    val meanTravelTime = if (vehicleIds.nonEmpty) travelTimeSum / vehicleIds.size else 0.0
+    val meanWaitingTime = if (vehicleIds.nonEmpty) waitingTimeSum / vehicleIds.size else 0.0
     val waiting = math.max(0L, cumulativeLoadedVehicles - cumulativeLoaded).toInt
     reportFn(
       Map(
@@ -139,7 +149,7 @@ class LinkMetricsReporter(
   def emitMicroExitWaits(tick: Tick): Unit = {
     val state = getLinkStateFn()
     state.vehiclesByLane.toVector.sortBy(_._1).foreach { case (lane, vehicles) =>
-      vehicles.filter(_.pendingExitTick.exists(_ < tick)).foreach { vehicle =>
+      vehicles.iterator.filter(_.pendingExitTick.exists(_ < tick)).foreach { vehicle =>
         reportFn(Map("car_id" -> vehicle.actorId.toString, "link_id" -> entityIdFn(),
           "position" -> vehicle.position, "velocity" -> 0.0, "lane" -> lane,
           "vehicle_length" -> vehicle.vehicleLength, "exit_tick" -> vehicle.pendingExitTick.get,

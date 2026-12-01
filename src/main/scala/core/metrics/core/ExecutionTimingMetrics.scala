@@ -11,6 +11,7 @@ enum TimedOperation(val label: String) {
   case SimulationLoad extends TimedOperation("simulation_load")
   case ProgressiveIndex extends TimedOperation("progressive_index")
   case ProgressiveLoad extends TimedOperation("progressive_load")
+  case ParquetBatchWrite extends TimedOperation("parquet_batch_write")
   case SimulationLoop extends TimedOperation("simulation_loop")
   case TimeManagerSynchronization extends TimedOperation("time_manager_synchronization")
   case LoadBalance extends TimedOperation("load_balance")

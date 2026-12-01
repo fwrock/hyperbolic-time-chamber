@@ -1,10 +1,10 @@
 package org.interscity.htc.model.hybrid.util.cache
 
 import org.apache.kafka.clients.consumer.{ ConsumerConfig, KafkaConsumer }
-import org.apache.kafka.clients.producer.{ KafkaProducer, ProducerConfig, ProducerRecord }
-import org.apache.kafka.common.serialization.{ StringDeserializer, StringSerializer }
+import org.apache.kafka.common.serialization.{ StringDeserializer }
 import org.interscity.htc.core.util.JsonUtil
 import org.interscity.htc.core.kafka.KafkaTopicNaming
+import org.interscity.htc.core.kafka.BestEffortKafkaPublisher
 import org.interscity.htc.model.hybrid.entity.state.model.DynamicLinkCost
 
 import java.util
@@ -24,7 +24,7 @@ import scala.util.{ Failure, Success, Try }
   *
   * Benefits:
   *   - Sub-microsecond local reads during route calculation
-  *   - Automatic replay and fault tolerance via Kafka
+  *   - Best-effort asynchronous publication with bounded memory
   *   - Scales to millions of links with minimal overhead
   *   - Realistic lag simulation (traffic info is never 100% current)
   */
@@ -34,18 +34,9 @@ class KafkaCacheStrategy(implicit ec: ExecutionContext) extends WeightCacheStrat
 
   private val TOPIC_NAME = KafkaTopicNaming.Routing.DynamicCosts
 
-  private lazy val producer: KafkaProducer[String, String] = {
-    val props = new JavaProperties()
-    props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaBootstrapServers)
-    props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, classOf[StringSerializer].getName)
-    props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, classOf[StringSerializer].getName)
-    props.put(ProducerConfig.ACKS_CONFIG, "1")
-    props.put(ProducerConfig.RETRIES_CONFIG, "3")
-    props.put(ProducerConfig.LINGER_MS_CONFIG, "5")
-    props.put(ProducerConfig.COMPRESSION_TYPE_CONFIG, "snappy")
-
-    new KafkaProducer[String, String](props)
-  }
+  private lazy val publisher = new BestEffortKafkaPublisher(1024, 4L * 1024 * 1024,
+    java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(200),
+    () => BestEffortKafkaPublisher.kafka(kafkaBootstrapServers), name = "routing-costs")
 
   // Kafka consumer for receiving cost updates
   private lazy val consumer: KafkaConsumer[String, String] = {
@@ -92,22 +83,12 @@ class KafkaCacheStrategy(implicit ec: ExecutionContext) extends WeightCacheStrat
 
   override def publishCost(cost: DynamicLinkCost, ttlSeconds: Int): Try[Unit] =
     Try {
-      val costJson = JsonUtil.toJson(cost)
-      val record = new ProducerRecord[String, String](TOPIC_NAME, cost.linkId.toString, costJson)
-
-      producer.send(
-        record,
-        (metadata, exception) =>
-          if (exception != null) {
-            System.err.println(
-              s"Failed to publish cost for link ${cost.linkId}: ${exception.getMessage}"
-            )
-          } else {
-            publishCount += 1
-          }
-      )
-
+      // Route computation always reads local state, even when broker metadata is unavailable.
       localCache.put(cost.linkId.toString, cost)
+      val costJson = JsonUtil.toJson(cost)
+      if (publisher.offer(BestEffortKafkaPublisher.Record(TOPIC_NAME, cost.linkId.toString,
+          costJson.getBytes(java.nio.charset.StandardCharsets.UTF_8)))) publishCount += 1
+      ()
     }
 
   override def getCost(linkId: String): Option[DynamicLinkCost] =
@@ -180,7 +161,7 @@ class KafkaCacheStrategy(implicit ec: ExecutionContext) extends WeightCacheStrat
       } finally
         try {
           consumer.close()
-          producer.close()
+          publisher.close()
         } catch {
           case e: Exception =>
             System.err.println(s"Error closing Kafka clients: ${e.getMessage}")

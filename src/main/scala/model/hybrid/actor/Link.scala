@@ -415,7 +415,7 @@ class Link(
     metricsReporter.ensureSummaryTick(currentTick)
     logDebug(s"Vehicle ${event.actorRefId} entering link (mode=${state.simulationMode})")
     reportToSpecificReporter(
-      ReportTypeEnum.clickhouse,
+      linkFlowReporter,
       VehicleLinkFlowData(
         linkId = getEntityId, eventType = (if (state.mesoCapacity.nonEmpty) "entry_request" else "enter"), vehicleId = event.actorRefId.toString,
         actorType = data.actorType.toString, actorCreationType = data.actorCreationType.toString,
@@ -443,7 +443,7 @@ class Link(
     }
     val vehiclesRemaining = math.max(0, state.registered.size - (if (wasRegistered) 1 else 0))
     reportToSpecificReporter(
-      ReportTypeEnum.clickhouse,
+      linkFlowReporter,
       VehicleLinkFlowData(
         linkId = getEntityId, eventType = (if (state.mesoCapacity.nonEmpty) "leave_request" else "leave"), vehicleId = event.actorRefId.toString,
         actorType = data.actorType.toString, actorCreationType = data.actorCreationType.toString,

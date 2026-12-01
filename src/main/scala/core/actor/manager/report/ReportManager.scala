@@ -69,7 +69,8 @@ class ReportManager(
   }
 
   private def collectReportSinks(): Unit = if (pendingNodes.isEmpty) {
-    pendingRouters = reporters.values.toSet
+    // Live output has neither a delivery receipt nor a final drain obligation.
+    pendingRouters = reporters.iterator.collect { case (kind, ref) if kind != ReportTypeEnum.kafka => ref }.toSet
     if (pendingRouters.isEmpty) finishStop()
     else pendingRouters.foreach(_ ! GetRoutees)
   }
@@ -149,9 +150,12 @@ class ReportManager(
   }
 
   protected def createReportData(reportType: ReportTypeEnum): ActorRef = {
+    val live = reportType == ReportTypeEnum.kafka
     val totalInstances =
-      Some(config.getInt(s"htc.report-manager.$reportType.number-of-instances")).getOrElse(8)
-    val maxInstancesPerNode = Some(
+      if (live) scala.util.Try(Cluster(context.system).state.members.count(_.status == MemberStatus.Up)).getOrElse(1).max(1)
+      else Some(config.getInt(s"htc.report-manager.$reportType.number-of-instances")).getOrElse(8)
+    // Every publishing JVM needs its run identity even when durable sinks live elsewhere.
+    val maxInstancesPerNode = if (live) 1 else Some(
       config.getInt(s"htc.report-manager.$reportType.number-of-instances-per-node")
     ).getOrElse(8)
     val reporterProps = Props(reportType.clazz, getSelfProxy, startRealTime, reportRun.simulationId, reportRun.scenarioId)

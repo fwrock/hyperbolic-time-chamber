@@ -29,6 +29,37 @@ class LinkMetricsRollbackSpec extends AnyFlatSpec with Matchers {
     summaries.head("time") shouldBe 35.4
   }
 
+  it should "match the previous averages exactly for large heterogeneous cohorts" in {
+    import model.hybrid.entity.state.enumeration.SimulationModeEnum
+    import model.hybrid.entity.state.model.VehicleInLane
+    import scala.collection.mutable
+    val random = new scala.util.Random(42L)
+    for (size <- List(0, 1, 128, 1000)) {
+      val vehicles = (1L to size.toLong).map(id =>
+        VehicleInLane(id, "cars", id.toDouble, if (id % 7 == 0) 0.01 else random.nextDouble() * 30, 0, 4.5))
+      val lanes = (0 until 3).map(lane => lane -> mutable.Queue.from(vehicles.filter(_.actorId % 3 == lane))).toMap
+      val state = LinkState(0, from = 1, to = 2, length = 200, lanes = 3,
+        speedLimit = 36, freeSpeed = 36, capacity = 100, simulationMode = SimulationModeEnum.MICRO,
+        microTicksPerGlobalTick = 1, vehiclesByLane = lanes)
+      val entries = vehicles.map(v => v.actorId -> (v.actorId % 100)).toMap
+      val waits = vehicles.map(v => v.actorId -> (if (v.actorId % 2 == 0) 1e-14 else random.nextDouble() * 1000)).toMap
+      val ids = random.shuffle(vehicles.map(_.actorId)).toVector
+      val sorted = ids.sorted
+      val all = lanes.valuesIterator.flatMap(_.iterator).toVector
+      val speed = if (all.nonEmpty) all.map(_.velocity).sum / all.size else 0.0
+      val travel = if (sorted.nonEmpty) sorted.map(id => math.max(0L, 354L - entries(id)).toDouble * 0.1).sum / sorted.size else 0.0
+      val waiting = if (sorted.nonEmpty) sorted.map(waits).sum / sorted.size else 0.0
+      var result = Map.empty[String, Any]
+      val reporter = new LinkMetricsReporter((data, _) => result = data, () => "7", () => 354L,
+        60, 10, () => state, id => entries.get(id), id => waits(id), () => ids, _ => ())
+      reporter.emitSumoSummaryStep(354L)
+      result("meanSpeed") shouldBe speed
+      result("meanTravelTime") shouldBe travel
+      result("meanWaitingTime") shouldBe waiting
+      result("halting") shouldBe all.count(_.velocity <= 0.1)
+    }
+  }
+
   "Link reporting state" should "restore cumulative and current-tick counts before replaying undone entries and exits" in {
     var state = LinkState(0L, from = 1L, to = 2L, length = 200.0, lanes = 1,
       speedLimit = 10.0, capacity = 100.0, freeSpeed = 10.0)

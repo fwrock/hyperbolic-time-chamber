@@ -19,6 +19,11 @@ import io.prometheus.client.{Counter, Gauge, Histogram}
   */
 object ProgressiveLoadingMetrics {
 
+  val preparedRecords: Counter = Counter.build().name("htc_progressive_prepared_records_total")
+    .help("Raw source records prepared ahead of a progressive frontier").register()
+  val preparedChunksUsed: Counter = Counter.build().name("htc_progressive_prepared_chunks_used_total")
+    .help("Prepared source chunks reused by an authorized progressive window").register()
+
   val progressiveActorsCreated: Counter = Counter
     .build()
     .name("htc_progressive_actors_created_total")

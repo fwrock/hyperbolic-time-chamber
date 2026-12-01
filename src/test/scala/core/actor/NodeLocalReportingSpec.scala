@@ -33,8 +33,10 @@ class NodeLocalReportingSpec extends AnyFlatSpec with Matchers with BeforeAndAft
 
   private class LP(props: Properties) extends SimulationBaseActor[ReportingState](props) {
     def ready: Boolean = recoveryFinished
-    override protected def onHorizonFinalization(horizon: Long): Unit =
+    override protected def onHorizonFinalization(horizon: Long): Unit = {
       report(Map("observed_tick" -> currentTick), "horizon")
+      reportToSpecificReporter(ReportTypeEnum.kafka, Map("observed_tick" -> currentTick), "horizon")
+    }
     override def actSpontaneous(event: SpontaneousEvent): Unit = onFinishSpontaneous(Some(100L))
   }
 
@@ -52,6 +54,7 @@ class NodeLocalReportingSpec extends AnyFlatSpec with Matchers with BeforeAndAft
     identity += 1L
     val global = TestProbe(s"global-$identity"); val owner = TestProbe(s"owner-$identity"); val localSink = TestProbe(s"localSink-$identity"); val creator = TestProbe(s"creator-$identity")
     val router = TestProbe(if (poolNamed) s"${core.util.ManagerConstantsUtil.POOL_REPORT_DATA_ACTOR_NAME_PREFIX}-parquet-$identity" else s"plain-sink-$identity")
+    val kafka = TestProbe(s"unresponsive-kafka-$identity")
     router.setAutoPilot((sender, message) => {
       message match {
         case GetRoutees => sender ! Routees(Vector(ActorRefRoutee(localSink.ref)))
@@ -67,11 +70,11 @@ class NodeLocalReportingSpec extends AnyFlatSpec with Matchers with BeforeAndAft
     val policy = TimeManagerTypeEnum.DISCRETE_EVENT
     val props = Properties(entityId = identity.toString, actorType = CreationTypeEnum.PoolDistributed,
       runtimeCoordinator = Some(global.ref), defaultTimeManagerType = policy,
-      timeManagers = mutable.Map(policy -> owner.ref), reporters = mutable.Map(ReportTypeEnum.parquet -> router.ref))
+      timeManagers = mutable.Map(policy -> owner.ref), reporters = mutable.Map(ReportTypeEnum.parquet -> router.ref, ReportTypeEnum.kafka -> kafka.ref))
     val lp = TestActorRef(new LP(props), identity.toString)
     creator.awaitAssert(lp.underlyingActor.ready shouldBe true, 5.seconds, 10.millis)
     lp ! InitializeEvent(identity.toString, creator.ref, InitializeData(ReportingState(), "test", creator.ref,
-      mutable.Map(ReportTypeEnum.parquet -> router.ref), timeManagers = mutable.Map(policy -> owner.ref),
+      mutable.Map(ReportTypeEnum.parquet -> router.ref, ReportTypeEnum.kafka -> kafka.ref), timeManagers = mutable.Map(policy -> owner.ref),
       runtimeCoordinator = Some(global.ref)))
     global.expectMsgType[JoinRuntime]
     global.send(lp, RuntimeJoined("epoch", global.ref, owner.ref, distributed = false))
@@ -91,6 +94,8 @@ class NodeLocalReportingSpec extends AnyFlatSpec with Matchers with BeforeAndAft
     owner.send(lp, RetireConservativeProcess(2L, true, Some(10L)))
     val published = owner.expectMsgType[PublishConservativeReport]
     owner.expectMsg(ConservativeProcessRetired(2L))
+    kafka.expectNoMessage(50.millis)
+    owner.expectNoMessage(50.millis)
     (published.target, router, localSink)
   }
 
