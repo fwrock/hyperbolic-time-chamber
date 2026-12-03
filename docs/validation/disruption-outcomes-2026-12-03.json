@@ -1,0 +1,863 @@
+{
+  "checkedAt": "2026-12-03T16:09:51.122372+00:00",
+  "version": "3.16.1",
+  "jarSha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+  "engineImplementationCommit": "32db4ed",
+  "engineValidationCommit": "3c09dec",
+  "checks": {
+    "fullScalaTests": 2091,
+    "finalTargetedScalaTests": 83,
+    "nativeSimulatorRuns": 60,
+    "pilotPreparationAndAnalysisPythonTests": 15,
+    "uiDisruptionTests": 7,
+    "uiI18nTests": 6,
+    "uiReportNodeTests": 7,
+    "uiReportPythonTests": 4,
+    "uiProductionBuild": true
+  },
+  "nativeMeso": [
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 30,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "closure",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 31,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "slowdown",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "blocked",
+      "arrival_tick": 70,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 50,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "return",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "measuredWaitTicks": 0,
+      "removedActivities": 1,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "skip",
+      "arrival_tick": 79,
+      "distance": 600.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "measuredWaitTicks": 0,
+      "removedActivities": 1,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "no-route",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 9,
+      "first_link": 7,
+      "first_exit": 69,
+      "measuredWaitTicks": 30,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-enter",
+      "arrival_tick": 69,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 50,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-reroute",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 31,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-wait",
+      "arrival_tick": 58,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 39,
+      "measuredWaitTicks": 9,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-unknown",
+      "arrival_tick": 79,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 60,
+      "measuredWaitTicks": 10,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-cooldown",
+      "arrival_tick": 130,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 111,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-changed",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 3,
+      "first_link": 7,
+      "first_exit": 69,
+      "measuredWaitTicks": 15,
+      "removedActivities": 0,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-plan-once",
+      "arrival_tick": 51,
+      "distance": 200.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 51,
+      "measuredWaitTicks": 0,
+      "removedActivities": 1,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-horizon",
+      "censoredWaitTicks": 229,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "terminal-walk",
+      "distance": 400.0,
+      "completedTrips": 1,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 30,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "closure",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 31,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "slowdown",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "blocked",
+      "arrival_tick": 70,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 50,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "return",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "measuredWaitTicks": 0,
+      "removedActivities": 1,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "skip",
+      "arrival_tick": 41,
+      "distance": 200.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "measuredWaitTicks": 0,
+      "removedActivities": 1,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "no-route",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 9,
+      "first_link": 5,
+      "first_exit": 69,
+      "measuredWaitTicks": 30,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-enter",
+      "arrival_tick": 69,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 50,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-reroute",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 31,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-wait",
+      "arrival_tick": 58,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 39,
+      "measuredWaitTicks": 9,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-unknown",
+      "arrival_tick": 79,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 60,
+      "measuredWaitTicks": 10,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-cooldown",
+      "arrival_tick": 130,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 111,
+      "measuredWaitTicks": 0,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-changed",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 3,
+      "first_link": 5,
+      "first_exit": 69,
+      "measuredWaitTicks": 15,
+      "removedActivities": 0,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-plan-once",
+      "arrival_tick": 51,
+      "distance": 200.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 51,
+      "measuredWaitTicks": 0,
+      "removedActivities": 1,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "offer-horizon",
+      "censoredWaitTicks": 229,
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "terminal-walk",
+      "distance": 400.0,
+      "completedTrips": 1,
+      "namespace": "mobility",
+      "accounted": false
+    }
+  ],
+  "nativeMicroPhysics": [
+    {
+      "mode": "block",
+      "passed": true,
+      "micro_updates": 46,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "hybrid"
+    },
+    {
+      "mode": "overlap",
+      "passed": true,
+      "micro_updates": 34,
+      "avoidance_changes": 0,
+      "emergency_brakes": 1,
+      "namespace": "hybrid"
+    },
+    {
+      "mode": "mobil",
+      "passed": true,
+      "micro_updates": 19,
+      "avoidance_changes": 1,
+      "emergency_brakes": 0,
+      "namespace": "hybrid"
+    },
+    {
+      "mode": "lc2013",
+      "passed": true,
+      "micro_updates": 19,
+      "avoidance_changes": 1,
+      "emergency_brakes": 0,
+      "namespace": "hybrid"
+    },
+    {
+      "mode": "slow",
+      "passed": true,
+      "micro_updates": 74,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "hybrid"
+    },
+    {
+      "mode": "queued-closure",
+      "passed": true,
+      "micro_updates": 38,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "hybrid"
+    },
+    {
+      "mode": "person",
+      "passed": true,
+      "micro_updates": 40,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "hybrid"
+    },
+    {
+      "mode": "block",
+      "passed": true,
+      "micro_updates": 46,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "mobility"
+    },
+    {
+      "mode": "overlap",
+      "passed": true,
+      "micro_updates": 34,
+      "avoidance_changes": 0,
+      "emergency_brakes": 1,
+      "namespace": "mobility"
+    },
+    {
+      "mode": "mobil",
+      "passed": true,
+      "micro_updates": 19,
+      "avoidance_changes": 1,
+      "emergency_brakes": 0,
+      "namespace": "mobility"
+    },
+    {
+      "mode": "lc2013",
+      "passed": true,
+      "micro_updates": 19,
+      "avoidance_changes": 1,
+      "emergency_brakes": 0,
+      "namespace": "mobility"
+    },
+    {
+      "mode": "slow",
+      "passed": true,
+      "micro_updates": 74,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "mobility"
+    },
+    {
+      "mode": "queued-closure",
+      "passed": true,
+      "micro_updates": 38,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "mobility"
+    },
+    {
+      "mode": "person",
+      "passed": true,
+      "micro_updates": 40,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "mobility"
+    }
+  ],
+  "nativeMicroEntryDecisions": [
+    {
+      "mode": "enter",
+      "passed": true,
+      "actions": [
+        "Enter"
+      ],
+      "offers": 1,
+      "interruptions": 0,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-hybrid-enter",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "mode": "reroute",
+      "passed": true,
+      "actions": [
+        "Reroute"
+      ],
+      "offers": 1,
+      "interruptions": 0,
+      "micro_entries": 0,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-hybrid-reroute",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "mode": "wait",
+      "passed": true,
+      "actions": [
+        "Wait"
+      ],
+      "offers": 1,
+      "interruptions": 0,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-hybrid-wait",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "mode": "unknown",
+      "passed": true,
+      "actions": [
+        "Wait",
+        "Wait",
+        "Enter"
+      ],
+      "offers": 3,
+      "interruptions": 0,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-hybrid-unknown",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "mode": "changed",
+      "passed": true,
+      "actions": [
+        "Enter",
+        "Enter"
+      ],
+      "offers": 2,
+      "interruptions": 3,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-hybrid-changed",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "mode": "partial",
+      "passed": true,
+      "actions": [
+        "Enter"
+      ],
+      "offers": 1,
+      "interruptions": 0,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-hybrid-partial",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "mode": "enter",
+      "passed": true,
+      "actions": [
+        "Enter"
+      ],
+      "offers": 1,
+      "interruptions": 0,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-mobility-enter",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "mode": "reroute",
+      "passed": true,
+      "actions": [
+        "Reroute"
+      ],
+      "offers": 1,
+      "interruptions": 0,
+      "micro_entries": 0,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-mobility-reroute",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "mode": "wait",
+      "passed": true,
+      "actions": [
+        "Wait"
+      ],
+      "offers": 1,
+      "interruptions": 0,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-mobility-wait",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "mode": "unknown",
+      "passed": true,
+      "actions": [
+        "Wait",
+        "Wait",
+        "Enter"
+      ],
+      "offers": 3,
+      "interruptions": 0,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-mobility-unknown",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "mode": "changed",
+      "passed": true,
+      "actions": [
+        "Enter",
+        "Enter"
+      ],
+      "offers": 2,
+      "interruptions": 3,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-mobility-changed",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "mobility",
+      "accounted": false
+    },
+    {
+      "mode": "partial",
+      "passed": true,
+      "actions": [
+        "Enter"
+      ],
+      "offers": 1,
+      "interruptions": 0,
+      "micro_entries": 1,
+      "total_distance": 400.0,
+      "first_link": 5,
+      "artifact_root": "/home/dean/workspace/phd/htc-platform/tmp/disruption-outcomes-20261203/micro-entry/run-mobility-partial",
+      "jar_sha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830",
+      "namespace": "mobility",
+      "accounted": false
+    }
+  ],
+  "terminalPlanAudit": {
+    "mismatchPersons": 67,
+    "inputRecords": 67,
+    "terminalKinds": {
+      "WalkLeg": 67
+    },
+    "samples": [
+      {
+        "id": "1565655",
+        "cutIndex": 4,
+        "planLength": 7,
+        "terminalKind": "WalkLeg",
+        "cutActivity": {
+          "kind": "Activity",
+          "activityType": "shop",
+          "nodeId": 280827,
+          "endTime": {
+            "kind": "AtTick",
+            "tick": 100427
+          }
+        },
+        "schedule": {
+          "completedTrips": 1,
+          "distanceMeters": 2356.163822710962
+        }
+      },
+      {
+        "id": "1565922",
+        "cutIndex": 10,
+        "planLength": 13,
+        "terminalKind": "WalkLeg",
+        "cutActivity": {
+          "kind": "Activity",
+          "activityType": "home",
+          "nodeId": 279098,
+          "endTime": {
+            "kind": "AtTick",
+            "tick": 96438
+          }
+        },
+        "schedule": {
+          "completedTrips": 4,
+          "distanceMeters": 37791.29379149867
+        }
+      },
+      {
+        "id": "1566111",
+        "cutIndex": 10,
+        "planLength": 13,
+        "terminalKind": "WalkLeg",
+        "cutActivity": {
+          "kind": "Activity",
+          "activityType": "home",
+          "nodeId": 402012,
+          "endTime": {
+            "kind": "AtTick",
+            "tick": 95898
+          }
+        },
+        "schedule": {
+          "completedTrips": 4,
+          "distanceMeters": 46965.50281980637
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Native checks use bounded single-JVM conservative scenarios in both namespaces.",
+    "Full Scala suite preceded the final report-only horizon-state refinement; the final targeted suite and all native checks use the final JAR.",
+    "The separate Beluga four-worker paired 1% experiment must complete its own reconciliation before new scientific results are published."
+  ],
+  "nativeRecoveryHorizon": [
+    {
+      "namespace": "hybrid",
+      "mode": "recovery-horizon",
+      "passed": true,
+      "waits": [
+        {
+          "scope": "recovery",
+          "person_id": "14",
+          "outcome": "horizon",
+          "tick": 240,
+          "horizon_truncated": true,
+          "seconds_per_tick": 1.0,
+          "disruption_metrics_version": 1,
+          "vehicle_id": 13,
+          "duration_ticks": 227,
+          "link_id": null,
+          "end_tick": 240,
+          "begin_tick": 13,
+          "duration_seconds": 227.0
+        }
+      ],
+      "jarSha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830"
+    },
+    {
+      "namespace": "mobility",
+      "mode": "recovery-horizon",
+      "passed": true,
+      "waits": [
+        {
+          "scope": "recovery",
+          "person_id": "14",
+          "outcome": "horizon",
+          "tick": 240,
+          "horizon_truncated": true,
+          "seconds_per_tick": 1.0,
+          "disruption_metrics_version": 1,
+          "vehicle_id": 13,
+          "duration_ticks": 227,
+          "link_id": null,
+          "end_tick": 240,
+          "begin_tick": 13,
+          "duration_seconds": 227.0
+        }
+      ],
+      "jarSha256": "d83303335b2ec9faa9cb3c1d59206e4e4b07d79f653f1fa17eafdc8c2859d830"
+    }
+  ],
+  "canonicalRecoveryHorizonCases": [
+    {
+      "passed": true,
+      "mode": "no-route-horizon",
+      "censoredWaitTicks": 227,
+      "namespace": "hybrid",
+      "accounted": false
+    },
+    {
+      "passed": true,
+      "mode": "no-route-horizon",
+      "censoredWaitTicks": 227,
+      "namespace": "mobility",
+      "accounted": false
+    }
+  ]
+}

@@ -496,3 +496,13 @@ Schedule completion now credits a completed final leg even when schedule
 truncation removed the following Activity. Previously, a terminal walk's trip
 metrics were emitted but its distance/trip count were absent from daily totals.
 Unfinished walking distance remains uncredited.
+
+
+The 3.16.1 artifact passed 2,091 Scala tests, 83 final targeted tests and 60 native
+simulator checks: 32 MESO, 14 physical MICRO, 12 MICRO entry decisions, and two
+additional Person recovery waits censored at the horizon. Both namespaces passed.
+The terminal-walk fixture credits exactly 400 m and one trip after truncation;
+entry/recovery horizon fixtures report only elapsed waiting (229/227 seconds).
+See [retained validation](validation/disruption-outcomes-2026-12-03.json).
+To reproduce the new branches, run the MESO harness with
+`--modes terminal-walk offer-horizon no-route-horizon` and a fresh output directory.

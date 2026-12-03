@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 MODES = ("baseline", "closure", "slowdown", "blocked", "return", "skip", "no-route",
-         "offer-enter", "offer-reroute", "offer-wait", "offer-unknown", "offer-cooldown", "offer-changed", "offer-plan-once", "offer-horizon", "terminal-walk")
+         "offer-enter", "offer-reroute", "offer-wait", "offer-unknown", "offer-cooldown", "offer-changed", "offer-plan-once", "offer-horizon", "terminal-walk", "no-route-horizon")
 
 
 def read(path):
@@ -65,6 +65,8 @@ def prepare(generator, root, namespace, mode, first_link=None):
         person["disruptionPolicy"].update(response="Continue", reconsiderAfterTicks=5)
     if mode == "offer-plan-once":
         person["disruptionPolicy"].update(response="SkipActivity", acceptableDelayTicks=30)
+    if mode == "no-route-horizon":
+        person["disruptionPolicy"]["reconsiderAfterTicks"] = 300
     if mode == "offer-horizon":
         person["disruptionPolicy"].update(response="Wait", maximumWaitTicks=1000, reconsiderAfterTicks=300)
     if mode == "terminal-walk":
@@ -82,8 +84,8 @@ def prepare(generator, root, namespace, mode, first_link=None):
             event = {"id": "flood", "cause": "Flood", "beginTick": 15, "endTick": 35,
                      "speedFactor": 0.5 if mode != "blocked" else 1.0,
                      "blockPassage": mode == "blocked"}
-        if (mode == "closure" and link["id"] == first_link) or (mode == "no-route" and state["from"] == 1):
-            event = {"id": "block", "cause": "Roadblock", "beginTick": 0, "endTick": 45, "closeEntry": True}
+        if (mode == "closure" and link["id"] == first_link) or (mode in ("no-route", "no-route-horizon") and state["from"] == 1):
+            event = {"id": "block", "cause": "Roadblock", "beginTick": 0, "endTick": 1000 if mode == "no-route-horizon" else 45, "closeEntry": True}
         if event:
             state["disruptions"] = [event]
         if mode.startswith("offer-") and (link["id"] == first_link or (mode == "offer-cooldown" and state["from"] == 1)):
@@ -136,6 +138,11 @@ def validate(root, mode, baseline=None):
     for wait in waits:
         assert wait["duration_ticks"] == wait["end_tick"] - wait["begin_tick"] >= 0, wait
         assert wait["duration_seconds"] == wait["duration_ticks"], wait
+    if mode == "no-route-horizon":
+        censored = [w for w in waits if w["horizon_truncated"]]
+        assert len(censored) == 1 and censored[0]["scope"] == "recovery" and censored[0]["end_tick"] == 240, censored
+        assert censored[0]["duration_ticks"] > 0 and not any(d.get("event_type") == "schedule_complete" for d in data)
+        return {"passed": True, "mode": mode, "censoredWaitTicks": censored[0]["duration_ticks"]}
     if mode == "offer-horizon":
         assert len(waits) == 1 and waits[0]["horizon_truncated"] and waits[0]["end_tick"] == 240, waits
         assert waits[0]["duration_ticks"] > 0 and not any(d.get("event_type") == "schedule_complete" for d in data)
