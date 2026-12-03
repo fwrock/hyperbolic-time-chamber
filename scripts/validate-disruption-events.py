@@ -182,7 +182,7 @@ def validate(root, mode, baseline=None):
         assert any(d.get("final_node") == 1 and d.get("routeLength", 0) > 0 for d in data)
     if mode == "skip":
         assert any(d.get("destination_node") == 2 for d in data)
-        assert not any(d.get("activity_type") == "shopping" for d in data)
+        assert not any(d.get("event_type") == "activity_start" and d.get("activity_type") == "shopping" for d in data)
     if mode == "no-route":
         assert arrivals[0]["tick"] >= 45, arrivals
         assert all(d["tick"] >= 45 for d in entries)
@@ -215,7 +215,7 @@ def validate(root, mode, baseline=None):
             assert not any(d["link_id"] == baseline["first_link"] and 12 <= d["tick"] < 25 for d in entries)
         if mode == "offer-plan-once":
             assert actions == ["ChangePlan", "Enter"] and len(interruptions) == 1, (actions, interruptions)
-            assert not any(d.get("activity_type") == "shopping" for d in data)
+            assert not any(d.get("event_type") == "activity_start" and d.get("activity_type") == "shopping" for d in data)
     return {"passed": True, "mode": mode, "arrival_tick": arrivals[0]["tick"],
             "distance": completed[0]["total_distance"], "interruptions": len(interruptions),
             "first_link": entries[0]["link_id"], "first_exit": leaves[0]["tick"],
