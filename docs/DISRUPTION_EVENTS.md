@@ -465,3 +465,34 @@ physical distance assertion remains exact. Other MICRO entry cases complete
 
 See [release evidence](validation/htc-3.16.0-release-2026-12-03.json) for the
 exact JAR hash, final Scala suite result, outcomes and retained artifact paths.
+
+## Measured outcomes (3.16.1)
+
+`person_trip_started` now carries `disruption_metrics_version=1`. For a run whose
+trip starts all carry this marker, absent wait/removal events mean measured zero;
+older runs have unavailable outcome measurements.
+
+`disruption_wait_interval` reports actual `begin_tick`, `end_tick`,
+`duration_ticks`, `duration_seconds` and `seconds_per_tick`, with Person and
+vehicle IDs. Scope `entry` covers an applied Car entry Wait until its actual
+resumption; scope `recovery` covers the Person's wait between an interrupted
+vehicle journey and its next physical recovery departure. Reconsideration
+intervals are recorded separately and do not overlap. Open intervals live in
+checkpointed state. Horizon finalization reports only elapsed waiting with
+`horizon_truncated=true` and outcome `horizon`; it does not predict clearance or
+change model state. Completed intervals have outcome `resumed`.
+
+`disruption_activity_removed` records each actual plan edit with response
+`ReturnToOrigin` (canceled activity) or `SkipActivity` (skipped activity). Repeated
+entry offers that do not edit the plan produce no extra removal events. These
+counts describe executed edits, rather than policy selections or Car mirrors.
+
+Prometheus exposes `htc_disruption_wait_seconds` (histogram labeled by bounded
+`scope`/`outcome`) and `htc_disruption_removed_activities_total` (counter by
+`response`). As with existing metrics, process counters are separate from audited
+committed-run totals; absent series are unavailable.
+
+Schedule completion now credits a completed final leg even when schedule
+truncation removed the following Activity. Previously, a terminal walk's trip
+metrics were emitted but its distance/trip count were absent from daily totals.
+Unfinished walking distance remains uncredited.

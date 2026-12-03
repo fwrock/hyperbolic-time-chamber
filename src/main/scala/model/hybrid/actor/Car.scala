@@ -44,6 +44,7 @@ class Car(
     copied.pendingEntryOffer = s.pendingEntryOffer
     copied.entryOfferConsent = s.entryOfferConsent
     copied.entryReconsiderTick = s.entryReconsiderTick
+    copied.disruptionWait = s.disruptionWait
     copied.disruptionControlled = s.disruptionControlled
     copied.disruptionDecisionPending = s.disruptionDecisionPending
     copied.disruptionRecoveryActive = s.disruptionRecoveryActive
@@ -317,7 +318,8 @@ class Car(
     state.deactivateMicroMode()
   }
 
-  override protected def onHorizonFinalization(horizon: Tick): Unit =
+  override protected def onHorizonFinalization(horizon: Tick): Unit = {
+    entryDecisionHandler.finalizeWait(horizon)
     if (state.status != Finished && state.status != model.hybrid.entity.state.enumeration.MovableStatusEnum.Parked &&
       state.startTick <= horizon)
       model.hybrid.support.JourneyHorizonReporter.report("car", getEntityId,
@@ -327,6 +329,8 @@ class Car(
         (data, label) => report(data, label),
         if (journeyReporter.sumoDepartTick.nonEmpty) state.journey.secondsPerTick else core.util.SimulationClock.current.secondsPerTick,
         scheduledDeparture=Some(getTripStartTick.getOrElse(state.startTick)))
+
+  }
 
   override def actSpontaneous(event: SpontaneousEvent): Unit = {
     if (state == null || state.status == Parked) {

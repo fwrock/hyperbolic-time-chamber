@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 MODES = ("baseline", "closure", "slowdown", "blocked", "return", "skip", "no-route",
-         "offer-enter", "offer-reroute", "offer-wait", "offer-unknown", "offer-cooldown", "offer-changed", "offer-plan-once")
+         "offer-enter", "offer-reroute", "offer-wait", "offer-unknown", "offer-cooldown", "offer-changed", "offer-plan-once", "offer-horizon", "terminal-walk")
 
 
 def read(path):
@@ -65,6 +65,13 @@ def prepare(generator, root, namespace, mode, first_link=None):
         person["disruptionPolicy"].update(response="Continue", reconsiderAfterTicks=5)
     if mode == "offer-plan-once":
         person["disruptionPolicy"].update(response="SkipActivity", acceptableDelayTicks=30)
+    if mode == "offer-horizon":
+        person["disruptionPolicy"].update(response="Wait", maximumWaitTicks=1000, reconsiderAfterTicks=300)
+    if mode == "terminal-walk":
+        person["originalPlan"] = [person["originalPlan"][0],
+            {"kind": "WalkLeg", "originNodeId": 1, "destinationNodeId": 4},
+            {"kind": "Activity", "activityType": "work", "nodeId": 4,
+             "endTime": {"kind": "AtTick", "tick": 1000}}]
     write(path, people)
     path = root / "data/links_0.json"
     links = read(path)
@@ -113,7 +120,8 @@ def prepare(generator, root, namespace, mode, first_link=None):
     write(path, links)
     path = root / "simulation.json"
     simulation = read(path)
-    simulation.update(endTick=240, duration=240, timeManagerType="discrete-event")
+    duration = 500 if mode == "terminal-walk" else 240
+    simulation.update(endTick=duration, duration=duration, timeManagerType="discrete-event")
     write(path, simulation)
     return path
 
@@ -123,8 +131,29 @@ def validate(root, mode, baseline=None):
     assert engine["engineCompleted"] and not engine["runtimeFailed"] and not any(engine["engineErrors"]), engine
     rows = reports(root)
     data = [row["data"] for row in rows]
+    waits = [row["data"] for row in rows if row.get("event_type") == "disruption_wait_interval"]
+    removed = [row["data"] for row in rows if row.get("event_type") == "disruption_activity_removed"]
+    for wait in waits:
+        assert wait["duration_ticks"] == wait["end_tick"] - wait["begin_tick"] >= 0, wait
+        assert wait["duration_seconds"] == wait["duration_ticks"], wait
+    if mode == "offer-horizon":
+        assert len(waits) == 1 and waits[0]["horizon_truncated"] and waits[0]["end_tick"] == 240, waits
+        assert waits[0]["duration_ticks"] > 0 and not any(d.get("event_type") == "schedule_complete" for d in data)
+        return {"passed": True, "mode": mode, "censoredWaitTicks": waits[0]["duration_ticks"]}
     completed = [d for d in data if d.get("event_type") == "schedule_complete"]
     assert len(completed) == 1 and completed[0]["total_trips"] == 1, completed
+    if mode == "terminal-walk":
+        trip = [row["data"] for row in rows if row.get("event_type") == "person_trip_metrics"]
+        assert len(trip) == 1 and trip[0]["traveled_distance"] == completed[0]["total_distance"] == 400, (trip, completed)
+        assert any(row.get("event_type") == "person_schedule_truncated" for row in rows)
+        return {"passed": True, "mode": mode, "distance": completed[0]["total_distance"], "completedTrips": 1}
+    if mode in ("return", "skip", "offer-plan-once"):
+        assert len(removed) == 1, removed
+        assert removed[0]["response"] == ("ReturnToOrigin" if mode == "return" else "SkipActivity"), removed
+    else:
+        assert not removed, removed
+    if mode in ("offer-wait", "offer-unknown", "no-route"):
+        assert waits and all(not w["horizon_truncated"] for w in waits), waits
     arrivals = [d for d in data if d.get("event_type") == "trip_completed"]
     assert len(arrivals) == 1, arrivals
     assert not any(d.get("was_teleported") or d.get("vaporized") or d.get("completion_reason") == "teleported" for d in data)
@@ -189,7 +218,8 @@ def validate(root, mode, baseline=None):
             assert not any(d.get("activity_type") == "shopping" for d in data)
     return {"passed": True, "mode": mode, "arrival_tick": arrivals[0]["tick"],
             "distance": completed[0]["total_distance"], "interruptions": len(interruptions),
-            "first_link": entries[0]["link_id"], "first_exit": leaves[0]["tick"]}
+            "first_link": entries[0]["link_id"], "first_exit": leaves[0]["tick"],
+            "measuredWaitTicks": sum(w["duration_ticks"] for w in waits), "removedActivities": len(removed)}
 
 
 def main():
@@ -206,7 +236,7 @@ def main():
     root = args.output_root.resolve()
     root.mkdir(parents=True, exist_ok=False)
     extra = root / "runtime.conf"
-    extra.write_text('htc.runtime.mode="single-node"\nhtc.mobility.link-owned-exit=true\n')
+    extra.write_text('htc.runtime.mode="single-node"\nhtc.mobility.link-owned-exit=true\nhtc.person.truncate-schedule-beyond-duration=true\n')
     if args.accounted:
         with extra.open("a") as stream:
             stream.write('htc.routing.cache-strategy="accounted"\nhtc.routing.accounted.worker-ids=[900001]\n')

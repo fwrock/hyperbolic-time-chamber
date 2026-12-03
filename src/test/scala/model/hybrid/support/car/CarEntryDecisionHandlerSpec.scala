@@ -19,11 +19,12 @@ class CarEntryDecisionHandlerSpec extends AnyFlatSpec with Matchers {
     val offer = LinkEntryOffer(7, 1, 2, observation, 20, 40, EntryOfferToken(501, 10, List("flood"), 0.5, 40))
     val requests = mutable.Buffer.empty[VehicleEntryDecisionRequest]
     val schedules = mutable.Buffer.empty[Long]
+    val reports = mutable.Buffer.empty[(Map[String, Any], String)]
     val finished = mutable.Buffer.empty[(Long, String)]
     val handler = new CarEntryDecisionHandler(() => state, () => tick, () => 501L,
       () => Some((1L, "hybrid.actor.Person", 77L)), () => 4L,
       (_, _, request) => { requests += request; () }, at => { schedules += at; () }, () => (),
-      (node, reason) => { finished += ((node, reason)); () }, (_, _) => ())
+      (node, reason) => { finished += ((node, reason)); () }, (data, label) => { reports += ((data, label)); () })
   }
   "Car entry offers" should "await the Person before committing movement and preserve distance" in {
     val f = new Fixture; f.handler.offered(f.offer)
@@ -47,6 +48,22 @@ class CarEntryDecisionHandlerSpec extends AnyFlatSpec with Matchers {
     f.tick = 30
     f.handler.deferEarlyWake() shouldBe false
     f.state.entryReconsiderTick shouldBe None
+    val intervals = f.reports.filter(_._2 == "disruption_wait_interval")
+    intervals.size shouldBe 1
+    intervals.head._1("duration_ticks") shouldBe 20L
+    intervals.head._1("horizon_truncated") shouldBe false
+    f.handler.deferEarlyWake() shouldBe false
+    f.reports.count(_._2 == "disruption_wait_interval") shouldBe 1
+  }
+  it should "report only elapsed waiting at the horizon without changing simulation state" in {
+    val f = new Fixture; f.handler.offered(f.offer)
+    f.handler.decided(EntryDecision(EntryAction.Wait, EntryDecisionReason.UnknownClearance, Some(100L)))
+    f.handler.finalizeWait(25)
+    val waits = f.reports.filter(_._2 == "disruption_wait_interval")
+    waits.size shouldBe 1
+    waits.head._1("duration_ticks") shouldBe 15L
+    waits.head._1("horizon_truncated") shouldBe true
+    f.state.disruptionWait.map(_.beginTick) shouldBe Some(10L)
   }
   it should "install a detour from the reached node without restarting the trip" in {
     val f = new Fixture; f.handler.offered(f.offer)

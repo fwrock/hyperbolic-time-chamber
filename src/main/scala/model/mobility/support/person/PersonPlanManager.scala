@@ -106,7 +106,12 @@ class PersonPlanManager(
   ): PlanStepResult =
     PlanCursor.advance(state.cursor) match {
       case ScheduleComplete(finalCursor) =>
-        Finished(state.copy(cursor = finalCursor, tripExecution = TripExecutionState.Idle))
+        // Truncation may leave a terminal leg without a following Activity to flush it.
+        val completed = state.tripExecution match {
+          case t: TripExecutionState.Traveling => state.completeTrip(t.accumulatedDistance)
+          case TripExecutionState.Idle => state
+        }
+        Finished(completed.copy(cursor = finalCursor))
 
       case Advanced(next) =>
         next.executed.last match {
@@ -408,7 +413,8 @@ class PersonPlanManager(
           avoided, disruptionRecovery = true)
         reportFn(Map("person_id" -> personId, "origin_node" -> t.physicalNodeId,
           "destination_node" -> destination, "tick" -> currentTick), "person_disruption_journey_started")
-        LegStarted(state.copy(disruptionRetryTick = None, disruptionKnowledge = activeKnowledge,
+        state.disruptionWait.foreach(wait => DisruptionOutcomes.reportWait(wait, currentTick, false, reportFn))
+        LegStarted(state.copy(disruptionRetryTick = None, disruptionWait = None, disruptionKnowledge = activeKnowledge,
           tripExecution = t.copy(legStartTick = currentTick)), None)
       case _ => throw new IllegalStateException("disruption retry without a private-vehicle journey")
     }
@@ -457,6 +463,14 @@ class PersonPlanManager(
         }
       case _ => ()
     }
+    val removed = updated.skippedActivities.drop(state.skippedActivities.size)
+    removed.foreach { activity =>
+      DisruptionOutcomes.removedActivities.labels(response.toString).inc()
+      reportFn(Map("person_id" -> personId, "vehicle_id" -> data.vehicleId,
+        "trip_id" -> t.tripId, "response" -> response.toString,
+        "activity_type" -> activity.activityType, "node_id" -> activity.nodeId,
+        "tick" -> currentTick, "disruption_metrics_version" -> 1), "disruption_activity_removed")
+    }
     if (changedDestination) {
       val current = updated.tripExecution.asInstanceOf[TripExecutionState.Traveling]
       updated = updated.copy(totalDistanceTraveled = updated.totalDistanceTraveled + current.accumulatedDistance,
@@ -466,7 +480,8 @@ class PersonPlanManager(
       "distance" -> data.distanceTraveled, "response" -> response.toString, "tick" -> currentTick), "person_journey_interrupted")
     if (shouldWait) {
       val reconsider = currentTick + state.disruptionPolicy.reconsiderAfterTicks
-      Awaiting(updated.copy(disruptionRetryTick = Some(reconsider)), reconsider)
+      Awaiting(updated.copy(disruptionRetryTick = Some(reconsider),
+        disruptionWait = Some(DisruptionWait(personId, data.vehicleId, "recovery", currentTick))), reconsider)
     } else resumeDisruptedJourney(updated, currentTick)
   }
 

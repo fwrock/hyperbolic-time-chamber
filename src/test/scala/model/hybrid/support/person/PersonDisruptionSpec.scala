@@ -19,7 +19,8 @@ class PersonDisruptionSpec extends AnyFlatSpec with Matchers {
   private val work = Activity("work", 4, AtTick(1000))
   private class Fixture(response: JourneyResponse = JourneyResponse.Reroute) {
     val sent = mutable.Buffer.empty[Any]
-    val report: (Map[String, Any], String) => Unit = (_, _) => ()
+    val reports = mutable.Buffer.empty[(Map[String, Any], String)]
+    val report: (Map[String, Any], String) => Unit = (data, label) => { reports += ((data, label)); () }
     val noop: String => Unit = _ => ()
     val send: (Long, String, Any, String, Any) => Unit = (_, _, d, _, _) => { sent += d; () }
     val manager = new PersonPlanManager("1", new PersonWalkingTripHandler("1", report, noop, noop),
@@ -54,6 +55,7 @@ class PersonDisruptionSpec extends AnyFlatSpec with Matchers {
     val start = f.sent.last.asInstanceOf[StartTripData]
     start.origin shouldBe 2L; start.destination shouldBe 1L
     result.state.skippedActivities shouldBe List(shop, work)
+    f.reports.filter(_._2 == "disruption_activity_removed").map(_._1("response")) shouldBe Seq("ReturnToOrigin", "ReturnToOrigin")
     result.state.originalPlan shouldBe f.state.originalPlan
     result.state.cursor.executed shouldBe f.state.cursor.executed
   }
@@ -62,6 +64,7 @@ class PersonDisruptionSpec extends AnyFlatSpec with Matchers {
     val result = f.handle().asInstanceOf[PlanStepResult.LegStarted]
     f.sent.last.asInstanceOf[StartTripData].destination shouldBe 4L
     result.state.skippedActivities shouldBe List(shop)
+    f.reports.filter(_._2 == "disruption_activity_removed").map(_._1("response")) shouldBe Seq("SkipActivity")
     result.state.completedTrips shouldBe 0
   }
   it should "wait after no route and resume from a checkpoint without advancing the plan" in {
@@ -75,6 +78,10 @@ class PersonDisruptionSpec extends AnyFlatSpec with Matchers {
     f.sent.last.asInstanceOf[StartTripData].origin shouldBe 2L
     f.sent.last.asInstanceOf[StartTripData].avoidLinks shouldBe empty
     restored.interruptedJourneys.head.distance shouldBe 100.0
+    val intervals = f.reports.filter(_._2 == "disruption_wait_interval")
+    intervals.size shouldBe 1
+    intervals.head._1("duration_ticks") shouldBe 60L
+    intervals.head._1("scope") shouldBe "recovery"
   }
   it should "turn continue into waiting when admission is prohibited" in {
     new Fixture(JourneyResponse.Continue).handle("disruption_entry_denied") shouldBe a[PlanStepResult.Awaiting]

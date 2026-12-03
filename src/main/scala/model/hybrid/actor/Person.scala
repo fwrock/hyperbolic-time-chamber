@@ -224,6 +224,13 @@ class Person(
     }
   }
 
+  override protected def onHorizonFinalization(horizon: Tick): Unit = {
+    if (state != null) state.disruptionWait.foreach { wait =>
+      org.interscity.htc.model.disruption.DisruptionOutcomes.reportWait(wait, horizon, true,
+        (data, label) => report(data, label))
+    }
+  }
+
   override def actSpontaneous(event: SpontaneousEvent): Unit = {
     applyScheduleTruncationIfNeeded()
     if (state == null) {

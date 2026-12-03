@@ -175,6 +175,7 @@ case class PersonState(
   pendingRoutingDecision: Option[PendingPersonRoutingDecision] = None,
   disruptionPolicy: org.interscity.htc.model.disruption.DisruptionPolicy = org.interscity.htc.model.disruption.DisruptionPolicy(),
   disruptionKnowledge: List[org.interscity.htc.model.disruption.DisruptionObservation] = Nil,
+  disruptionWait: Option[org.interscity.htc.model.disruption.DisruptionWait] = None,
   disruptionRetryTick: Option[Long] = None,
   entryDecisionMemory: org.interscity.htc.model.disruption.EntryDecisionMemory = org.interscity.htc.model.disruption.EntryDecisionMemory(),
   pendingEntryDecision: Option[org.interscity.htc.model.disruption.PendingEntryDecision] = None,

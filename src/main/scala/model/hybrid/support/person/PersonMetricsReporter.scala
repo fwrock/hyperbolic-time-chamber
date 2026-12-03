@@ -127,6 +127,7 @@ class PersonMetricsReporter(
     reportFn(
       Map(
         "event_type" -> "trip_started",
+        "disruption_metrics_version" -> 1,
         "person_id" -> personId,
         "trip_id" -> tripId,
         "mode" -> mode,

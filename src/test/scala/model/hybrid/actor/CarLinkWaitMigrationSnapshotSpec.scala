@@ -201,6 +201,7 @@ class CarLinkWaitMigrationSnapshotSpec extends AnyFlatSpec with Matchers with Be
     saved.pendingEntryOffer = Some(org.interscity.htc.model.disruption.LinkEntryOffer(7, 1, 2, observation, 20, 40, token))
     saved.entryOfferConsent = Some(token)
     saved.entryReconsiderTick = Some(30L)
+    saved.disruptionWait = Some(org.interscity.htc.model.disruption.DisruptionWait("1", 501, "entry", 10, Some(42L)))
     saved.disruptionControlled = true
     saved.disruptionDecisionPending = true
     saved.disruptionRecoveryActive = true
@@ -212,6 +213,7 @@ class CarLinkWaitMigrationSnapshotSpec extends AnyFlatSpec with Matchers with Be
     interned.pendingEntryOffer shouldBe saved.pendingEntryOffer
     interned.entryOfferConsent shouldBe saved.entryOfferConsent
     interned.entryReconsiderTick shouldBe Some(30L)
+    interned.disruptionWait shouldBe saved.disruptionWait
     interned.disruptionControlled shouldBe true
     interned.disruptionDecisionPending shouldBe true
     interned.disruptionRecoveryActive shouldBe true

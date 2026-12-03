@@ -32,6 +32,7 @@ abstract class MovableState(
 
   var pendingEntryOffer: Option[org.interscity.htc.model.disruption.LinkEntryOffer] = None
   var entryOfferConsent: Option[org.interscity.htc.model.disruption.EntryOfferToken] = None
+  var disruptionWait: Option[org.interscity.htc.model.disruption.DisruptionWait] = None
   var entryReconsiderTick: Option[Long] = None
   var disruptionControlled: Boolean = false
   var disruptionDecisionPending: Boolean = false

@@ -64,6 +64,8 @@ final class CarEntryDecisionHandler(
         s.entryOfferConsent = Some(offer.token)
         resume(offer.fromNode, tickFn() + 1L)
       case EntryAction.Wait =>
+        s.disruptionWait = Some(DisruptionWait(ownerFn().map(_._1.toString).getOrElse("unowned"),
+          vehicleIdFn(), "entry", tickFn(), Some(offer.observation.linkId)))
         val at = math.max(tickFn() + 1L, decision.reconsiderTick.getOrElse(tickFn() + 1L))
         s.entryReconsiderTick = Some(at)
         s.pendingEntryOffer = None
@@ -82,9 +84,21 @@ final class CarEntryDecisionHandler(
     scheduleFn(at)
   }
 
+  private def closeWait(at: Long, truncated: Boolean): Unit = {
+    val s = stateFn()
+    s.disruptionWait.foreach(wait => DisruptionOutcomes.reportWait(wait, at, truncated, reportFn))
+    s.disruptionWait = None
+  }
+
+  def finalizeWait(horizon: Long): Unit =
+    stateFn().disruptionWait.foreach(wait => DisruptionOutcomes.reportWait(wait, horizon, true, reportFn))
+
   def deferEarlyWake(): Boolean = stateFn().entryReconsiderTick match {
     case Some(at) if tickFn() < at => scheduleFn(at); true
-    case Some(_) => stateFn().entryReconsiderTick = None; false
+    case Some(_) =>
+      closeWait(tickFn(), false)
+      stateFn().entryReconsiderTick = None
+      false
     case None => false
   }
 }

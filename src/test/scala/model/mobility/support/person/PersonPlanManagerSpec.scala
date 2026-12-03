@@ -134,6 +134,34 @@ class PersonPlanManagerSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
     reports.count(_._2 == "person_walking_completed") shouldBe 2
   }
 
+  it should "flush a completed terminal walk even when truncation removed its destination activity" in {
+    val manager = newManager(linkLengths = Map(11L -> 140.0))
+    val plan = List(Activity("home", 1L, AtTick(10)), WalkLeg(1, 2, Some(List(11L -> 2L))))
+    val home = manager.step(stateWithPlan(plan), 0).asInstanceOf[PlanStepResult.Awaiting].state
+    val walking = manager.step(home, 10).asInstanceOf[PlanStepResult.LegStarted].state
+    val finished = manager.continueAfterWalkArrival(walking, 110).asInstanceOf[PlanStepResult.Finished].state
+    finished.totalDistanceTraveled shouldBe 140.0
+    finished.completedTrips shouldBe 1
+    finished.isScheduleComplete shouldBe true
+    val repeated = manager.step(finished, 111).asInstanceOf[PlanStepResult.Finished].state
+    repeated.totalDistanceTraveled shouldBe 140.0
+    repeated.completedTrips shouldBe 1
+  }
+
+  it should "flush a terminal private vehicle completion once into schedule totals" in {
+    val manager = newManager()
+    val vehicle = Identify(id = 501L, classType = "mobility.actor.Car")
+    val leg = PrivateVehicleLeg(ConcreteMode.Car, vehicle)
+    val traveling = PersonState(cursor = PlanCursor(List(leg), RemainingQueue(Nil)),
+      completedTrips = 1, totalDistanceTraveled = 50,
+      tripExecution = TripExecutionState.Traveling(1, "1:trip:2", 10, accumulatedDistance = 25))
+    val data = TripCompletedData(501, 1, 200, 20, 2, 30, "reached_destination")
+    val finished = manager.handleVehicleTripCompleted(traveling, data, 30).asInstanceOf[PlanStepResult.Finished].state
+    finished.totalDistanceTraveled shouldBe 275.0
+    finished.completedTrips shouldBe 2
+    finished.tripExecution shouldBe TripExecutionState.Idle
+  }
+
   it should "retain only completed distance when the next walking route fails" in {
     val manager = newManager(linkLengths = Map(11L -> 140.0))
     val plan = List(Activity("home", 1L, AtTick(10)), WalkLeg(1, 2, Some(List(11L -> 2L))),
