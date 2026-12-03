@@ -25,6 +25,7 @@ class MicroEntryAdmissionSpec extends AnyFlatSpec with Matchers {
     val waiting=mutable.Map.empty[Long,Double]
     val sent=mutable.Buffer.empty[(Long,AnyRef)]
     val reports=mutable.Buffer.empty[(String,Map[String,Any])]
+    var allowPending=true
     val exits=mutable.Set.empty[Long]
     val metrics=new LinkMetricsReporter((_,_)=>(),()=>"7",()=>tick,60,1000,()=>state,
       entryTicks.get, id=>waiting.getOrElse(id,0.0),()=>state.registered.iterator.map(_.actorId).toIterable,_=>())
@@ -33,7 +34,8 @@ class MicroEntryAdmissionSpec extends AnyFlatSpec with Matchers {
       id=>waiting.getOrElseUpdate(id,0),id=>{waiting.remove(id);()},id=>waiting.getOrElse(id,0),
       ()=>scheduled,b=>scheduled=b,metrics,
       id=>state.vehiclesByLane.collectFirst{case(l,q) if q.exists(_.actorId==id)=>l},()=>0,_=>(),
-      (data,label)=>{reports += ((label,data));()})
+      (data,label)=>{reports += ((label,data));()},
+      pendingAdmissionFn=(_,_,_,_)=>allowPending)
     val physics=new LinkMicroSimulationHandler(()=>"7",()=>tick,(id,_,data,_)=>{sent += ((id,data));()},
       ()=>state,s=>state=s,entryTicks.get,id=>{entryTicks.remove(id);()},id=>waiting.getOrElse(id,0),
       id=>{waiting.remove(id);()},waiting,()=>scheduled,b=>scheduled=b,()=>None,metrics,_=>(),
@@ -234,4 +236,36 @@ class MicroEntryAdmissionSpec extends AnyFlatSpec with Matchers {
     road.state.pendingMicroEntries shouldBe empty
     original.pendingMicroEntries.size shouldBe 1
   }
+  it should "remove a queued obligation when revalidation sends terminal denial without changing occupancy" in {
+    val road=new Road(200,1,36)
+    road.enter(1,0,pos=10)
+    road.enter(2,0,pos=10)
+    road.state.pendingMicroEntries.size shouldBe 1
+    road.allowPending=false
+    road.flow.drainMicroEntries()
+    road.state.pendingMicroEntries shouldBe empty
+    road.state.registered.size shouldBe 1
+    road.acknowledgements(2) shouldBe empty
+  }
+  it should "choose a clear compatible lane and prevent boundary remainder from crossing an obstacle" in {
+    val road=new Road(200,2,36)
+    road.state=road.state.copy(disruptions=List(org.interscity.htc.model.disruption.RoadDisruption(
+      "lane-zero",0,20,closedLanes=List(0),fromPositionMeters=10,toPositionMeters=Some(30))))
+    val data=EnterLinkData(ActorTypeEnum.Car,LoadBalancedDistributed,5,initialPosition=5,
+      initialVelocity=10,initialRemainderSeconds=.8)
+    MicroEntryAdmission.lane(road.state,data,0) shouldBe 1
+    MicroEntryAdmission.reason(road.state,data,0,0) shouldBe Some("entry_disruption_obstacle")
+    MicroEntryAdmission.reason(road.state,data,1,0) shouldBe None
+    MicroEntryAdmission.reason(road.state,data,0,20) shouldBe None
+  }
+
+  it should "select a passable departure lane when lane changing is disabled" in {
+    val road=new Road(200,2,36,laneModel=LaneChangingModel.Disabled)
+    road.state=road.state.copy(disruptions=List(org.interscity.htc.model.disruption.RoadDisruption(
+      "ahead",0,20,closedLanes=List(0),fromPositionMeters=50)))
+    val data=EnterLinkData(ActorTypeEnum.Car,LoadBalancedDistributed,5)
+    MicroEntryAdmission.lane(road.state,data,0) shouldBe 1
+    MicroEntryAdmission.lane(road.state,data.copy(preferredLane=Some(0)),0) shouldBe 0
+  }
+
 }

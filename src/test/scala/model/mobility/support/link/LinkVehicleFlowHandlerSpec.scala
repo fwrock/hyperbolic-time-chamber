@@ -663,4 +663,22 @@ class LinkVehicleFlowHandlerSpec extends AnyFlatSpec with Matchers with BeforeAn
     f.handler.handleLeaveLink(event(1L, linkId), leaveData(replyRequired = true), wasRegistered = true)
     f.sent.collect { case i: LinkInfoData => i } should have size 1
   }
+  "Link-owned disrupted exits" should "recompute pending departures from disruption history and reply exactly once" in {
+    import org.interscity.htc.model.disruption.*
+    val state = newMesoState("9190").copy(disruptions = List(RoadDisruption("flood", 10, 20, speedFactor = 0.5)))
+    val f = newFixture("9190", state)
+    f.handler.handleEnterLinkMeso(event(1L, "9190"), owning())
+    val nominal = f.getState().pendingMesoExits.head.exitTick
+    nominal should be > 20L
+    f.getState().disruptedTraversals = List(MesoDisruptedTraversal(1, "mobility.actor.Car", 0, nominal))
+    f.setTick(nominal)
+    f.handler.answerDueExits() shouldBe Some(nominal + 5)
+    f.sent shouldBe empty
+    f.setTick(nominal + 5)
+    f.handler.answerDueExits() shouldBe None
+    f.sent.collect { case d: LinkInfoData => d } should have size 1
+    f.handler.answerDueExits() shouldBe None
+    f.sent.collect { case d: LinkInfoData => d } should have size 1
+  }
+
 }

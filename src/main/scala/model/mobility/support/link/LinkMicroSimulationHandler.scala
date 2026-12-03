@@ -35,6 +35,7 @@ class LinkMicroSimulationHandler(
   logDebugFn:                  String => Unit,
   downstreamLeadersFn: Tick => Map[Long, model.mobility.entity.state.model.VehicleInLane] = _ => Map.empty,
   reportFn: (Map[String,Any],String) => Unit = (_,_) => (),
+  observeDisruptionsFn: Tick => Unit = _ => (),
   downstreamLaneLeaderFn: Tick => (Long,Int,Long) => Option[model.mobility.entity.state.model.VehicleInLane] =
     _ => (_,_,_) => None,
   deliverExitFn: Option[(Long, String, MicroLeaveLinkData) => Unit] = None
@@ -76,6 +77,9 @@ class LinkMicroSimulationHandler(
       val observations = mutable.Map.empty[Long,Double]
       val updates = microSimulationStrategy.executeSubTick(
         vehiclesByLane           = mutable.Map.from(state.vehiclesByLane),
+        disruptions = state.disruptions,
+        emergencyFn = (id, deceleration) => reportFn(Map("vehicle_id" -> id, "link_id" -> entityIdFn(),
+          "tick" -> tick, "deceleration" -> deceleration), "micro_disruption_emergency_braking"),
         subTick                  = 0,
         tick                     = tick,
         linkLength               = state.length,
@@ -110,6 +114,7 @@ class LinkMicroSimulationHandler(
         sendMessageFn(detector.controllerId,"mobility.actor.TrafficSignal",
           model.mobility.entity.event.data.signal.TrafficDetectionData(detector.id,observations(detector.id)),"TrafficDetection")
       }
+      observeDisruptionsFn(tick)
       updates.foreach { u =>
         if (u.reachedEnd) sendMicroLeaveLinkToVehicle(u)
         else sendMicroUpdateToVehicle(u)

@@ -34,5 +34,8 @@ final case class EnterLinkData(
   delegatedEntry: Option[DelegatedEntry] = None,
   accessRequest: Option[LinkAccessRequest] = None,
   delegateMicroScheduling: Boolean = false,
-  microAccessRequest: Option[LinkAccessRequest] = None
+  microAccessRequest: Option[LinkAccessRequest] = None,
+  nodeCapacityReserved: Boolean = false,
+  requestEntryOffer: Boolean = false,
+  acceptedEntryOffer: Option[org.interscity.htc.model.disruption.EntryOfferToken] = None
 ) extends BaseEventData

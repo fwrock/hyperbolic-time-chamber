@@ -1,0 +1,779 @@
+{
+  "date": "2026-12-02",
+  "scope": "One-JVM direct conservative MESO car scenarios in hybrid and mobility; mobility uses Link-owned exits. 28 disabled-cache scenarios and 6 accounted-routing scenarios. Functional validation, not empirical calibration, MICRO, multi-JVM or Time Warp execution.",
+  "selectedScalaTests": {
+    "passed": 440,
+    "suites": 75
+  },
+  "assemblySucceeded": true,
+  "jarSha256": "232e4c4ef43fc2bca61935cd8198f21fbcb0d44f14868c2a2f0612ffcad48ae3",
+  "simulatorScenariosPassed": 34,
+  "outcomes": [
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 30,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-baseline",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "closure",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 31,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-closure",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "slowdown",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-slowdown",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "blocked",
+      "arrival_tick": 70,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 50,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-blocked",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "return",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-return",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "skip",
+      "arrival_tick": 79,
+      "distance": 600.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-skip",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "no-route",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 9,
+      "first_link": 7,
+      "first_exit": 69,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-no-route",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "offer-enter",
+      "arrival_tick": 69,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 50,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-offer-enter",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Enter",
+          "reason": "AcceptableDelay",
+          "tick": 11
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-reroute",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 31,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-offer-reroute",
+      "decisions": [
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Reroute",
+          "reason": "BetterDetour",
+          "tick": 11
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-wait",
+      "arrival_tick": 58,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 39,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-offer-wait",
+      "decisions": [
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 144.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Wait",
+          "reason": "AnnouncedClearance",
+          "tick": 11
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-unknown",
+      "arrival_tick": 79,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 60,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-offer-unknown",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Wait",
+          "reason": "UnknownClearance",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Wait",
+          "reason": "UnknownClearance",
+          "tick": 16
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Enter",
+          "reason": "WaitBudgetExhausted",
+          "tick": 21
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-cooldown",
+      "arrival_tick": 130,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 111,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-offer-cooldown",
+      "decisions": [
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Reroute",
+          "reason": "BetterDetour",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 159.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "WaitBudgetExhausted",
+          "tick": 12
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-changed",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 3,
+      "first_link": 7,
+      "first_exit": 69,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-offer-changed",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Enter",
+          "reason": "ExplicitPolicy",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Enter",
+          "reason": "ExplicitPolicy",
+          "tick": 30
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-plan-once",
+      "arrival_tick": 51,
+      "distance": 200.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 51,
+      "namespace": "hybrid",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-hybrid/run-hybrid-offer-plan-once",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "ChangePlan",
+          "reason": "ExplicitPolicy",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 38.0,
+          "detour_travel_ticks": 45.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Enter",
+          "reason": "AcceptableDelay",
+          "tick": 12
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 30,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-baseline",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "closure",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 31,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-closure",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "slowdown",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-slowdown",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "blocked",
+      "arrival_tick": 70,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 50,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-blocked",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "return",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-return",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "skip",
+      "arrival_tick": 41,
+      "distance": 200.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-skip",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "no-route",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 9,
+      "first_link": 5,
+      "first_exit": 69,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-no-route",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "offer-enter",
+      "arrival_tick": 69,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 50,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-offer-enter",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "AcceptableDelay",
+          "tick": 11
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-reroute",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 31,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-offer-reroute",
+      "decisions": [
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Reroute",
+          "reason": "BetterDetour",
+          "tick": 11
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-wait",
+      "arrival_tick": 58,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 39,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-offer-wait",
+      "decisions": [
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 144.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Wait",
+          "reason": "AnnouncedClearance",
+          "tick": 11
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-unknown",
+      "arrival_tick": 79,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 60,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-offer-unknown",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Wait",
+          "reason": "UnknownClearance",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Wait",
+          "reason": "UnknownClearance",
+          "tick": 16
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "WaitBudgetExhausted",
+          "tick": 21
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-cooldown",
+      "arrival_tick": 130,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 111,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-offer-cooldown",
+      "decisions": [
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Reroute",
+          "reason": "BetterDetour",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 159.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Enter",
+          "reason": "WaitBudgetExhausted",
+          "tick": 12
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-changed",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 3,
+      "first_link": 5,
+      "first_exit": 69,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-offer-changed",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "ExplicitPolicy",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "ExplicitPolicy",
+          "tick": 30
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-plan-once",
+      "arrival_tick": 51,
+      "distance": 200.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 51,
+      "namespace": "mobility",
+      "accounted": false,
+      "evidenceDirectory": "/tmp/htc-entry-decisions-mobility/run-mobility-offer-plan-once",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "ChangePlan",
+          "reason": "ExplicitPolicy",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 38.0,
+          "detour_travel_ticks": 45.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "AcceptableDelay",
+          "tick": 12
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 30,
+      "namespace": "hybrid",
+      "accounted": true,
+      "evidenceDirectory": "/tmp/htc-entry-accounted-hybrid/run-hybrid-baseline",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "offer-cooldown",
+      "arrival_tick": 130,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 111,
+      "namespace": "hybrid",
+      "accounted": true,
+      "evidenceDirectory": "/tmp/htc-entry-accounted-hybrid/run-hybrid-offer-cooldown",
+      "decisions": [
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Reroute",
+          "reason": "BetterDetour",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 159.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "WaitBudgetExhausted",
+          "tick": 12
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-unknown",
+      "arrival_tick": 79,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 60,
+      "namespace": "hybrid",
+      "accounted": true,
+      "evidenceDirectory": "/tmp/htc-entry-accounted-hybrid/run-hybrid-offer-unknown",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Wait",
+          "reason": "UnknownClearance",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Wait",
+          "reason": "UnknownClearance",
+          "tick": 16
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Enter",
+          "reason": "WaitBudgetExhausted",
+          "tick": 21
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 30,
+      "namespace": "mobility",
+      "accounted": true,
+      "evidenceDirectory": "/tmp/htc-entry-accounted-mobility/run-mobility-baseline",
+      "decisions": []
+    },
+    {
+      "passed": true,
+      "mode": "offer-cooldown",
+      "arrival_tick": 130,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 111,
+      "namespace": "mobility",
+      "accounted": true,
+      "evidenceDirectory": "/tmp/htc-entry-accounted-mobility/run-mobility-offer-cooldown",
+      "decisions": [
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 30.0,
+          "vehicle_id": 13,
+          "link_id": 7,
+          "action": "Reroute",
+          "reason": "BetterDetour",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 205.0,
+          "detour_travel_ticks": 159.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "WaitBudgetExhausted",
+          "tick": 12
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "mode": "offer-unknown",
+      "arrival_tick": 79,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 60,
+      "namespace": "mobility",
+      "accounted": true,
+      "evidenceDirectory": "/tmp/htc-entry-accounted-mobility/run-mobility-offer-unknown",
+      "decisions": [
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Wait",
+          "reason": "UnknownClearance",
+          "tick": 11
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Wait",
+          "reason": "UnknownClearance",
+          "tick": 16
+        },
+        {
+          "current_travel_ticks": 53.0,
+          "detour_travel_ticks": -1.0,
+          "vehicle_id": 13,
+          "link_id": 5,
+          "action": "Enter",
+          "reason": "WaitBudgetExhausted",
+          "tick": 21
+        }
+      ]
+    }
+  ]
+}

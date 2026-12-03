@@ -26,5 +26,7 @@ case class StartTripData(
   destination: Long,
   driverAttributes: DriverAttributes,
   startTick: Tick,
-  precomputedRoute: Option[List[(Long, Long)]] = None  // route pre-computed by ModeChoiceStrategy; avoids double A*
+  precomputedRoute: Option[List[(Long, Long)]] = None,
+  avoidLinks: Set[Long] = Set.empty,
+  disruptionRecovery: Boolean = false
 ) extends BaseEventData

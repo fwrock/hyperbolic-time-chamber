@@ -91,6 +91,8 @@ class Link(
 
   override protected def internStateStrings(s: LinkState): LinkState =
     s.copy(
+      disruptions = s.disruptions.map(d => d.copy(id = StringPool.intern(d.id))),
+      disruptedTraversals = s.disruptedTraversals.map(t => t.copy(shardId = StringPool.intern(t.shardId))),
       following = s.following.copy(otherSubscribers = s.following.otherSubscribers.map(p =>
         p.copy(shardId = StringPool.intern(p.shardId)))),
       from = s.from,
@@ -219,6 +221,12 @@ class Link(
       Success(())
     } else DynamicWeightCache.publishCost(cost, ttl)
 
+  private lazy val disruptionHandler = new model.mobility.support.link.LinkDisruptionHandler(
+    stateFn = () => state, tickFn = () => currentTick, linkIdFn = () => getEntityId.toLong,
+    sendFn = (id, shard, data, event) => sendMessageTo(entityId = id, shardId = shard, data = data,
+      eventType = event, actorType = LoadBalancedDistributed),
+    scheduleFn = tick => scheduleEvent(tick), reportFn = (data, label) => report(data, label))
+
   private lazy val followingHandler = new LinkFollowingHandler(
     stateFn = () => state,
     entityIdFn = () => getEntityId.toLong,
@@ -243,6 +251,7 @@ class Link(
     getSignalAtExitFn             = () => signalForMicroIntervalEndingAt(currentTick),
     metricsReporter               = metricsReporter,
     logDebugFn                    = msg => logDebug(msg),
+    observeDisruptionsFn = tick => disruptionHandler.observeMicro(tick),
     downstreamLeadersFn           = tick => followingHandler.leaders(tick),
     downstreamLaneLeaderFn        = tick => (road, lane, self) => followingHandler.laneLeader(tick, road, lane, self),
     reportFn = (data,label) => report(data,label),
@@ -261,7 +270,8 @@ class Link(
     entityIdFn                  = () => getEntityId,
     currentTickFn               = () => currentTick,
     sendMessageFn               = (id, shard, d, et) => sendMessageTo(entityId = id, shardId = shard, data = d, eventType = et, actorType = LoadBalancedDistributed),
-    scheduleEventFn             = tick => scheduleEvent(tick),
+    scheduleEventFn             = tick => scheduleEvent(
+      (Some(tick) ++ model.disruption.RoadDisruption.nextBoundary(state.disruptions, currentTick)).min),
     scheduleDelegatedFn         = (wake, tick) => scheduleDelegated(wake, tick),
     leaveVehicleFn              = id => leaveForVehicle(id),
     getLinkStateFn              = () => state,
@@ -279,6 +289,9 @@ class Link(
     findLeastOccupiedLaneFn     = () => microSimHandler.findLeastOccupiedLane(),
     logDebugFn                  = msg => logDebug(msg),
     reportFn                    = (data,label) => report(data,label),
+    pendingAdmissionFn = (id,shard,seq,data) => disruptionHandler.beforeEntry(
+      ActorInteractionEvent(tick=currentTick,lamportTick=currentTick,actorRefId=id,shardRefId=shard,
+        actorPathRef="",actorClassType=shard,data=data,resourceId="",seq=seq),data),
     onMicroAdmittedFn            = (id, data, seq) => microSchedulingHandler.admit(id, data, seq)
   )
 
@@ -301,6 +314,7 @@ class Link(
 
   override def onInitialize(event: InitializeEvent): Unit = {
     super.onInitialize(event)
+    disruptionHandler.validate()
     if (state.isMicroMode) microSimHandler.initializeMicroMode()
     if (!model.mobility.util.AccountedRoutingConfig.enabled) metricsReporter.publishDynamicCost()
     logDebug(s"Link initialized: mode=${state.simulationMode}, lanes=${state.lanes}, length=${state.length}m")
@@ -317,6 +331,7 @@ class Link(
     * finished loading, so the target Node is guaranteed to be initialized here.
     */
   override def handlePostLoadRegistration(): Unit = {
+    disruptionHandler.registerNextBoundary()
     val dependencyOpt =
       getDependencyOption(IdUtil.format(state.from)).orElse(
         relationships
@@ -338,6 +353,7 @@ class Link(
 
   override def actInteractWith(event: ActorInteractionEvent): Unit =
     event.data match {
+      case _: org.interscity.htc.model.disruption.CheckDisruptedTraversal => disruptionHandler.check(event)
       case d: EnterLinkData        => handleEnterLink(event, d)
       case d: LeaveLinkData        => handleLeaveLink(event, d)
       case d: LinkAccessData       =>
@@ -374,15 +390,16 @@ class Link(
     *   - Schedules next tick if vehicles remain
     *   - Stops scheduling when link is empty
     *
-    * In MESO mode: No-op (vehicles manage their own timing)
+    * In MESO mode: process disruption boundaries and any Link-owned exits.
     *
     * @param event
     *   Spontaneous event from time manager
     */
   override protected def actSpontaneous(event: SpontaneousEvent): Unit = {
+    val nextDisruption = disruptionHandler.onTick()
     val nextExit = vehicleFlowHandler.answerDueExits()
     def finishMerged(next: Option[Tick]): Unit =
-      onFinishSpontaneous((next ++ nextExit).minOption)
+      onFinishSpontaneous((next ++ nextExit ++ nextDisruption).minOption)
     // logInfo(s"[LINK] actSpontaneous tick=$currentTick id=$getEntityId =${state.isMicroMode} vehicles=${if (state.isMicroMode) state.totalVehiclesInMicro else 0}")
     if (state.mesoCapacity.nonEmpty) {
       finishMerged(mesoCapacityHandler.onTick())
@@ -436,6 +453,7 @@ class Link(
   }
 
   private def handleEnterLink(event: ActorInteractionEvent, data: EnterLinkData): Unit = {
+    if (!disruptionHandler.beforeEntry(event, data)) return
     metricsReporter.ensureSummaryTick(currentTick)
     logDebug(s"Vehicle ${event.actorRefId} entering link (mode=${state.simulationMode})")
     reportToSpecificReporter(
@@ -451,8 +469,10 @@ class Link(
     else if (state.mesoCapacity.nonEmpty) mesoCapacityHandler.enter(event,data)
     else {
       require(!data.mesoOriginAtEnd,"origin-end admission requires separate MESO capacity")
-      vehicleFlowHandler.handleEnterLinkMeso(event,data)
+      vehicleFlowHandler.handleEnterLinkMeso(event,
+        if (state.disruptions.nonEmpty) data.copy(delegatedEntry = data.delegatedEntry.filter(_.deferReply).map(_.copy(carryRounding = false)), accessRequest = None) else data)
     }
+    disruptionHandler.admitted(event)
     followingHandler.observeNextRoad(data.nextLinkId)
     followingHandler.publish()
   }
@@ -482,6 +502,8 @@ class Link(
   private def handleLeaveLink(event: ActorInteractionEvent, data: LeaveLinkData): Unit = {
     metricsReporter.ensureSummaryTick(currentTick)
     logDebug(s"Vehicle ${event.actorRefId} leaving link")
+    state.microDisruptionKnowledge = state.microDisruptionKnowledge.filterNot(_.actorId == event.actorRefId)
+    state.disruptedTraversals = state.disruptedTraversals.filterNot(_.actorId == event.actorRefId)
     val wasRegistered     = state.registered.containsActor(event.actorRefId)
     if (wasRegistered) {
       if (state.isMicroMode) SchedulingMetrics.linkTraversalsMicro.inc()

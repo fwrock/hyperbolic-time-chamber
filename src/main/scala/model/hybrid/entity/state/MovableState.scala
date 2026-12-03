@@ -30,6 +30,15 @@ abstract class MovableState(
       scheduleOnTimeManager = scheduleOnTimeManager
     ) {
 
+  var pendingEntryOffer: Option[org.interscity.htc.model.disruption.LinkEntryOffer] = None
+  var entryOfferConsent: Option[org.interscity.htc.model.disruption.EntryOfferToken] = None
+  var entryReconsiderTick: Option[Long] = None
+  var disruptionControlled: Boolean = false
+  var disruptionDecisionPending: Boolean = false
+  var disruptionRecoveryActive: Boolean = false
+  var disruptionObservations: List[org.interscity.htc.model.disruption.DisruptionObservation] = Nil
+  var disruptionAvoidLinks: Set[Long] = Set.empty
+
   // MICRO exit is proactive; the subsequent LeaveLink cleanup does not produce another reply.
   var movableLinkExitReported: Boolean = false
   var movablePendingRouteQuery: Option[PendingRouteQuery] = None

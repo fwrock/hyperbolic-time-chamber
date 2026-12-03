@@ -30,5 +30,6 @@ final case class LinkInfoData(
   /** The Node's answer to the access request the Link made for the vehicle at the exit tick. */
   access: Option[model.mobility.entity.event.node.LinkAccessData] = None,
   /** The Link already removed the vehicle from the link when it saw the Node's grant: the vehicle sends no leave. */
-  leaveDone: Boolean = false
+  leaveDone: Boolean = false,
+  disruptionControlled: Boolean = false
 ) extends BaseEventData

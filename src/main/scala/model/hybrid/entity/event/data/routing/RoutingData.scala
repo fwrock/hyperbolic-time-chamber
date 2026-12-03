@@ -9,7 +9,7 @@ import model.hybrid.decision.{ DecisionContext, NoViableJourney }
 final case class LinkCostChangedData(linkId: Long, weight: Double, observedTick: Long)
     extends BaseEventData
 
-final case class RouteQueryData(originNodeId: Long, destinationNodeId: Long, maxExpansions: Int)
+final case class RouteQueryData(originNodeId: Long, destinationNodeId: Long, maxExpansions: Int, excludedLinks: Set[Long] = Set.empty)
     extends BaseEventData
 
 final case class RouteResult(cost: Double, path: List[PrecomputedRouteItem])

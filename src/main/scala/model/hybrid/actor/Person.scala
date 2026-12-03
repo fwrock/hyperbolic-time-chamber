@@ -105,10 +105,27 @@ class Person(
     deferDecisionsFn = () => AccountedRoutingConfig.enabled
   )
 
+  private def entryRoutingKey(workerId: Long): String = s"person-entry-routing:$workerId"
+  private lazy val entryDecisionHandler = new model.hybrid.support.person.PersonEntryDecisionHandler(
+    stateFn = () => state, setStateFn = s => state = s, tickFn = () => currentTick,
+    matchesTripFn = (vehicle, seq) => matchesAwaitedReply(privateVehicleHandler.vehicleTripAwaitKey(vehicle), "TripCompletedData", seq),
+    workerFn = () => Option.when(AccountedRoutingConfig.enabled)(AccountedRoutingConfig.workerFor(getEntityId.toLong)),
+    queryFn = (id, request) => requestInteraction(id, AccountedRoutingConfig.ActorClassType,
+      org.interscity.htc.model.disruption.EntryRoutesQuery(request),
+      model.hybrid.entity.state.enumeration.EventTypeEnum.EntryRoutesQuery.toString,
+      entryRoutingKey(id), "EntryRoutesQuery"),
+    estimateFn = model.hybrid.util.EntryRoutePlanner.estimate,
+    replyFn = (id, shard, seq, decision) => sendMessageTo(entityId = id, shardId = shard,
+      data = org.interscity.htc.model.disruption.VehicleEntryDecisionReply(seq, decision),
+      eventType = model.hybrid.entity.state.enumeration.EventTypeEnum.VehicleEntryDecisionReply.toString),
+    reportFn = (data, label) => report(data, label))
+
   private def routingAwaitKey(workerId: Long): String = s"person-routing:$workerId"
 
   override protected def isKnownSupersededReply(event: ActorInteractionEvent): Boolean =
     event.data match {
+      case d: org.interscity.htc.model.disruption.EntryRoutesReply =>
+        !isAwaitingReply(entryRoutingKey(event.actorRefId), "EntryRoutesQuery", d.requestSeq)
       case d: ModeDecisionReplyData =>
         !isAwaitingReply(routingAwaitKey(event.actorRefId), "ModeDecisionQuery", d.requestSeq)
       case _ => super.isKnownSupersededReply(event)
@@ -218,6 +235,10 @@ class Person(
     if (state.isScheduleComplete)
       ActorMetrics.spontaneousEventAfterCompletion.labels(getClass.getSimpleName, "spontaneous").inc()
 
+    if (state.disruptionRetryTick.nonEmpty) {
+      dispatch(planManager.resumeDisruptedJourney(state, currentTick))
+      return
+    }
     state.tripExecution match {
       case t: TripExecutionState.Traveling if t.ptWait.isDefined =>
         dispatch(planManager.replanAfterPTTimeout(state, currentTick))
@@ -250,6 +271,22 @@ class Person(
         s"currentPTVehicleRef=$currentPTVehicleRef"
     )
     event.data match {
+      case d: org.interscity.htc.model.disruption.VehicleEntryDecisionRequest =>
+        if (entryDecisionHandler.requested(event, d)) onFinishSpontaneous(None)
+      case d: org.interscity.htc.model.disruption.EntryRoutesReply =>
+        if (state.pendingEntryDecision.flatMap(_.workerId).contains(event.actorRefId) &&
+          matchesAwaitedReply(entryRoutingKey(event.actorRefId), "EntryRoutesQuery", d.requestSeq)) {
+          consumeAwaitedReply(entryRoutingKey(event.actorRefId))
+          entryDecisionHandler.completed(d.options)
+          onFinishSpontaneous(None)
+        }
+      case d: org.interscity.htc.model.disruption.VehicleDisruptionObserved =>
+        val key = privateVehicleHandler.vehicleTripAwaitKey(d.vehicleId)
+        if (d.vehicleId == event.actorRefId && matchesAwaitedReply(key, "TripCompletedData", d.tripRequestSeq)) {
+          state = state.copy(disruptionKnowledge = state.disruptionKnowledge.filterNot(_.linkId == d.observation.linkId) :+ d.observation)
+          report(Map("vehicle_id" -> d.vehicleId, "link_id" -> d.observation.linkId,
+            "tick" -> currentTick, "intention" -> state.disruptionPolicy.response.toString), "person_disruption_observed")
+        }
       case d: TripCompletedData =>
         // #timewarp-trace
         core.actor.trace.TimeWarpTrace.trace(

@@ -113,7 +113,11 @@ case class LinkState(
   @JsonDeserialize(keyAs = classOf[java.lang.Long])
   var microDelegations: Map[Long, model.MicroDelegatedTraversal] = Map.empty,
   @JsonDeserialize(keyAs = classOf[java.lang.Long])
-  var microAccessAwaiting: Map[Long, model.PendingMicroExit] = Map.empty
+  var microAccessAwaiting: Map[Long, model.PendingMicroExit] = Map.empty,
+  disruptions: List[org.interscity.htc.model.disruption.RoadDisruption] = Nil,
+  var disruptedTraversals: List[org.interscity.htc.model.disruption.MesoDisruptedTraversal] = Nil,
+  var disruptionLastNotifiedTick: Long = -1L,
+  var microDisruptionKnowledge: List[org.interscity.htc.model.disruption.MicroDisruptionKnowledge] = Nil
 ) extends BaseState(
       startTick = startTick,
       reporterType = reporterType,

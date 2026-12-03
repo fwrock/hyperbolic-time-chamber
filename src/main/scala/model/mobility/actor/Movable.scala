@@ -26,6 +26,8 @@ abstract class Movable[T <: MovableState](
       properties = properties
     ) {
 
+  private[actor] final def disruptionState: T = state
+
   protected def requestRoute(): Unit = {
     logDebug(s"Requesting route from ${state.origin} to ${state.destination}")
     if (requestAccountedRoute(state.origin, state.destination, 500_000)) return
@@ -85,7 +87,7 @@ abstract class Movable[T <: MovableState](
     requestInteraction(
       entityId = workerId,
       shardId = AccountedRoutingConfig.ActorClassType,
-      data = RouteQueryData(originNodeId, destinationNodeId, maxExpansions),
+      data = RouteQueryData(originNodeId, destinationNodeId, maxExpansions, state.disruptionAvoidLinks),
       eventType = EventTypeEnum.RouteQuery.toString,
       actorType = LoadBalancedDistributed,
       replyKey = Movable.routeAwaitKey(workerId),
@@ -139,6 +141,14 @@ abstract class Movable[T <: MovableState](
             !isAwaitingReply(Movable.leaveLinkAwaitKey(event.actorRefId), "LeaveLinkData", d.requestSeq)
           case _ => false
         }
+      case d: org.interscity.htc.model.disruption.LinkEntryOffer =>
+        !isAwaitingReply(Movable.enterLinkAwaitKey(event.actorRefId), "EnterLinkData", d.requestSeq)
+      case d: org.interscity.htc.model.disruption.VehicleEntryDecisionReply =>
+        !isAwaitingReply("person-entry-decision", "VehicleEntryDecisionRequest", d.requestSeq)
+      case d: org.interscity.htc.model.disruption.DisruptionEntryDenied =>
+        !isAwaitingReply(Movable.enterLinkAwaitKey(event.actorRefId), "EnterLinkData", d.requestSeq)
+      case d: org.interscity.htc.model.disruption.DisruptedTraversalStatus =>
+        !isAwaitingReply(s"disruption-traversal:${event.actorRefId}", "CheckDisruptedTraversal", d.requestSeq)
       case d: RouteReplyData =>
         !isAwaitingReply(Movable.routeAwaitKey(event.actorRefId), "RouteQuery", d.requestSeq)
       case _ => false
@@ -251,6 +261,10 @@ abstract class Movable[T <: MovableState](
     model.mobility.util.VehicleSimulationConfig.microDelegatedScheduling && supportsDelegatedScheduling &&
       model.mobility.support.link.LinkMicroSchedulingHandler.supports(state.actorType)
 
+  protected def nodeCapacityReserved: Boolean = false
+  protected def requestEntryOffer: Boolean = false
+  protected def acceptedEntryOffer: Option[org.interscity.htc.model.disruption.EntryOfferToken] = None
+
   protected def enterLink(): Unit = {
     if (state.movableCurrentPath.isEmpty) {
       state.takePendingJunctionPath().foreach { path =>
@@ -276,6 +290,9 @@ abstract class Movable[T <: MovableState](
               shardId = shardId,
               data = EnterLinkData(
                 actorType = state.actorType,
+                nodeCapacityReserved = nodeCapacityReserved,
+                requestEntryOffer = requestEntryOffer,
+                acceptedEntryOffer = acceptedEntryOffer,
                 actorSize = state.size,
                 actorCreationType = LoadBalancedDistributed,
                 initialVelocity = microEntryVelocity,
@@ -369,6 +386,7 @@ abstract class Movable[T <: MovableState](
   protected def leavingLink(): Unit =
     state.movableCurrentPath match {
       case Some((linkEdgeGraphId, nextNodeId)) =>
+        state.movableCurrentNode = nextNodeId
         resolveLink(linkEdgeGraphId) match {
           case Some((entityId, shardId)) =>
             val awaitsReply = leaveAckRequired

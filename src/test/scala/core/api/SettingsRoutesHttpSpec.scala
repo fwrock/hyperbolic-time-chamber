@@ -52,7 +52,10 @@ class SettingsRoutesHttpSpec extends AnyFlatSpec with Matchers with BeforeAndAft
     ok shouldBe 200
     SimulatorSettingsRegistry.effective.getInt("htc.warmup.max-workers-per-node") shouldBe 5
     call(HttpMethods.GET, "/htc.warmup.max-workers-per-node")._2 should include("\"source\":\"api_override\"")
-    call(HttpMethods.GET, "?overridden=true")._2 should include("\"count\":2")
+    // Scenario-layer overrides also appear in this endpoint; scope the count to
+    // the API keys exercised here instead of depending on earlier suite state.
+    call(HttpMethods.GET, "?overridden=true&prefix=htc.warmup.max-workers-per-node")._2 should include("\"count\":1")
+    call(HttpMethods.GET, "?overridden=true&prefix=htc.routing.ch.rebuild-scheduled-ticks")._2 should include("\"count\":1")
   }
 
   "secrets" should "be masked and DELETE should restore defaults" in {

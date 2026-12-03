@@ -257,4 +257,51 @@ class KryoEventDataSerializationSpec extends AnyFlatSpec with Matchers with Befo
       reader.deserialize(bytes, identifier, "").get shouldBe original
     }
   }
+  "disruption protocol" should "preserve observations, terminal replies and personal exclusions on an independent cold codec" in {
+    import org.interscity.htc.model.disruption.*
+    val observation = DisruptionObservation(9007199254740993L, 30, false, 0.0, List("flood"), Some(60L))
+    val payloads: List[AnyRef] = List(observation, DisruptionEntryDenied(11, 9007199254740995L, observation),
+      CheckDisruptedTraversal(), DisruptedTraversalStatus(12, false, Some(90L)),
+      VehicleDisruptionObserved(501, 13, observation),
+      RouteQueryData(1, 4, 100, Set(9007199254740993L)),
+      model.mobility.entity.event.data.routing.RouteQueryData(1, 4, 100, Set(9007199254740993L)),
+      model.hybrid.entity.event.data.person.StartTripData(1, 2, 4, model.hybrid.entity.state.DriverAttributes(), 30,
+        avoidLinks = Set(9007199254740993L), disruptionRecovery = true),
+      model.mobility.entity.event.data.person.TripCompletedData(501, 1, 200, 30, 2, 60,
+        "disruption_boundary", disruptionObservations = List(observation)))
+    val writer = SerializationExtension(system)
+    val reader = SerializationExtension(peer)
+    val encoded = payloads.map { original =>
+      val serializer = writer.findSerializerFor(original)
+      (original, writer.serialize(original).get, serializer.identifier)
+    }
+    encoded.reverse.foreach { case (original, bytes, identifier) =>
+      reader.deserialize(bytes, identifier, "").get shouldBe original
+    }
+  }
+
+  "entry decision protocol" should "preserve quotes, route options, choices and correlation on a cold codec" in {
+    import org.interscity.htc.model.disruption.*
+    val observation = DisruptionObservation(9007199254740993L, 10, true, 0.5, List("flood"), Some(20L))
+    val token = EntryOfferToken(501, observation.linkId, List("flood"), 0.5, 40, microSnapshot=true)
+    val offer = LinkEntryOffer(77, 1, 2, observation, 20, 40, token)
+    val request = EntryRouteRequest(offer, 4, List(RoadHop(observation.linkId, 2), RoadHop(12, 4)), List(observation), 10, 1)
+    val options = EntryRouteOptions(Some(EntryRouteEstimate(request.remainingRoute, 50)),
+      Some(EntryRouteEstimate(List(RoadHop(13, 4)), 30)), Some(30))
+    val payloads: List[AnyRef] = List(offer, VehicleEntryDecisionRequest(501, 70, offer, 4, request.remainingRoute),
+      EntryRoutesQuery(request), EntryRoutesReply(78, options),
+      VehicleEntryDecisionReply(79, EntryDecision(EntryAction.Wait, EntryDecisionReason.AnnouncedClearance, Some(20L))),
+      EnterLinkData(ActorTypeEnum.Car, CreationTypeEnum.LoadBalancedDistributed, 4.5,
+        requestEntryOffer = true, acceptedEntryOffer = Some(token)))
+    val writer = SerializationExtension(system)
+    val reader = SerializationExtension(peer)
+    val encoded = payloads.map { original =>
+      val serializer = writer.findSerializerFor(original)
+      (original, writer.serialize(original).get, serializer.identifier)
+    }
+    encoded.reverse.foreach { case (original, bytes, identifier) =>
+      reader.deserialize(bytes, identifier, "").get shouldBe original
+    }
+  }
+
 }

@@ -32,7 +32,8 @@ class CarLinkHandler(
   // three explicitly -- same pattern as CarSignalHandler.
   private val isTimeWarpFn: () => Boolean = () => false,
   private val isAwaitingReplyFn: (String, String, Long) => Boolean = (_, _, _) => false,
-  private val consumeAwaitedReplyFn: String => Unit = _ => ()
+  private val consumeAwaitedReplyFn: String => Unit = _ => (),
+  private val disruptionBoundaryFn: () => Boolean = () => false
 ) {
 
   private def enterLinkAwaitKey(linkId: Long): String = model.hybrid.actor.Movable.enterLinkAwaitKey(linkId)
@@ -67,6 +68,10 @@ class CarLinkHandler(
       return
     }
     consumeAwaitedReplyFn(awaitKey)
+    state.pendingEntryOffer = None
+    state.entryReconsiderTick = None
+    state.disruptionControlled = data.disruptionControlled
+    state.journey.reservedAdmissionLink = None
 
     if (journeyReporter.sumoDepartTick.nonEmpty && data.mesoEntryWaitSeconds > 0)
       journeyReporter.updateHaltingState(0.0,data.mesoEntryWaitSeconds)
@@ -122,7 +127,7 @@ class CarLinkHandler(
 
   private def mesoExitTick(tick: Tick, timeSeconds: Double, originAtEnd: Boolean, state: CarState): Tick =
     MesoLinkTiming.exitTick(tick, timeSeconds / math.max(1e-9, state.journey.secondsPerTick), originAtEnd,
-      model.hybrid.util.VehicleSimulationConfig.mesoCarryRounding, state.journey)
+      !state.disruptionControlled && model.hybrid.util.VehicleSimulationConfig.mesoCarryRounding, state.journey)
 
   def handleLeaveLink(linkId: Long, data: LinkInfoData, state: CarState): Unit = {
     val tick     = currentTickFn()
@@ -180,6 +185,10 @@ class CarLinkHandler(
       if (data.mesoOriginAtEnd) "meso_origin_left" else "leave_link"
     )
     state.journey.mesoOriginActive = false
+
+    state.disruptionControlled = false
+    state.entryOfferConsent = None
+    if (disruptionBoundaryFn()) return
 
     val routeDepleted = state.currentPath.isEmpty && state.bestRoute.forall(_.isEmpty)
     if (routeDepleted && state.status != Finished) {

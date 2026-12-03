@@ -40,13 +40,19 @@ class RoutingService(private val properties: Properties)
         throw new IllegalArgumentException("accounted link-cost event has no EventOrder"))
       state = state.copy(costs = state.costs.updated(data.linkId, RoutingCostVersion(data.weight, order)))
 
+    case query: org.interscity.htc.model.disruption.EntryRoutesQuery =>
+      val result = model.hybrid.util.EntryRoutePlanner.estimate(query.request)
+      replyInteraction(event, org.interscity.htc.model.disruption.EntryRoutesReply(event.seq, result),
+        EventTypeEnum.EntryRoutesReply.toString)
+
     case query: RouteQueryData =>
       val result = DynamicWeightCache.withAccountedWeights(id => state.costs.get(id).map(_.weight)) {
         GPSUtil.calcRouteCompact(
           query.originNodeId,
           query.destinationNodeId,
           useDynamicWeights = true,
-          maxExpansions = query.maxExpansions
+          maxExpansions = query.maxExpansions,
+          excludedLinks = query.excludedLinks
         ).map { case (cost, path) =>
           RouteResult(cost, path.iterator.map { case (linkId, nodeId) =>
             PrecomputedRouteItem(linkId, nodeId)

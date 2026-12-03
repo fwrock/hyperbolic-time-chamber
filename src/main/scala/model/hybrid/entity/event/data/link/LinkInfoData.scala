@@ -20,5 +20,6 @@ final case class LinkInfoData(
   requestSeq: Long = 0L,
   mesoOriginAtEnd: Boolean = false,
   mesoEntryWaitSeconds: Double = 0.0,
-  mesoExitWaitSeconds: Double = 0.0
+  mesoExitWaitSeconds: Double = 0.0,
+  disruptionControlled: Boolean = false
 ) extends BaseEventData

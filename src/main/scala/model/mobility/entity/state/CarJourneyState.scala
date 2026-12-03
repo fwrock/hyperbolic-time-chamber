@@ -29,6 +29,9 @@ case class CarJourneyState(
   var mesoRoundingCredit: Double = 0.0,
   var mesoLastExitTick: Long = -1L,
   var capacityWaitSinceTick: Option[Tick] = None,
+  var reservedAdmissionLink: Option[Long] = None,
+  var recoveryEntryNeedsAccess: Boolean = false,
+  var recoveryEntryOrigin: Option[Long] = None,
   @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentAs = classOf[java.lang.Integer])
   var lastMicroLane: Option[Int] = None,
   @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentAs = classOf[java.lang.Integer])

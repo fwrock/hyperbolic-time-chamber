@@ -204,4 +204,31 @@ class CarLinkWaitMigrationSnapshotSpec extends AnyFlatSpec with Matchers with Be
     interned.movableMicroLeaveHandledByLink shouldBe true
   }
 
+  "Disruption recovery" should "survive checkpoint restoration and string interning" in {
+    val actor = newTestCar("disruption-car")
+    val saved = freshState()
+    val observation = org.interscity.htc.model.disruption.DisruptionObservation(42, 10, true, 0.5, List("flood"))
+    val token = org.interscity.htc.model.disruption.EntryOfferToken(501, 42, List("flood"), 0.5, 40)
+    saved.pendingEntryOffer = Some(org.interscity.htc.model.disruption.LinkEntryOffer(7, 1, 2, observation, 20, 40, token))
+    saved.entryOfferConsent = Some(token)
+    saved.entryReconsiderTick = Some(30L)
+    saved.disruptionControlled = true
+    saved.disruptionDecisionPending = true
+    saved.disruptionRecoveryActive = true
+    saved.disruptionAvoidLinks = Set(42L)
+    saved.journey.reservedAdmissionLink = Some(42L)
+    saved.journey.recoveryEntryNeedsAccess = true
+    val restored = core.util.JsonUtil.fromJson[CarState](core.util.JsonUtil.toJson(saved))
+    val interned = actor.testIntern(restored)
+    interned.pendingEntryOffer shouldBe saved.pendingEntryOffer
+    interned.entryOfferConsent shouldBe saved.entryOfferConsent
+    interned.entryReconsiderTick shouldBe Some(30L)
+    interned.disruptionControlled shouldBe true
+    interned.disruptionDecisionPending shouldBe true
+    interned.disruptionRecoveryActive shouldBe true
+    interned.disruptionAvoidLinks shouldBe Set(42L)
+    interned.journey.reservedAdmissionLink shouldBe Some(42L)
+    interned.journey.recoveryEntryNeedsAccess shouldBe true
+  }
+
 }

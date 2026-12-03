@@ -60,7 +60,8 @@ class PersonPlanManager(
   private val DefaultReplanAllowedModes: Set[ConcreteMode] = ConcreteMode.values.toSet
 
   private def nextTripId(state: PersonState): String =
-    s"$personId:trip:${state.completedTrips + 1}"
+    if (state.interruptedJourneys.isEmpty) s"$personId:trip:${state.completedTrips + 1}"
+    else s"$personId:trip:${state.completedTrips + 1}:interrupted:${state.interruptedJourneys.size}"
 
   private def physicalNodeIdBefore(state: PersonState): Long =
     state.currentPhysicalNodeId.getOrElse {
@@ -392,9 +393,102 @@ class PersonPlanManager(
         LegStarted(state, None)
     }
 
+  def resumeDisruptedJourney(state: PersonState, currentTick: Tick): PlanStepResult = {
+    import org.interscity.htc.model.disruption.*
+    if (state.disruptionRetryTick.exists(_ > currentTick))
+      return Awaiting(state, state.disruptionRetryTick.get)
+    (state.cursor.executed.lastOption, state.tripExecution) match {
+      case (Some(pv: PrivateVehicleLeg), t: TripExecutionState.Traveling) =>
+        val activeKnowledge = state.disruptionKnowledge.filter(o =>
+          currentTick < o.clearanceTick.getOrElse(o.observedTick + state.disruptionPolicy.reconsiderAfterTicks))
+        val avoided = activeKnowledge.filterNot(_.entryAllowed).map(_.linkId).toSet
+        val (_, afterLegs) = state.cursor.remaining.dropCurrentLegRun
+        val destination = peekNextActivity(afterLegs).map(_.nodeId).getOrElse(t.physicalNodeId)
+        privateVehicleHandler.initiatePrivateVehicleTrip(t.physicalNodeId, destination, pv, currentTick,
+          avoided, disruptionRecovery = true)
+        reportFn(Map("person_id" -> personId, "origin_node" -> t.physicalNodeId,
+          "destination_node" -> destination, "tick" -> currentTick), "person_disruption_journey_started")
+        LegStarted(state.copy(disruptionRetryTick = None, disruptionKnowledge = activeKnowledge,
+          tripExecution = t.copy(legStartTick = currentTick)), None)
+      case _ => throw new IllegalStateException("disruption retry without a private-vehicle journey")
+    }
+  }
+
+  private def handleDisruptedVehicleJourney(state: PersonState, pv: PrivateVehicleLeg,
+    t: TripExecutionState.Traveling, data: TripCompletedData, currentTick: Tick): PlanStepResult = {
+    import org.interscity.htc.model.disruption.*
+    require(data.vehicleId == pv.vehicle.id, "disruption completion from another vehicle")
+    require(data.distanceTraveled.isFinite && data.distanceTraveled >= 0, "invalid interrupted distance")
+    val knowledge = data.disruptionObservations.foldLeft(state.disruptionKnowledge)((all, o) =>
+      all.filterNot(_.linkId == o.linkId) :+ o)
+    val (_, afterLegs) = state.cursor.remaining.dropCurrentLegRun
+    val noRoute = data.completionReason == "disruption_no_route"
+    val denied = data.completionReason == "disruption_entry_denied"
+    val preferred = state.disruptionPolicy.response
+    val response = if (noRoute || (denied && preferred == JourneyResponse.Continue)) JourneyResponse.Wait else preferred
+    var updated = state.copy(
+      tripExecution = t.copy(physicalNodeId = data.finalNode, accumulatedDistance = t.accumulatedDistance + data.distanceTraveled),
+      disruptionKnowledge = knowledge,
+      interruptedJourneys = state.interruptedJourneys :+ InterruptedJourney(data.vehicleId, data.finalNode,
+        currentTick, data.distanceTraveled, data.completionReason),
+      cursor = state.cursor.copy(remaining = afterLegs))
+    updated = privateVehicleHandler.updateVehicleLocation(pv.mode, data.finalNode, updated)
+    var shouldWait = response == JourneyResponse.Wait
+    var changedDestination = false
+    response match {
+      case JourneyResponse.ReturnToOrigin =>
+        val originActivity = state.cursor.executed.reverseIterator.collectFirst { case a: Activity => a }
+        originActivity.foreach { a =>
+          changedDestination = true
+          val skipped = remainingActivities(afterLegs)
+          updated = updated.copy(cursor = updated.cursor.copy(remaining = RemainingQueue(List(a.copy(endTime = AtTick(currentTick))))),
+            skippedActivities = updated.skippedActivities ++ skipped)
+        }
+      case JourneyResponse.SkipActivity =>
+        afterLegs.dequeue.foreach { case (head, rest) =>
+          val nextActivity = dropUntilActivity(rest)
+          head match {
+            case a: Activity if nextActivity.dequeue.exists(_._1.isInstanceOf[Activity]) =>
+              changedDestination = true
+              updated = updated.copy(cursor = updated.cursor.copy(remaining = nextActivity),
+                skippedActivities = updated.skippedActivities :+ a)
+            case _ => shouldWait = true
+          }
+        }
+      case _ => ()
+    }
+    if (changedDestination) {
+      val current = updated.tripExecution.asInstanceOf[TripExecutionState.Traveling]
+      updated = updated.copy(totalDistanceTraveled = updated.totalDistanceTraveled + current.accumulatedDistance,
+        tripExecution = current.copy(tripId = nextTripId(updated), accumulatedDistance = 0.0))
+    }
+    reportFn(Map("person_id" -> personId, "vehicle_id" -> data.vehicleId, "node_id" -> data.finalNode,
+      "distance" -> data.distanceTraveled, "response" -> response.toString, "tick" -> currentTick), "person_journey_interrupted")
+    if (shouldWait) {
+      val reconsider = currentTick + state.disruptionPolicy.reconsiderAfterTicks
+      Awaiting(updated.copy(disruptionRetryTick = Some(reconsider)), reconsider)
+    } else resumeDisruptedJourney(updated, currentTick)
+  }
+
+  private def dropUntilActivity(queue: RemainingQueue): RemainingQueue = queue.dequeue match {
+    case Some((_: Activity, _)) => queue
+    case Some((_, rest)) => dropUntilActivity(rest)
+    case None => queue
+  }
+
+  private def remainingActivities(queue: RemainingQueue): List[Activity] = queue.dequeue match {
+    case Some((a: Activity, rest)) => a :: remainingActivities(rest)
+    case Some((_, rest)) => remainingActivities(rest)
+    case None => Nil
+  }
+
   /** Called on [[TripCompletedData]] from a private vehicle. */
   def handleVehicleTripCompleted(state: PersonState, data: TripCompletedData, currentTick: Tick): PlanStepResult =
     (state.cursor.executed.lastOption, state.tripExecution) match {
+      case (Some(pv: PrivateVehicleLeg), t: TripExecutionState.Traveling)
+          if data.completionReason == "disruption_boundary" || data.completionReason == "disruption_no_route" ||
+            data.completionReason == "disruption_entry_denied" || data.completionReason == "disruption_entry_plan_change" =>
+        handleDisruptedVehicleJourney(state, pv, t, data, currentTick)
       case (Some(pv: PrivateVehicleLeg), t: TripExecutionState.Traveling) =>
         // #timewarp-trace
         TimeWarpTrace.trace(

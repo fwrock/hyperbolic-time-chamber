@@ -148,6 +148,14 @@ trait PrivateVehicle[T <: MovableState] {
       personCentric = true
 
       resetTripState()
+      disruptionState.pendingEntryOffer = None
+      disruptionState.entryOfferConsent = None
+      disruptionState.entryReconsiderTick = None
+      disruptionState.disruptionObservations = Nil
+      disruptionState.disruptionAvoidLinks = data.avoidLinks
+      disruptionState.disruptionRecoveryActive = data.disruptionRecovery
+      disruptionState.disruptionControlled = false
+      disruptionState.disruptionDecisionPending = false
 
       logVehicleDebug(
         s"${getActorEntityId} activated by ${data.personId}: ${data.origin} -> ${data.destination}"
@@ -181,6 +189,25 @@ trait PrivateVehicle[T <: MovableState] {
         logVehicleDebug(s"${getActorEntityId} state not ready for StartTrip, deferring message")
         context.self ! event
     }
+
+  private[actor] def entryDecisionOwner: Option[(Long, String, Long)] =
+    ownerPersonRef.map(owner => (owner.id, owner.classType, tripRequestSeq))
+
+  protected def observeJourneyDisruption(observation: org.interscity.htc.model.disruption.DisruptionObservation,
+    needsDecision: Boolean = true): Unit = {
+    if (needsDecision && observation.activeIds.nonEmpty) disruptionState.disruptionDecisionPending = true
+    disruptionState.disruptionObservations = disruptionState.disruptionObservations.filterNot(_.linkId == observation.linkId) :+ observation
+    ownerPersonRef.foreach { owner =>
+      sendVehicleMessage(owner.id, owner.classType,
+        org.interscity.htc.model.disruption.VehicleDisruptionObserved(getActorEntityId.toLong, tripRequestSeq, observation),
+        model.mobility.entity.state.enumeration.EventTypeEnum.VehicleDisruptionObserved.toString, LoadBalancedDistributed)
+    }
+  }
+
+  protected def interruptDisruptedJourney(node: Long, reason: String = "disruption_boundary"): Unit = {
+    reportTripCompletion(reason, node)
+    deactivateVehicle()
+  }
 
   /** Get current trip origin (for route calculation).
     */
@@ -229,6 +256,7 @@ trait PrivateVehicle[T <: MovableState] {
           shardId = personRef.classType,
           data = TripCompletedData(
             vehicleId = getActorEntityId.toLong,
+            disruptionObservations = disruptionState.disruptionObservations,
             personId = personRef.id,
             distanceTraveled = distanceTraveled,
             travelTime = travelTime,

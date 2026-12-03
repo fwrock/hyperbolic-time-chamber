@@ -35,4 +35,14 @@ enum EventTypeEnum:
     ModeDecisionReply,
     SubscribeMicroBoundary,
     MicroBoundaryUpdate,
-    TrafficDetection
+    TrafficDetection,
+    DisruptionObservation,
+    DisruptionEntryDenied,
+    CheckDisruptedTraversal,
+    DisruptedTraversalStatus,
+    VehicleDisruptionObserved,
+    LinkEntryOffer,
+    VehicleEntryDecisionRequest,
+    VehicleEntryDecisionReply,
+    EntryRoutesQuery,
+    EntryRoutesReply

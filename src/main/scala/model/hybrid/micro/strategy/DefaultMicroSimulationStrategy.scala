@@ -67,7 +67,9 @@ class DefaultMicroSimulationStrategy(
     movementSignals: Map[(Long,Int),TrafficSignalPhaseStateEnum] = Map.empty,
     laneChangedFn: (Long,Int,Int,String) => Unit = (_,_,_,_) => (),
     observedFn: (VehicleInLane,VehicleInLane,Int,Double) => Unit = (_,_,_,_) => (),
-    downstreamLaneLeader: (Long,Int,Long) => Option[VehicleInLane] = (_,_,_) => None
+    downstreamLaneLeader: (Long,Int,Long) => Option[VehicleInLane] = (_,_,_) => None,
+    disruptions: List[org.interscity.htc.model.disruption.RoadDisruption] = Nil,
+    emergencyFn: (Long, Double) => Unit = (_, _) => ()
   ): Seq[MicroVehicleUpdate] = {
     val lastUpdateByVehicle = mutable.LinkedHashMap[Long, MicroVehicleUpdate]()
     val nSubTicks = math.max(1, microTicksPerGlobalTick)
@@ -75,13 +77,20 @@ class DefaultMicroSimulationStrategy(
 
     for (st <- 0 until nSubTicks) {
       val physicalStart = (tick-1).toDouble * microTimeStep * nSubTicks + st * microTimeStep
+      val view = new org.interscity.htc.model.disruption.MicroDisruptionView(disruptions, vehiclesByLane.size,
+        linkLength, (tick-1).toDouble + st.toDouble/nSubTicks)
+      val avoided = DisruptionLaneChanges.execute(vehiclesByLane, view, laneChanging, laneRestrictions,
+        laneIndex, speedLimit/3.6, microTimeStep, physicalStart, tick, downstreamLaneLeader, laneChangedFn)
+      def accessible(lane: Int, v: VehicleInLane): Boolean = !avoided.contains(v.actorId) &&
+        !view.overlapping(lane, v.position, v.rearPosition) &&
+        !view.blockedAhead(lane, v.position, v.rearPosition, laneChanging.strategicLookaheadMeters)
       val strategicYieldLeaders = laneChanging.model match {
         case model.hybrid.entity.state.model.LaneChangingModel.Mobil =>
           MobilLaneChangeStrategy.execute(vehiclesByLane,laneChanging,laneConnections,laneRestrictions,
-            linkLength,speedLimit/3.6,microTimeStep,physicalStart,tick,laneChangedFn,downstreamLaneLeader,Some(laneIndex))
+            linkLength,speedLimit/3.6,microTimeStep,physicalStart,tick,laneChangedFn,downstreamLaneLeader,Some(laneIndex), accessible)
         case model.hybrid.entity.state.model.LaneChangingModel.Lc2013 =>
           Lc2013LaneChangeStrategy.execute(vehiclesByLane,laneChanging,laneConnections,laneRestrictions,
-            linkLength,speedLimit/3.6,microTimeStep,physicalStart,tick,laneChangedFn,downstreamLaneLeader,Some(laneIndex))
+            linkLength,speedLimit/3.6,microTimeStep,physicalStart,tick,laneChangedFn,downstreamLaneLeader,Some(laneIndex), accessible)
         case _ => Map.empty[Long,VehicleInLane]
       }
       vehiclesByLane.toVector.sortBy(_._1).foreach {
@@ -89,6 +98,8 @@ class DefaultMicroSimulationStrategy(
           if (vehicles.nonEmpty) {
             val laneUpdates = processMicroLane(
               laneId = laneId,
+              disruptionView = view,
+              emergencyFn = emergencyFn,
               vehicles = vehicles,
               subTick = st,
               tick = tick,
@@ -168,7 +179,9 @@ class DefaultMicroSimulationStrategy(
     laneIndex: Option[LaneConnectionIndex] = None,
     strategicYieldLeaders: Map[Long,VehicleInLane] = Map.empty,
     strategicYieldGapM: Double = 2.0,
-    observedFn: (VehicleInLane,VehicleInLane,Int) => Unit = (_,_,_) => ()
+    observedFn: (VehicleInLane,VehicleInLane,Int) => Unit = (_,_,_) => (),
+    disruptionView: org.interscity.htc.model.disruption.MicroDisruptionView,
+    emergencyFn: (Long, Double) => Unit
   ): Seq[MicroVehicleUpdate] = {
     VehicleInLane.sortFrontToBack(vehicles)
     val connectionIndex = laneIndex.getOrElse(LaneConnectionIndex(laneConnections))
@@ -205,11 +218,13 @@ class DefaultMicroSimulationStrategy(
         val blocked = endPosition == linkLength && (aspect.contains(Red) || yellowStop || wrongLane)
         val applicableSignal = Option.when(blocked)(VehicleInLane(SignalBlockerId,"",linkLength-stopLineGapM+vehicle.minGap,
           0,0,0,maxAcceleration=0,maxDeceleration=0))
-        val leader = if (i > 0) Some(previous(i - 1))
+        val originalLeader = if (i > 0) Some(previous(i - 1))
           // A nearer moving vehicle must not hide the stricter stopped signal constraint.
           else (applicableSignal.toList ++ downstreamLeaders.get(vehicle.actorId))
             .minByOption(v => (safeBehind(vehicle, v), v.rearPosition, v.actorId))
 
+        val hazard = DisruptionLaneChanges.obstacle(disruptionView, laneId, vehicle)
+        val leader = (originalLeader.toList ++ hazard).minByOption(v => (safeBehind(vehicle,v), v.rearPosition, v.actorId))
         val (rawGap, leaderVel) = leader match {
           case Some(l) =>
             (vehicle.gapTo(l), l.velocity)
@@ -234,7 +249,9 @@ class DefaultMicroSimulationStrategy(
           math.max(limit, -brakingStep + math.sqrt(brakingStep * brakingStep + limit * limit +
             2.0 * maxDeceleration * math.max(0.0, linkLength - vehicle.position)))
         }.getOrElse(Double.PositiveInfinity)
-        val safeTargetVel = if (rawSafe.isNaN || rawSafe.isInfinite) 0.0 else math.min(rawSafe, turnSafe)
+        val zoneSafe = disruptionView.speedTarget(laneId, vehicle.position, vehicle.rearPosition,
+          speedLimit/3.6, maxDeceleration, microTimeStep)
+        val safeTargetVel = if (rawSafe.isNaN || rawSafe.isInfinite) 0.0 else math.min(rawSafe, math.min(turnSafe, zoneSafe))
         val velDiff = safeTargetVel - vehicle.velocity
         val velChange =
           if (velDiff >= 0)
@@ -258,13 +275,15 @@ class DefaultMicroSimulationStrategy(
           else math.min(rawNewPosition, endPosition)
         // A count-based admission stop can remove the leader's speed within one step.
         // Preserve geometric spacing even when bounded car-following deceleration cannot do so.
-        val positionLimit = if (retainExits) {
+        val positionLimit = if (retainExits || disruptionView.hasObstacles) {
           val obstacles = if (i > 0) List(previous(i - 1))
             else applicableSignal.toList ++ downstreamLeaders.get(vehicle.actorId)
           obstacles.map(_.rearPosition - vehicle.minGap).minOption
             .fold(linkLength)(limit => math.max(vehicle.position, limit))
         } else linkLength
-        val newPosition = math.min(boundaryPosition, positionLimit)
+        val obstacleLimit = disruptionView.barrier(laneId, vehicle.position, vehicle.rearPosition)
+          .map(at => math.max(vehicle.position, at - vehicle.minGap)).getOrElse(linkLength)
+        val newPosition = math.min(boundaryPosition, math.min(positionLimit, obstacleLimit))
 
         val exitBlocked = blocked
         val reachedEnd = newPosition >= endPosition && !exitBlocked
@@ -272,7 +291,9 @@ class DefaultMicroSimulationStrategy(
           else if (newPosition + 1e-10 < boundaryPosition)
             math.max(0.0, (newPosition - vehicle.position) / microTimeStep)
           else cappedVelocity
-        val newAcceleration = if (retainExits || vehicle.sigma > 0.0) (actualVelocity - vehicle.velocity) / microTimeStep
+        val emergency = (vehicle.velocity - actualVelocity) / microTimeStep
+        if (disruptionView.hasObstacles && emergency > maxDeceleration + 1e-8) emergencyFn(vehicle.actorId, emergency)
+        val newAcceleration = if (retainExits || vehicle.sigma > 0.0 || disruptionView.hasObstacles) (actualVelocity - vehicle.velocity) / microTimeStep
           else velChange / microTimeStep
 
         if (actualVelocity < 0.1) {

@@ -15,7 +15,8 @@ object MobilLaneChangeStrategy {
     length: Double, speedMps: Double, deltaSeconds: Double, timeSeconds: Double, tick: Long,
     changed: (Long, Int, Int, String) => Unit,
     downstreamLaneLeader: (Long, Int, Long) => Option[VehicleInLane] = (_, _, _) => None,
-    laneIndex: Option[LaneConnectionIndex] = None
+    laneIndex: Option[LaneConnectionIndex] = None,
+    laneAccessible: (Int, VehicleInLane) => Boolean = (_, _) => true
   ): Map[Long,VehicleInLane] = {
     val index = laneIndex.getOrElse(LaneConnectionIndex(connections))
     val yielding = mutable.Map.empty[Long,VehicleInLane]
@@ -71,7 +72,7 @@ object MobilLaneChangeStrategy {
         val candidates = targets.flatMap { target =>
           val inReach = !strategic || targetGoal.exists(goal => math.abs(goal-target) < math.abs(goal-currentLane))
           val routeSafe = allowed.isEmpty || allowed(target) || length - vehicle.position > config.strategicLookaheadMeters || strategic
-          if (!ready || !inReach || !routeSafe || !safe(target, vehicle) || !model.isLaneAvailable(state,target,restrictions)) None
+          if (!laneAccessible(target, vehicle) || !ready || !inReach || !routeSafe || !safe(target, vehicle) || !model.isLaneAvailable(state,target,restrictions)) None
           else {
             val (ahead, behind) = withDownstream(target, vehicle)
             def front(v: VehicleInLane) = (v.actorId.toString, vehicle.gapTo(v), v.velocity)

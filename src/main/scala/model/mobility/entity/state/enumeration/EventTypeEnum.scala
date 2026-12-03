@@ -38,4 +38,14 @@ enum EventTypeEnum:
     MicroBoundaryUpdate,
     TrafficDetection,
     PermitRevoke,
-    PermitReturn
+    PermitReturn,
+    DisruptionObservation,
+    DisruptionEntryDenied,
+    CheckDisruptedTraversal,
+    DisruptedTraversalStatus,
+    VehicleDisruptionObserved,
+    LinkEntryOffer,
+    VehicleEntryDecisionRequest,
+    VehicleEntryDecisionReply,
+    EntryRoutesQuery,
+    EntryRoutesReply

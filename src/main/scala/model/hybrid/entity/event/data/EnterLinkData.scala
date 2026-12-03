@@ -30,5 +30,8 @@ final case class EnterLinkData(
   sigma: Double = 0.0,
   randomSeed: Long = 0L,
   lc2013: model.hybrid.entity.state.model.Lc2013Parameters = model.hybrid.entity.state.model.Lc2013Parameters(),
-  mesoOriginAtEnd: Boolean = false
+  mesoOriginAtEnd: Boolean = false,
+  nodeCapacityReserved: Boolean = false,
+  requestEntryOffer: Boolean = false,
+  acceptedEntryOffer: Option[org.interscity.htc.model.disruption.EntryOfferToken] = None
 ) extends BaseEventData

@@ -168,6 +168,7 @@ class CarSignalHandler(
       state.status = WaitingCapacity
     } else {
       completeCapacityWait(state)
+      state.journey.reservedAdmissionLink = data.junctionLink.map(_.linkId).orElse(Some(getNextLinkFn()))
       data.junctionLink.foreach(path => state.movablePendingJunctionPath = Some(path))
       data.outgoingLane.foreach(lane => state.journey.pendingRoadLane = Some(lane))
       val tick = currentTickFn()

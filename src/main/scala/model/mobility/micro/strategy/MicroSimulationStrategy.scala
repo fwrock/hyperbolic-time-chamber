@@ -58,7 +58,9 @@ trait MicroSimulationStrategy {
     movementSignals: Map[(Long,Int),TrafficSignalPhaseStateEnum] = Map.empty,
     laneChangedFn: (Long,Int,Int,String) => Unit = (_,_,_,_) => (),
     observedFn: (VehicleInLane,VehicleInLane,Int,Double) => Unit = (_,_,_,_) => (),
-    downstreamLaneLeader: (Long,Int,Long) => Option[VehicleInLane] = (_,_,_) => None
+    downstreamLaneLeader: (Long,Int,Long) => Option[VehicleInLane] = (_,_,_) => None,
+    disruptions: List[org.interscity.htc.model.disruption.RoadDisruption] = Nil,
+    emergencyFn: (Long, Double) => Unit = (_, _) => ()
   ): Seq[MicroVehicleUpdate]
 
   /** Initializes the strategy with link-specific parameters. Called once when the link enters MICRO

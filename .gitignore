@@ -40,6 +40,9 @@ build/
 !**/src/test/**/build/
 
 scripts/*
+!scripts/validate-disruption-events.py
+!scripts/validate-micro-disruption-events.py
+!scripts/validate-micro-entry-offers.py
 !scripts/engine_service.py
 !scripts/scenario/
 scripts/scenario/*

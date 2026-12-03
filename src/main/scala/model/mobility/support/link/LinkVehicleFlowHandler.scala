@@ -43,6 +43,7 @@ class LinkVehicleFlowHandler(
   findLeastOccupiedLaneFn:        () => Int,
   logDebugFn:                     String => Unit,
   reportFn: (Map[String,Any],String) => Unit = (_,_) => (),
+  pendingAdmissionFn: (Long,String,Long,EnterLinkData) => Boolean = (_,_,_,_) => true,
   scheduleDelegatedFn: (core.runtime.DelegatedWake, Tick) => Unit = (_, _) => (),
   leaveWithoutReplyFn: () => Boolean = () => model.mobility.util.VehicleSimulationConfig.leaveWithoutReply,
   leavesAtGrantFn: () => Boolean = () => model.mobility.util.VehicleSimulationConfig.linkLeavesAtGrant,
@@ -82,6 +83,7 @@ class LinkVehicleFlowHandler(
         event.actorRefId, event.shardRefId,
         LinkInfoData(
           linkLength       = state.length,
+          disruptionControlled = state.disruptions.nonEmpty,
           linkCapacity     = state.capacity,
           linkNumberOfCars = state.registered.size,
           linkFreeSpeed    = state.freeSpeed,
@@ -141,6 +143,7 @@ class LinkVehicleFlowHandler(
 
     val reply = LinkInfoData(
       linkLength       = state.length,
+          disruptionControlled = state.disruptions.nonEmpty,
       linkCapacity     = state.capacity,
       linkNumberOfCars = state.registered.size,
       linkFreeSpeed    = state.freeSpeed,
@@ -174,6 +177,16 @@ class LinkVehicleFlowHandler(
   /** Answers every vehicle whose exit tick has come and returns the tick of the next pending exit. */
   def answerDueExits(): Option[Tick] = {
     val tick = currentTickFn()
+    val state = getLinkStateFn()
+    if (state.disruptions.nonEmpty) {
+      state.pendingMesoExits = state.pendingMesoExits.map { p =>
+        state.disruptedTraversals.find(_.actorId == p.actorRefId).fold(p) { t =>
+          val at = org.interscity.htc.model.disruption.RoadDisruption.nextEvaluation(state.disruptions, state.lanes,
+            t.entryTick, t.nominalTicks, tick).getOrElse(Long.MaxValue)
+          p.copy(exitTick = at)
+        }
+      }.sortBy(_.exitTick)
+    }
     val (due, rest) = getLinkStateFn().pendingMesoExits.span(_.exitTick <= tick)
     getLinkStateFn().pendingMesoExits = rest
     due.foreach { p =>
@@ -292,25 +305,30 @@ class LinkVehicleFlowHandler(
     // Try independent lanes too: a held entry must not prevent traffic that can release its gap.
     state.pendingMicroEntries.foreach { pending =>
       val fresh = getLinkStateFn()
-      val lane = MicroEntryAdmission.lane(fresh,pending.data)
-      val snapshot = fresh.microEntry.initialSnapshotTick.contains(pending.requestedTick)
-      require(!snapshot || currentTickFn() == pending.requestedTick,
-        "initial MICRO snapshot cannot be restored at a later tick")
-      val reason = if (snapshot) MicroEntryAdmission.snapshotReason(fresh,pending.data,lane)
-        else MicroEntryAdmission.reason(fresh,pending.data,lane)
-      require(!snapshot || reason.isEmpty, s"invalid initial MICRO snapshot: ${reason.getOrElse("")}")
-      reason match {
-        case None =>
-          fresh.pendingMicroEntries = fresh.pendingMicroEntries.filterNot(_.actorId == pending.actorId)
-          val delayed = currentTickFn() > pending.requestedTick
-          admitMicroEntry(pending.actorId,pending.shardId,pending.requestedTick,pending.requestSeq,
-            if (delayed) pending.data.copy(initialVelocity=0.0,initialRemainderSeconds=0.0) else pending.data,
-            Some(lane), preserveSnapshotPosition=snapshot)
-        case Some(reason) =>
-          if (pending.requestedTick == currentTickFn())
-            reportFn(Map("vehicle_id" -> pending.actorId,"link_id" -> entityIdFn(),
-              "requested_position" -> pending.data.initialPosition,"lane" -> lane,
-              "reason" -> reason,"tick" -> currentTickFn()),"micro_entry_queued")
+      val delayed = currentTickFn() > pending.requestedTick
+      val checkedData = if (delayed) pending.data.copy(initialVelocity=0.0,initialRemainderSeconds=0.0) else pending.data
+      if (!pendingAdmissionFn(pending.actorId,pending.shardId,pending.requestSeq,checkedData)) {
+        fresh.pendingMicroEntries = fresh.pendingMicroEntries.filterNot(_.actorId == pending.actorId)
+      } else {
+        val lane = MicroEntryAdmission.lane(fresh,checkedData,currentTickFn())
+        val snapshot = fresh.microEntry.initialSnapshotTick.contains(pending.requestedTick)
+        require(!snapshot || currentTickFn() == pending.requestedTick,
+          "initial MICRO snapshot cannot be restored at a later tick")
+        val reason = if (snapshot) MicroEntryAdmission.snapshotReason(fresh,pending.data,lane)
+          else MicroEntryAdmission.reason(fresh,checkedData,lane,currentTickFn())
+        require(!snapshot || reason.isEmpty, s"invalid initial MICRO snapshot: ${reason.getOrElse("")}")
+        reason match {
+          case None =>
+            fresh.pendingMicroEntries = fresh.pendingMicroEntries.filterNot(_.actorId == pending.actorId)
+            admitMicroEntry(pending.actorId,pending.shardId,pending.requestedTick,pending.requestSeq,
+              checkedData,
+              Some(lane), preserveSnapshotPosition=snapshot)
+          case Some(reason) =>
+            if (pending.requestedTick == currentTickFn())
+              reportFn(Map("vehicle_id" -> pending.actorId,"link_id" -> entityIdFn(),
+                "requested_position" -> pending.data.initialPosition,"lane" -> lane,
+                "reason" -> reason,"tick" -> currentTickFn()),"micro_entry_queued")
+        }
       }
     }
   }

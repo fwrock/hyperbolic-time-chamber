@@ -173,6 +173,13 @@ case class PersonState(
   ptWaitTimeoutTicks: Long = 86400L,
   modeChoiceWeights: ModeChoiceWeights = ModeChoiceWeights(),
   pendingRoutingDecision: Option[PendingPersonRoutingDecision] = None,
+  disruptionPolicy: org.interscity.htc.model.disruption.DisruptionPolicy = org.interscity.htc.model.disruption.DisruptionPolicy(),
+  disruptionKnowledge: List[org.interscity.htc.model.disruption.DisruptionObservation] = Nil,
+  disruptionRetryTick: Option[Long] = None,
+  entryDecisionMemory: org.interscity.htc.model.disruption.EntryDecisionMemory = org.interscity.htc.model.disruption.EntryDecisionMemory(),
+  pendingEntryDecision: Option[org.interscity.htc.model.disruption.PendingEntryDecision] = None,
+  interruptedJourneys: List[org.interscity.htc.model.disruption.InterruptedJourney] = Nil,
+  skippedActivities: List[PlanActivity] = Nil,
   var scheduleAlreadyTruncated: Boolean = false,
   var scheduleCompleteReported: Boolean = false
 ) extends BaseState(

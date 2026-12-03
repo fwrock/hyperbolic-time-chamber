@@ -15,7 +15,8 @@ object Lc2013LaneChangeStrategy {
     speedMps: Double, deltaSeconds: Double, timeSeconds: Double, tick: Long,
     changed: (Long,Int,Int,String) => Unit,
     downstreamLaneLeader: (Long,Int,Long) => Option[VehicleInLane] = (_,_,_) => None,
-    laneIndex: Option[LaneConnectionIndex] = None
+    laneIndex: Option[LaneConnectionIndex] = None,
+    laneAccessible: (Int, VehicleInLane) => Boolean = (_, _) => true
   ): Map[Long,VehicleInLane] = {
     val yielding=mutable.Map.empty[Long,VehicleInLane]
     val initial=lanes.toVector.sortBy(_._1).flatMap((lane,q) => q.map(v => (lane,v))).sortBy(_._2.actorId)
@@ -105,7 +106,7 @@ object Lc2013LaneChangeStrategy {
               memory.keepRightSeconds*p.keepRight>=p.keepRightTimeSeconds)
               Some((1,"lc2013_keep_right"))
             else None
-          motivation.filter(_ => ready && routeSafe(target) && safe(target,vehicle))
+          motivation.filter(_ => laneAccessible(target, vehicle) && ready && routeSafe(target) && safe(target,vehicle))
             .map((priority,reason) => (priority,target,reason))
         }.sortBy((priority,lane,_) => (-priority,lane))
         candidates.headOption match {

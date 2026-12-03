@@ -58,6 +58,10 @@ class PersonAwaitedReplySpec extends AnyFlatSpec with Matchers with BeforeAndAft
     override protected def onFinishSpontaneous(scheduleTick: Option[Tick] = None, destruct: Boolean = false): Unit =
       finishCalls += scheduleTick
     override protected def report(data: Any, label: String = null): Unit = ()
+    val sentMessages = scala.collection.mutable.ArrayBuffer.empty[AnyRef]
+    override protected def sendMessageTo(entityId: Long, shardId: String, data: AnyRef,
+      eventType: String, actorType: core.enumeration.CreationTypeEnum): Unit = { sentMessages += data; () }
+
 
     def testSetState(s: PersonState): Unit = state = s
     def testSetCurrentTick(tick: Tick): Unit = currentTick = tick
@@ -181,4 +185,19 @@ class PersonAwaitedReplySpec extends AnyFlatSpec with Matchers with BeforeAndAft
 
     person.finishCalls should not be empty
   }
+  "a stale entry decision request" should "receive rejection without canceling the person's unrelated activity wake" in {
+    import org.interscity.htc.model.disruption.*
+    val person = newTestPerson("person-entry-stale", TimeManagerTypeEnum.DISCRETE_EVENT)
+    person.testSetCurrentTick(100L)
+    person.testSetState(PersonState(cursor = PlanCursor(List(Activity("work", 2, AtTick(500))), RemainingQueue(Nil))))
+    val observation = DisruptionObservation(10, 100, true, 0.5, List("flood"))
+    val offer = LinkEntryOffer(7, 1, 2, observation, 20, 40, EntryOfferToken(501, 10, List("flood"), 0.5, 40))
+    val data = VehicleEntryDecisionRequest(501, 77, offer, 2, List(RoadHop(10, 2)))
+    person.testInteract(ActorInteractionEvent(100, 100, 501, "hybrid.actor.Car", "", "hybrid.actor.Car",
+      data = data, resourceId = "", seq = 88))
+    person.sentMessages.last shouldBe VehicleEntryDecisionReply(88, EntryDecision(EntryAction.Rejected, EntryDecisionReason.InvalidRequest))
+    person.finishCalls shouldBe empty
+    person.testTripExecution shouldBe TripExecutionState.Idle
+  }
+
 }

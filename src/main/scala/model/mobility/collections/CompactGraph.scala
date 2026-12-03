@@ -108,7 +108,9 @@ final class CompactGraph private (
     altH: (Int, Int) => Double,
     maxExpansions: Int,
     useDynamicWeights: Boolean,
-    maxEdgeRelaxations: Long = Long.MaxValue
+    maxEdgeRelaxations: Long = Long.MaxValue,
+    excludedLinks: Set[Long] = Set.empty,
+    edgeCostFn: Long => Double = null
   ): Option[(Double, List[(Long, Long)])] = {
 
     if (source == target) return Some((0.0, List.empty))
@@ -164,9 +166,10 @@ final class CompactGraph private (
           edgeRelaxations += 1
           if (edgeRelaxations >= maxEdgeRelaxations) return None
           val v  = colIdx(e)
-          if (!visited.get(v)) {
+          if (!visited.get(v) && !excludedLinks.contains(edgeIds(edgeIdx(e)))) {
             val baseW  = edgeWeight(e)
-            val dynW   = if (useDynamicWeights) DynamicWeightCache.getWeight(edgeIds(edgeIdx(e)), baseW) else baseW
+            val dynW = if (edgeCostFn != null) edgeCostFn(edgeIds(edgeIdx(e)))
+              else if (useDynamicWeights) DynamicWeightCache.getWeight(edgeIds(edgeIdx(e)), baseW) else baseW
             val tentG  = gScore(u) + dynW
             if (tentG < gScore(v)) {
               gScore(v)  = tentG
@@ -211,13 +214,24 @@ final class CompactGraph private (
     altH: (Int, Int) => Double,
     useDynamicWeights: Boolean = true,
     maxExpansions: Int = 150_000,
-    maxEdgeRelaxations: Long = Long.MaxValue
+    maxEdgeRelaxations: Long = Long.MaxValue,
+    excludedLinks: Set[Long] = Set.empty
   ): Option[(Double, mutable.Queue[(Long, Long)])] = {
     val src = nodeIndex.getOrDefault(originId, -1)
     val dst = nodeIndex.getOrDefault(destinationId, -1)
     if (src == -1 || dst == -1) return None
-    runAStar(src, dst, altH, maxExpansions, useDynamicWeights, maxEdgeRelaxations)
+    runAStar(src, dst, altH, maxExpansions, useDynamicWeights, maxEdgeRelaxations, excludedLinks)
       .map { case (cost, path) => (cost, mutable.Queue.from(path)) }
+  }
+
+  def shortestByCost(originId: Long, destinationId: Long, costFn: Long => Double,
+    excludedLinks: Set[Long] = Set.empty, maxExpansions: Int = 150_000): Option[List[(Long, Long)]] = {
+    val src = nodeIndex.getOrDefault(originId, -1)
+    val dst = nodeIndex.getOrDefault(destinationId, -1)
+    if (src == -1 || dst == -1) return None
+    // Time costs may be below distance-based ALT bounds, so this search deliberately uses h=0.
+    runAStar(src, dst, (_, _) => 0.0, maxExpansions, false,
+      maxExpansions.toLong * 32L, excludedLinks, costFn).map(_._2)
   }
 
   /** Node index for a given node ID string, or -1 if not found. */

@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-02",
+  "scope": "Functional, one-JVM direct conservative MESO car scenarios; mobility uses Link-owned exits. No empirical, MICRO, multi-JVM or Time Warp execution claim.",
+  "selectedScalaTests": {
+    "passed": 402,
+    "suites": 70
+  },
+  "assemblySucceeded": true,
+  "jarSha256": "4351a35d7610d0a857afcd46fad8555fc68052dc7cbbc3b0a5c9e7e3c0ec2748",
+  "simulatorScenariosPassed": 14,
+  "outcomes": [
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 30,
+      "namespace": "hybrid",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-hybrid/run-hybrid-baseline"
+    },
+    {
+      "passed": true,
+      "mode": "closure",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 31,
+      "namespace": "hybrid",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-hybrid/run-hybrid-closure"
+    },
+    {
+      "passed": true,
+      "mode": "slowdown",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "namespace": "hybrid",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-hybrid/run-hybrid-slowdown"
+    },
+    {
+      "passed": true,
+      "mode": "blocked",
+      "arrival_tick": 70,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 50,
+      "namespace": "hybrid",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-hybrid/run-hybrid-blocked"
+    },
+    {
+      "passed": true,
+      "mode": "return",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "namespace": "hybrid",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-hybrid/run-hybrid-return"
+    },
+    {
+      "passed": true,
+      "mode": "skip",
+      "arrival_tick": 79,
+      "distance": 600.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 40,
+      "namespace": "hybrid",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-hybrid/run-hybrid-skip"
+    },
+    {
+      "passed": true,
+      "mode": "no-route",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 9,
+      "first_link": 7,
+      "first_exit": 69,
+      "namespace": "hybrid",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-hybrid/run-hybrid-no-route"
+    },
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 30,
+      "namespace": "mobility",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-mobility/run-mobility-baseline"
+    },
+    {
+      "passed": true,
+      "mode": "closure",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 31,
+      "namespace": "mobility",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-mobility/run-mobility-closure"
+    },
+    {
+      "passed": true,
+      "mode": "slowdown",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "namespace": "mobility",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-mobility/run-mobility-slowdown"
+    },
+    {
+      "passed": true,
+      "mode": "blocked",
+      "arrival_tick": 70,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 50,
+      "namespace": "mobility",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-mobility/run-mobility-blocked"
+    },
+    {
+      "passed": true,
+      "mode": "return",
+      "arrival_tick": 60,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "namespace": "mobility",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-mobility/run-mobility-return"
+    },
+    {
+      "passed": true,
+      "mode": "skip",
+      "arrival_tick": 41,
+      "distance": 200.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 40,
+      "namespace": "mobility",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-mobility/run-mobility-skip"
+    },
+    {
+      "passed": true,
+      "mode": "no-route",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 9,
+      "first_link": 5,
+      "first_exit": 69,
+      "namespace": "mobility",
+      "evidenceDirectory": "/tmp/htc-disruptions-verified-mobility/run-mobility-no-route"
+    }
+  ]
+}

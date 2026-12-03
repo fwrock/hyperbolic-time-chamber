@@ -1,0 +1,370 @@
+{
+  "date": "2026-12-03",
+  "jar_sha256": "21b192778c3fdc533c9c9c77c027b12c61b4e6854f979ba0d61fac4daafbdf55",
+  "assembly_passed": true,
+  "scala_tests": {
+    "passed": 574,
+    "failed": 0,
+    "suites": 88,
+    "log": "/tmp/htc-micro-final-wiring.log"
+  },
+  "native_micro": [
+    {
+      "mode": "block",
+      "passed": true,
+      "micro_updates": 46,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "hybrid",
+      "artifacts": "/tmp/htc-micro-disruptions-verified/run-hybrid-block",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        300.0,
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "overlap",
+      "passed": true,
+      "micro_updates": 34,
+      "avoidance_changes": 0,
+      "emergency_brakes": 1,
+      "namespace": "hybrid",
+      "artifacts": "/tmp/htc-micro-disruptions-verified/run-hybrid-overlap",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        335.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "mobil",
+      "passed": true,
+      "micro_updates": 19,
+      "avoidance_changes": 1,
+      "emergency_brakes": 0,
+      "namespace": "hybrid",
+      "artifacts": "/tmp/htc-micro-disruptions-verified/run-hybrid-mobil",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "lc2013",
+      "passed": true,
+      "micro_updates": 19,
+      "avoidance_changes": 1,
+      "emergency_brakes": 0,
+      "namespace": "hybrid",
+      "artifacts": "/tmp/htc-micro-disruptions-verified/run-hybrid-lc2013",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "slow",
+      "passed": true,
+      "micro_updates": 74,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "hybrid",
+      "artifacts": "/tmp/htc-micro-disruptions-verified/run-hybrid-slow",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        390.0,
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "queued-closure",
+      "passed": true,
+      "micro_updates": 38,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "hybrid",
+      "artifacts": "/tmp/htc-micro-disruptions-rest/run-hybrid-queued-closure",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        390.0,
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "person",
+      "passed": true,
+      "micro_updates": 40,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "hybrid",
+      "artifacts": "/tmp/htc-micro-disruptions-rest/run-hybrid-person",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        200.0,
+        400.0
+      ],
+      "person_schedules": [
+        {
+          "tick": 200,
+          "total_distance": 400.0,
+          "event_type": "schedule_complete",
+          "person_id": "14",
+          "total_trips": 1
+        }
+      ]
+    },
+    {
+      "mode": "block",
+      "passed": true,
+      "micro_updates": 46,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "mobility",
+      "artifacts": "/tmp/htc-micro-disruptions-mobility/run-mobility-block",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        300.0,
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "overlap",
+      "passed": true,
+      "micro_updates": 34,
+      "avoidance_changes": 0,
+      "emergency_brakes": 1,
+      "namespace": "mobility",
+      "artifacts": "/tmp/htc-micro-disruptions-mobility/run-mobility-overlap",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        335.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "mobil",
+      "passed": true,
+      "micro_updates": 19,
+      "avoidance_changes": 1,
+      "emergency_brakes": 0,
+      "namespace": "mobility",
+      "artifacts": "/tmp/htc-micro-disruptions-mobility-final/run-mobility-mobil",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "lc2013",
+      "passed": true,
+      "micro_updates": 19,
+      "avoidance_changes": 1,
+      "emergency_brakes": 0,
+      "namespace": "mobility",
+      "artifacts": "/tmp/htc-micro-disruptions-mobility-final/run-mobility-lc2013",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "slow",
+      "passed": true,
+      "micro_updates": 74,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "mobility",
+      "artifacts": "/tmp/htc-micro-disruptions-mobility-final/run-mobility-slow",
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528",
+      "completed_distances": [
+        390.0,
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "queued-closure",
+      "passed": true,
+      "micro_updates": 38,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "mobility",
+      "artifacts": "/tmp/htc-micro-disruptions-final-wiring/run-mobility-queued-closure",
+      "jar_sha256": "21b192778c3fdc533c9c9c77c027b12c61b4e6854f979ba0d61fac4daafbdf55",
+      "completed_distances": [
+        390.0,
+        390.0
+      ],
+      "person_schedules": []
+    },
+    {
+      "mode": "person",
+      "passed": true,
+      "micro_updates": 40,
+      "avoidance_changes": 0,
+      "emergency_brakes": 0,
+      "namespace": "mobility",
+      "artifacts": "/tmp/htc-micro-disruptions-final-wiring/run-mobility-person",
+      "jar_sha256": "21b192778c3fdc533c9c9c77c027b12c61b4e6854f979ba0d61fac4daafbdf55",
+      "completed_distances": [
+        200.0,
+        400.0
+      ],
+      "person_schedules": [
+        {
+          "tick": 200,
+          "total_distance": 400.0,
+          "event_type": "schedule_complete",
+          "person_id": "14",
+          "total_trips": 1
+        }
+      ]
+    }
+  ],
+  "native_meso_regressions": [
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 30,
+      "namespace": "hybrid",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "closure",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 31,
+      "namespace": "hybrid",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "blocked",
+      "arrival_tick": 70,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 50,
+      "namespace": "hybrid",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "offer-enter",
+      "arrival_tick": 69,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 7,
+      "first_exit": 50,
+      "namespace": "hybrid",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "offer-changed",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 3,
+      "first_link": 7,
+      "first_exit": 69,
+      "namespace": "hybrid",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "baseline",
+      "arrival_tick": 48,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 30,
+      "namespace": "mobility",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "closure",
+      "arrival_tick": 49,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 7,
+      "first_exit": 31,
+      "namespace": "mobility",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "blocked",
+      "arrival_tick": 70,
+      "distance": 400.0,
+      "interruptions": 1,
+      "first_link": 5,
+      "first_exit": 50,
+      "namespace": "mobility",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "offer-enter",
+      "arrival_tick": 69,
+      "distance": 400.0,
+      "interruptions": 0,
+      "first_link": 5,
+      "first_exit": 50,
+      "namespace": "mobility",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    },
+    {
+      "passed": true,
+      "mode": "offer-changed",
+      "arrival_tick": 88,
+      "distance": 400.0,
+      "interruptions": 3,
+      "first_link": 5,
+      "first_exit": 69,
+      "namespace": "mobility",
+      "accounted": false,
+      "jar_sha256": "d462d8ae2abf78155740943f56a66d43dbf023b1b4da06e615e60869230e2528"
+    }
+  ],
+  "build_scope": "Physical and MESO cases were verified before the final mobility-only queued-admission wiring correction. Both affected mobility integration cases were rerun on the final jar. Each outcome retains its exact jar SHA-256.",
+  "integration_correction": {
+    "case": "mobility queued closure",
+    "fix": "Connected pendingAdmissionFn in the mobility Link actor so queued entries pass through LinkDisruptionHandler.beforeEntry again.",
+    "regression_artifacts": "/tmp/htc-micro-disruptions-final-wiring/run-mobility-queued-closure"
+  },
+  "startup_deadline_retries": {
+    "original_seconds": 45,
+    "final_seconds": 120,
+    "attempts": [
+      "/tmp/htc-micro-disruptions-rest/run-mobility-queued-closure",
+      "/tmp/htc-micro-disruptions-mobility/run-mobility-mobil"
+    ],
+    "reason": "Startup exhausted the short harness deadline; no engine errors. Repeated successfully with a larger deadline."
+  }
+}

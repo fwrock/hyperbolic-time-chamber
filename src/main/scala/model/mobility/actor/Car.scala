@@ -12,7 +12,7 @@ import org.interscity.htc.model.mobility.entity.event.node.LinkAccessData
 import org.interscity.htc.model.mobility.entity.state.enumeration.MovableStatusEnum
 import org.interscity.htc.model.mobility.entity.state.enumeration.MovableStatusEnum.*
 
-import org.interscity.htc.model.mobility.util.GPSUtil
+import org.interscity.htc.model.mobility.util.{GPSUtil, CityMapUtil}
 import org.interscity.htc.model.mobility.entity.state.{CarState, DriverAttributes}
 import org.interscity.htc.model.mobility.entity.event.data.*
 import org.interscity.htc.core.enumeration.CreationTypeEnum
@@ -41,6 +41,14 @@ class Car(
         sumoArrivalLane = s.journey.sumoArrivalLane.map(StringPool.intern)
       )
     )
+    copied.pendingEntryOffer = s.pendingEntryOffer
+    copied.entryOfferConsent = s.entryOfferConsent
+    copied.entryReconsiderTick = s.entryReconsiderTick
+    copied.disruptionControlled = s.disruptionControlled
+    copied.disruptionDecisionPending = s.disruptionDecisionPending
+    copied.disruptionRecoveryActive = s.disruptionRecoveryActive
+    copied.disruptionObservations = s.disruptionObservations
+    copied.disruptionAvoidLinks = s.disruptionAvoidLinks
     copied.movableStatus             = s.movableStatus
     copied.movableBestRoute          = s.movableBestRoute
     copied.movableCurrentPath        = s.movableCurrentPath
@@ -149,6 +157,26 @@ class Car(
     consumeAwaitedReplyFn       = key => consumeAwaitedReply(key)
   )
 
+  private lazy val entryDecisionHandler = new model.mobility.support.car.CarEntryDecisionHandler(
+    stateFn = () => state, tickFn = () => currentTick, vehicleIdFn = () => getEntityId.toLong,
+    ownerFn = () => entryDecisionOwner, destinationFn = () => getTripDestination.getOrElse(state.destination),
+    requestFn = (id, shard, data) => {
+      requestInteraction(id, shard, data, model.mobility.entity.state.enumeration.EventTypeEnum.VehicleEntryDecisionRequest.toString,
+        "person-entry-decision", "VehicleEntryDecisionRequest")
+      onFinishSpontaneous(None)
+    }, scheduleFn = tick => onFinishSpontaneous(Some(tick)),
+    releaseRetainedFn = () => {
+      state.journey.retainedMicroExitLinkId.foreach { previous =>
+        sendMessageTo(entityId = previous, shardId = "mobility.actor.Link",
+          data = model.mobility.entity.event.data.LeaveLinkData(state.actorType, state.size, core.enumeration.CreationTypeEnum.LoadBalancedDistributed),
+          eventType = model.mobility.entity.state.enumeration.EventTypeEnum.LeaveLink.toString)
+      }
+      state.journey.retainedMicroExitLinkId = None
+    }, finishFn = (node, reason) => {
+      if (reason == "already_at_destination") finishAndCleanup(reason, node)
+      else finishDisruptedJourney(node, reason)
+    }, reportFn = (data, label) => report(data, label))
+
   private lazy val linkHandler = new CarLinkHandler(
     reportFn              = (data, label) => reportMirrored(data = data, label = label),
     entityIdFn            = () => getEntityId,
@@ -157,6 +185,13 @@ class Car(
     onFinishSpontaneousFn = nextTick => finishOrContinueSpontaneous(nextTick),
     finishAndCleanupFn    = (reason, node) => finishAndCleanup(reason, node),
     logStaleEventDebugFn  = msg => logStaleEventDebug(msg),
+    disruptionBoundaryFn = () => {
+      if (isPersonCentric && state.disruptionDecisionPending) {
+        releaseDisruptionReservation(state.movableCurrentNode)
+        finishDisruptedJourney(state.movableCurrentNode)
+        true
+      } else false
+    },
     setCurrentLinkIdFn    = id => currentLinkId = id,
     setCurrentLinkLengthFn = len => currentLinkLength = len,
     setLinkEntryTickFn    = tick => linkEntryTick = tick,
@@ -277,6 +312,9 @@ class Car(
     linkEntryTick = None
     mesoExitTick = None
     journeyReporter.reset()
+    state.journey.recoveryEntryOrigin = None
+    state.journey.recoveryEntryNeedsAccess = false
+    state.journey.reservedAdmissionLink = None
     emissionHandler.reset()
     signalWaitUntilTick = None
     signalWaitNeedsReverify = false
@@ -317,6 +355,8 @@ class Car(
       return
     }
 
+    if (entryDecisionHandler.deferEarlyWake()) return
+
     state.status match {
       case Moving =>
         if (!state.isMicroMode) {
@@ -325,7 +365,13 @@ class Car(
               onFinishSpontaneous(Some(exitTick))
             case _ =>
               mesoExitTick = None
-              requestSignalState()
+              if (state.disruptionControlled) {
+                currentLinkId.foreach { link =>
+                  requestInteraction(link, "mobility.actor.Link", org.interscity.htc.model.disruption.CheckDisruptedTraversal(),
+                    model.mobility.entity.state.enumeration.EventTypeEnum.CheckDisruptedTraversal.toString, s"disruption-traversal:$link", "CheckDisruptedTraversal")
+                }
+                onFinishSpontaneous(None)
+              } else requestSignalState()
           }
         } else {
           onFinishSpontaneous(None)
@@ -383,6 +429,49 @@ class Car(
     }
 
     event.data match {
+      case d: org.interscity.htc.model.disruption.LinkEntryOffer =>
+        val key = Movable.enterLinkAwaitKey(event.actorRefId)
+        if (matchesAwaitedReply(key, "EnterLinkData", d.requestSeq)) {
+          consumeAwaitedReply(key)
+          entryDecisionHandler.offered(d)
+        }
+      case d: org.interscity.htc.model.disruption.VehicleEntryDecisionReply =>
+        if (entryDecisionOwner.exists(_._1 == event.actorRefId) &&
+          matchesAwaitedReply("person-entry-decision", "VehicleEntryDecisionRequest", d.requestSeq)) {
+          consumeAwaitedReply("person-entry-decision")
+          entryDecisionHandler.decided(d.decision)
+        }
+      case d: org.interscity.htc.model.disruption.DisruptionObservation =>
+        if (currentLinkId.contains(event.actorRefId) || state.movableCurrentPath.exists(_._1 == event.actorRefId))
+          observeJourneyDisruption(d, needsDecision = !state.entryOfferConsent.exists(_.covers(d)))
+      case d: org.interscity.htc.model.disruption.DisruptionEntryDenied =>
+        val key = Movable.enterLinkAwaitKey(event.actorRefId)
+        if (matchesAwaitedReply(key, "EnterLinkData", d.requestSeq)) {
+          consumeAwaitedReply(key)
+          signalHandler.cancelPendingCapacityRequest(state)
+          observeJourneyDisruption(d.observation)
+          state.journey.reservedAdmissionLink = None // the denied Link returned this reservation
+          state.journey.retainedMicroExitLinkId.foreach { previous =>
+            sendMessageTo(entityId = previous, shardId = "mobility.actor.Link",
+              data = model.mobility.entity.event.data.LeaveLinkData(state.actorType, state.size, core.enumeration.CreationTypeEnum.LoadBalancedDistributed),
+              eventType = model.mobility.entity.state.enumeration.EventTypeEnum.LeaveLink.toString)
+          }
+          state.journey.retainedMicroExitLinkId = None
+          state.movableCurrentNode = d.fromNode
+          if (isPersonCentric) {
+            state.movableCurrentPath = None
+            finishDisruptedJourney(d.fromNode, "disruption_entry_denied")
+          }
+          else { state.movableStatus = Ready; onFinishSpontaneous(Some(currentTick + 60L)) }
+        }
+      case d: org.interscity.htc.model.disruption.DisruptedTraversalStatus =>
+        val key = s"disruption-traversal:${event.actorRefId}"
+        if (currentLinkId.contains(event.actorRefId) && matchesAwaitedReply(key, "CheckDisruptedTraversal", d.requestSeq)) {
+          consumeAwaitedReply(key)
+          if (d.ready) requestSignalState()
+          else { mesoExitTick = d.nextTick; onFinishSpontaneous(d.nextTick) }
+        }
+      case d: LinkAccessData if state.journey.recoveryEntryNeedsAccess => handleRecoveryAccess(event, d)
       case d: LinkAccessData     => handleLinkAccess(event, d)
       case d: MicroEnterLinkData => handleMicroEnterLink(event, d)
       case d: MicroUpdateData    => handleMicroUpdate(event, d)
@@ -392,8 +481,75 @@ class Car(
   }
 
 
+  override protected def requestEntryOffer: Boolean = isPersonCentric
+  override protected def acceptedEntryOffer: Option[org.interscity.htc.model.disruption.EntryOfferToken] = state.entryOfferConsent
+
+  override protected def nodeCapacityReserved: Boolean =
+    state.currentPath.exists(p => state.journey.reservedAdmissionLink.contains(p._1))
+
+  private def finishDisruptedJourney(node: Long, reason: String = "disruption_boundary"): Unit = {
+    finishJourney(reason, node)
+    interruptDisruptedJourney(node, reason)
+  }
+
+  private def releaseDisruptionReservation(node: Long): Unit = {
+    state.journey.reservedAdmissionLink.foreach { link =>
+      sendMessageTo(entityId = node, shardId = "mobility.actor.Node",
+        data = model.mobility.entity.event.data.link.LinkCapacityFreedData(link, 1),
+        eventType = model.mobility.entity.state.enumeration.EventTypeEnum.LinkCapacityFreed.toString)
+    }
+    state.journey.reservedAdmissionLink = None
+  }
+
+  override protected def enterLink(): Unit = {
+    if (!state.journey.recoveryEntryNeedsAccess) { super.enterLink(); return }
+    if (state.currentPath.isEmpty) state.updateCurrentPath(getNextPath)
+    state.currentPath match {
+      case Some((link, _)) =>
+        val origin = state.journey.recoveryEntryOrigin.getOrElse(getTripOrigin.getOrElse(state.origin))
+        val nodeShard = CityMapUtil.nodesById.get(origin).map(_.classType).getOrElse("mobility.actor.Node")
+        state.status = Waiting
+        requestInteraction(origin, nodeShard,
+          model.mobility.entity.event.data.vehicle.RequestLinkAccessData(targetLinkId = link),
+          model.mobility.entity.state.enumeration.EventTypeEnum.RequestLinkAccess.toString,
+          s"recovery-entry:$link", "LinkAccessData")
+        onFinishSpontaneous(None)
+      case None => finishAndCleanup("already_at_destination", getTripOrigin.getOrElse(state.origin))
+    }
+  }
+
+  private def handleRecoveryAccess(event: ActorInteractionEvent, data: LinkAccessData): Unit = {
+    val path = state.currentPath
+    val key = s"recovery-entry:${path.map(_._1).getOrElse(0L)}"
+    if (!matchesAwaitedReply(key, "LinkAccessData", data.requestSeq)) return
+    if (data.capacityState == model.mobility.entity.state.enumeration.LinkCapacityStateEnum.Full) {
+      onFinishSpontaneous(None)
+    } else {
+      consumeAwaitedReply(key)
+      if (data.phase == model.mobility.entity.state.enumeration.TrafficSignalPhaseStateEnum.Red) {
+        state.status = Ready
+        val headway = core.util.SimulationClock.current.ticksCeil(2.0)
+        onFinishSpontaneous(Some(math.max(currentTick + 1L, data.nextTick + data.queuePosition.toLong * headway)))
+      } else {
+        state.journey.recoveryEntryNeedsAccess = false
+        state.journey.reservedAdmissionLink = data.junctionLink.map(_.linkId).orElse(path.map(_._1))
+        data.outgoingLane.foreach(lane => state.journey.pendingRoadLane = Some(lane))
+        data.junctionLink.foreach { junction =>
+          path.foreach(p => state.bestRoute.foreach(_.prepend(p)))
+          state.updateCurrentPath(Some((junction.linkId, junction.nodeId)))
+          state.movableCurrentPathIsJunction = true
+        }
+        super.enterLink()
+      }
+    }
+  }
+
   override def requestRoute(): Unit = {
     if (state.status == Finished) return
+    if (state.disruptionAvoidLinks.nonEmpty) {
+      state.precomputedRoute = None
+      state.bestRoute = None
+    }
 
     val precomputedPathQueue = state.precomputedRoute
       .map { items =>
@@ -458,7 +614,8 @@ class Car(
 
     try
       handleCalculatedRouteResult(
-        GPSUtil.calcRouteCompact(originId = origin, destinationId = destination, maxExpansions = Int.MaxValue)
+        GPSUtil.calcRouteCompact(originId = origin, destinationId = destination, maxExpansions = Int.MaxValue,
+          excludedLinks = state.disruptionAvoidLinks)
       )
     catch {
       case e: Exception =>
@@ -483,11 +640,14 @@ class Car(
           journeyReporter.reportRouteEvents(pathQueue, "calculated", state.origin, state.destination, state.bestCost, cost)
 
           if (pathQueue.nonEmpty) {
+            state.journey.recoveryEntryNeedsAccess = state.disruptionRecoveryActive
             enterLink()
           } else {
             finishAndCleanup("already_at_destination", origin)
           }
 
+        case None if state.disruptionRecoveryActive && isPersonCentric =>
+          finishDisruptedJourney(origin, "disruption_no_route")
         case None =>
           GPSMetrics.gpsCannotFindRoute.labels("car").inc()
           logError(s"Failed to calculate route from $origin to $destination")
@@ -503,7 +663,9 @@ class Car(
     if (!isPersonCentric) selfDestruct()
   }
 
-  private def requestSignalState(): Unit = signalHandler.requestSignalState(state)
+  private def requestSignalState(): Unit =
+    if (!state.isMicroMode && isPersonCentric && state.disruptionDecisionPending) leavingLink()
+    else signalHandler.requestSignalState(state)
 
   private def handleLinkAccess(event: ActorInteractionEvent, data: LinkAccessData): Unit =
     signalHandler.handleLinkAccess(data, state, eventTick = event.tick, eventSeq = event.seq)
@@ -537,6 +699,18 @@ class Car(
     state.journey.entryRemainderAt(currentTick)
 
   override def leavingLink(): Unit = {
+    if (isPersonCentric && state.movableLinkExitReported && state.disruptionDecisionPending && state.currentPath.nonEmpty) {
+      val (link, node) = state.currentPath.get
+      releaseDisruptionReservation(node)
+      if (!state.movableMicroLeaveHandledByLink) sendMessageTo(entityId = link, shardId = "mobility.actor.Link",
+        data = model.mobility.entity.event.data.LeaveLinkData(state.actorType, state.size, core.enumeration.CreationTypeEnum.LoadBalancedDistributed),
+        eventType = model.mobility.entity.state.enumeration.EventTypeEnum.LeaveLink.toString)
+      state.movableCurrentNode = node
+      state.movableCurrentPath = None
+      state.journey.retainedMicroExitLinkId = None
+      finishDisruptedJourney(node)
+      return
+    }
     mesoExitTick = None
     signalWaitUntilTick = None
     signalWaitNeedsReverify = false
@@ -576,6 +750,7 @@ class Car(
     if (requiresReplyCorrelation && data.requestSeq != 0L &&
       !isAwaitingReply(Movable.enterLinkAwaitKey(event.actorRefId),"EnterLinkData",data.requestSeq)) return
     consumeAwaitedReply(Movable.enterLinkAwaitKey(event.actorRefId))
+    state.journey.reservedAdmissionLink = None
     // Release the retained footprint only now: the next Link has physically admitted this Car.
     state.journey.retainedMicroExitLinkId.foreach { approach =>
       sendMessageTo(entityId = approach, shardId = "mobility.actor.Link",

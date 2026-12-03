@@ -56,10 +56,14 @@ class PersonPrivateVehicleTripHandler(
     origin: Long,
     destination: Long,
     leg: PrivateVehicleLeg,
-    currentTick: Tick
+    currentTick: Tick,
+    avoidLinks: Set[Long] = Set.empty,
+    disruptionRecovery: Boolean = false
   ): Unit = {
     val startTripData = StartTripData(
       personId = personId.toLong,
+      avoidLinks = avoidLinks,
+      disruptionRecovery = disruptionRecovery,
       origin = origin,
       destination = destination,
       driverAttributes = leg.driverAttributes,

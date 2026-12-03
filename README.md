@@ -628,6 +628,7 @@ src/main/scala/
 
 | Document | Description |
 |---|---|
+| [Disruption Events](docs/DISRUPTION_EVENTS.md) | MESO restrictions, spatial MICRO obstacles and speed zones, entry decisions, journey recovery and validation |
 | [Load Balancing and Attribution](docs/LOAD_BALANCING.md) | Distribution with/without runtime rebalancing, conservative migration scope, snapshots, review findings and research contribution assessment |
 | [Applied Load-Balancing Literature](docs/LOAD_BALANCING_LITERATURE.md) | Mobility, spatial simulation and PDES papers mapped to HTC strategies, with matching limits and source-access notes |
 | [Distributed Allocation Validation](docs/DISTRIBUTED_ALLOCATION_VALIDATION_2026_10_25.md) | Separate-JVM allocation ownership, migration and restore evidence, reproduction commands and remaining limits |

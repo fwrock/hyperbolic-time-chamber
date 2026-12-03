@@ -431,11 +431,12 @@ object GPSUtil {
     originId: Long,
     destinationId: Long,
     useDynamicWeights: Boolean = true,
-    maxExpansions: Int = 150_000
+    maxExpansions: Int = 150_000,
+    excludedLinks: Set[Long] = Set.empty
   ): Option[(Double, mutable.Queue[(Long, Long)])] =
-    observeRoute(s"hybrid.routing.compact:$originId:$destinationId:$useDynamicWeights:$maxExpansions") {
+    observeRoute(s"hybrid.routing.compact:$originId:$destinationId:$useDynamicWeights:$maxExpansions:${excludedLinks.toList.sorted.mkString(",")}") {
       ExecutionTimingMetrics.timers.measure(TimedOperation.RouteVehicle) {
-        calcRouteCompactLive(originId, destinationId, useDynamicWeights, maxExpansions)
+        calcRouteCompactLive(originId, destinationId, useDynamicWeights, maxExpansions, excludedLinks)
       }
     }
 
@@ -452,14 +453,15 @@ object GPSUtil {
     originId: Long,
     destinationId: Long,
     useDynamicWeights: Boolean,
-    maxExpansions: Int
+    maxExpansions: Int,
+    excludedLinks: Set[Long]
   ): Option[(Double, mutable.Queue[(Long, Long)])] = {
 
     if (originId == destinationId) return Some((0.0, mutable.Queue.empty))
 
     val cacheKey = (originId, destinationId, false)
 
-    val cacheable = !useDynamicWeights
+    val cacheable = !useDynamicWeights && excludedLinks.isEmpty
 
     // Only immutable-topology routes may be cached. Dynamic paths depend on checkpointed costs.
     if (cacheable && isNoRouteKnown(originId, destinationId)) {
@@ -500,7 +502,8 @@ object GPSUtil {
         // machine load, so replaying this exact search under Time Warp always returns the same
         // route. Not independently measured yet (docs/TIME_WARP_DESIGN.md's placeholder-config
         // posture): 32x maxExpansions assumes a road-network out-degree well under that factor.
-        maxEdgeRelaxations = maxExpansions.toLong * 32
+        maxEdgeRelaxations = maxExpansions.toLong * 32,
+        excludedLinks = excludedLinks
       )
     }
     val elapsed = (System.nanoTime() - t0) / 1e9

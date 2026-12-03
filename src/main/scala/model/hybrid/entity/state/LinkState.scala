@@ -104,7 +104,11 @@ case class LinkState(
   microEntry: model.MicroEntryConfig = model.MicroEntryConfig(),
   var pendingMicroEntries: List[model.PendingMicroEntry] = Nil,
   mesoCapacity: Option[model.MesoCapacityConfig] = None,
-  mesoCapacityState: model.MesoCapacityState = model.MesoCapacityState()
+  mesoCapacityState: model.MesoCapacityState = model.MesoCapacityState(),
+  disruptions: List[org.interscity.htc.model.disruption.RoadDisruption] = Nil,
+  var disruptedTraversals: List[org.interscity.htc.model.disruption.MesoDisruptedTraversal] = Nil,
+  var disruptionLastNotifiedTick: Long = -1L,
+  var microDisruptionKnowledge: List[org.interscity.htc.model.disruption.MicroDisruptionKnowledge] = Nil
 ) extends BaseState(
       startTick = startTick,
       reporterType = reporterType,

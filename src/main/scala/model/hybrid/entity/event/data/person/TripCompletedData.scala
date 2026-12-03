@@ -39,5 +39,6 @@ case class TripCompletedData(
   completionTick: Tick,
   completionReason: String,
   wasTeleported: Boolean = false,
-  requestSeq: Long = 0L
+  requestSeq: Long = 0L,
+  disruptionObservations: List[org.interscity.htc.model.disruption.DisruptionObservation] = Nil
 ) extends BaseEventData
