@@ -80,6 +80,11 @@ class TickPartitionWorker(dispatcher: ActorRef, maxInFlight: Int) extends Actor 
       active = Some(next)
       claim()
       dispatcher ! PartitionDrained(epoch, token)
+    case DiscardClaimedWake(run, wake) =>
+      check(run)
+      require(sender() == dispatcher && tick.contains(wake.tick), "invalid discarded wake authority")
+      require(waiting.remove(wake.identity.id -> wake.tick), "discard without a claimed wake")
+      claim()
     case StartPartitionRoot(run, target, delivery, wake) =>
       check(run)
       require(

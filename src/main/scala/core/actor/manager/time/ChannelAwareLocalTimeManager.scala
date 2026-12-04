@@ -761,6 +761,9 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
     retireProcesses()
   }
 
+  protected final def acceptsOwnedWake(handle: Long): Boolean =
+    byHandle.get(handle).exists(p => !retiring.contains(p.ref) && !retirements.contains(p.ref))
+
   override protected def sendSpontaneousEvent(tick: Tick, identity: Identify): Unit =
     if (directInteractions) enrollDirect(byHandle(identity.id), prepareOwnedDispatch(tick, identity), tick)
     else input(byHandle(identity.id), prepareOwnedDispatch(tick, identity), None)

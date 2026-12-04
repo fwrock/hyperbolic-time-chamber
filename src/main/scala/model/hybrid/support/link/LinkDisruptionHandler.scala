@@ -29,21 +29,40 @@ class LinkDisruptionHandler(
   def validate(): Unit = {
     val s = stateFn()
     RoadDisruption.validate(s.disruptions, s.lanes)
-    require(s.disruptions.isEmpty || s.mesoCapacity.isEmpty, "disruptions do not support separate MESO capacity")
+    require((s.disruptions.isEmpty && !s.dynamicDisruptionConfig.enabled) || s.mesoCapacity.isEmpty, "disruptions do not support separate MESO capacity")
     require(s.disruptions.forall(e => e.fromPositionMeters < s.length && e.toPositionMeters.forall(_ <= s.length)),
       "disruption spatial interval outside link")
-    if (s.disruptions.nonEmpty && s.isMicroMode) {
+    if ((s.disruptions.nonEmpty || s.dynamicDisruptionConfig.enabled) && s.isMicroMode) {
       require(s.microEntry.enabled, "MICRO disruptions require physical queued admission")
       ()
     } else require(s.disruptions.forall(e => e.fromPositionMeters == 0 && e.toPositionMeters.isEmpty && e.affectedLanes.isEmpty),
       "spatial and lane-speed disruptions require MICRO")
   }
 
+  def updateOwned(event: ActorInteractionEvent, update: OwnedDisruptionUpdate): OwnedDisruptionAck = {
+    val s = stateFn()
+    val source = DynamicDisruptionSource(event.actorRefId, event.actorClassType)
+    val mutation = OwnedRoadDisruption(s.dynamicDisruptionConfig, s.dynamicDisruptionLedger, s.disruptions,
+      source, update, tickFn(), s.lanes, s.length, s.isMicroMode)
+    if (mutation.accepted && mutation.reason == OwnedDisruptionReason.Applied) {
+      s.disruptions = mutation.events
+      s.dynamicDisruptionLedger = mutation.ledger
+      registerNextBoundary()
+      reportFn(Map("tick" -> tickFn(), "link_id" -> linkIdFn(), "source_id" -> event.actorRefId,
+        "channel_id" -> update.channelId, "revision" -> update.revision,
+        "active" -> update.restriction.nonEmpty, "effective_tick" -> update.effectiveTick,
+        "valid_until_tick" -> update.validUntilTick.getOrElse(-1L)), "link_owned_disruption_updated")
+    }
+    OwnedDisruptionAck(update.channelId, update.revision, event.seq, mutation.accepted,
+      mutation.reason, mutation.appliedRevision)
+  }
+
   def beforeEntry(event: ActorInteractionEvent, data: EnterLinkData): Boolean = {
     val s = stateFn()
-    if (s.disruptions.isEmpty) return true
+    if (s.disruptions.isEmpty && !s.dynamicDisruptionConfig.enabled) return true
     require(data.actorType == ActorTypeEnum.Car && !data.mesoOriginAtEnd,
       "disrupted links currently support full-link Car traversals only")
+    if (s.disruptions.isEmpty) return true
     if (s.registered.containsActor(event.actorRefId)) return true
     val microView = new MicroDisruptionView(s.disruptions, s.lanes, s.length, tickFn().toDouble)
     val microCost = Option.when(s.isMicroMode)(microEstimate(data,event.actorRefId,microView)).flatten
@@ -107,7 +126,7 @@ class LinkDisruptionHandler(
 
   def admitted(event: ActorInteractionEvent): Unit = {
     val s = stateFn()
-    if (s.isMicroMode || s.disruptions.isEmpty || s.disruptedTraversals.exists(_.actorId == event.actorRefId)) return
+    if (s.isMicroMode || (s.disruptions.isEmpty && !s.dynamicDisruptionConfig.enabled) || s.disruptedTraversals.exists(_.actorId == event.actorRefId)) return
     val duration = nominalTicks(s.registered.size.toLong)
     s.disruptedTraversals = s.disruptedTraversals :+ MesoDisruptedTraversal(event.actorRefId,
       core.util.StringPool.intern(event.shardRefId), tickFn(), duration)
@@ -130,8 +149,14 @@ class LinkDisruptionHandler(
       s.disruptions.exists(e => e.beginTick == tick || e.endTick == tick)) {
       s.disruptionLastNotifiedTick = tick
       val o = observation
-      s.disruptedTraversals.filter(t => s.isMesoMode && s.registered.containsActor(t.actorId)).foreach(t =>
-        sendFn(t.actorId, t.shardId, o, EventTypeEnum.DisruptionObservation.toString))
+      s.disruptedTraversals.filter(t => s.isMesoMode && s.registered.containsActor(t.actorId)).foreach { traversal =>
+        if (s.dynamicDisruptionConfig.enabled) {
+          val next = RoadDisruption.nextEvaluation(s.disruptions, s.lanes, traversal.entryTick,
+            traversal.nominalTicks, tick).getOrElse(Long.MaxValue)
+          sendFn(traversal.actorId, traversal.shardId, DisruptedTraversalTiming(traversal.entryTick, next, o),
+            DynamicRoadEventType.DisruptedTraversalTiming.toString)
+        } else sendFn(traversal.actorId, traversal.shardId, o, EventTypeEnum.DisruptionObservation.toString)
+      }
       reportFn(Map("link_id" -> linkIdFn(), "tick" -> tick, "active_disruptions" -> o.activeIds.mkString(","),
         "movement_factor" -> o.movementFactor, "entry_allowed" -> o.entryAllowed), "link_disruption_changed")
     }

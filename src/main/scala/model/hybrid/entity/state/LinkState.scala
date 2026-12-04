@@ -105,7 +105,9 @@ case class LinkState(
   var pendingMicroEntries: List[model.PendingMicroEntry] = Nil,
   mesoCapacity: Option[model.MesoCapacityConfig] = None,
   mesoCapacityState: model.MesoCapacityState = model.MesoCapacityState(),
-  disruptions: List[org.interscity.htc.model.disruption.RoadDisruption] = Nil,
+  var disruptions: List[org.interscity.htc.model.disruption.RoadDisruption] = Nil,
+  dynamicDisruptionConfig: org.interscity.htc.model.disruption.DynamicDisruptionConfig = org.interscity.htc.model.disruption.DynamicDisruptionConfig(),
+  var dynamicDisruptionLedger: org.interscity.htc.model.disruption.DynamicDisruptionLedger = org.interscity.htc.model.disruption.DynamicDisruptionLedger(),
   var disruptedTraversals: List[org.interscity.htc.model.disruption.MesoDisruptedTraversal] = Nil,
   var disruptionLastNotifiedTick: Long = -1L,
   var microDisruptionKnowledge: List[org.interscity.htc.model.disruption.MicroDisruptionKnowledge] = Nil

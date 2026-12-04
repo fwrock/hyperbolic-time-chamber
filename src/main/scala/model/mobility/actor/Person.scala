@@ -50,6 +50,11 @@ class Person(
       properties = properties
     ) {
 
+  protected def extensionWakeSuspended: Boolean = false
+  protected def beforeMobilityWake(): Option[Tick] = None
+  protected def activityWakeTick(departureTick: Tick): Tick = departureTick
+  protected def retainAfterPlanFinished(): Option[Tick] = None
+
   private var currentPTVehicleRef: Option[(Long, String)] = None
   protected def scheduleCompleteReported: Boolean = state != null && state.scheduleCompleteReported
   protected def scheduleCompleteReported_=(value: Boolean): Unit = if (state != null) state.scheduleCompleteReported = value
@@ -239,6 +244,12 @@ class Person(
       return
     }
 
+    val extensionWake = beforeMobilityWake()
+    if (extensionWakeSuspended || extensionWake.nonEmpty) {
+      onFinishSpontaneous(if (extensionWakeSuspended) None else extensionWake)
+      return
+    }
+
     if (state.isScheduleComplete)
       ActorMetrics.spontaneousEventAfterCompletion.labels(getClass.getSimpleName, "spontaneous").inc()
 
@@ -412,7 +423,8 @@ class Person(
   private def dispatch(result: PlanStepResult): Unit = result match {
     case PlanStepResult.Awaiting(newState, wakeTick) =>
       state = newState
-      onFinishSpontaneous(Some(wakeTick))
+      val next = activityWakeTick(wakeTick)
+      onFinishSpontaneous(Option.unless(extensionWakeSuspended)(next))
 
     case PlanStepResult.LegStarted(newState, Some(nextTick)) =>
       state = newState
@@ -440,17 +452,20 @@ class Person(
 
     case PlanStepResult.Finished(newState) =>
       state = newState
-      logDebug(s"${getEntityId} completed daily schedule (${state.completedTrips} trips, ${state.totalDistanceTraveled}m)")
-      if (!scheduleCompleteReported) {
-        scheduleCompleteReported = true
-        metricsReporter.reportScheduleComplete(
-          totalTrips = state.completedTrips,
-          totalDistance = state.totalDistanceTraveled,
-          currentTick = currentTick
-        )
+      val retain = retainAfterPlanFinished()
+      if (retain.isEmpty) {
+        logDebug(s"${getEntityId} completed daily schedule (${state.completedTrips} trips, ${state.totalDistanceTraveled}m)")
+        if (!scheduleCompleteReported) {
+          scheduleCompleteReported = true
+          metricsReporter.reportScheduleComplete(
+            totalTrips = state.completedTrips,
+            totalDistance = state.totalDistanceTraveled,
+            currentTick = currentTick
+          )
+        }
+        planManager.notifyVehiclesScheduleComplete(state)
       }
-      planManager.notifyVehiclesScheduleComplete(state)
-      onFinishSpontaneous(None, destruct = true)
+      onFinishSpontaneous(retain, destruct = retain.isEmpty)
   }
 
   /** Carries the boarding barrier's reply-linkage field (`currentPTVehicleRef`) across a shard

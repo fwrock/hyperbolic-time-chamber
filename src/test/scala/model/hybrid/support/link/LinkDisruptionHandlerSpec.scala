@@ -62,11 +62,13 @@ class LinkDisruptionHandlerSpec extends AnyFlatSpec with Matchers {
   }
   it should "keep disruption state on vehicle JSON checkpoints" in {
     val car = CarState(startTick = 0, origin = 1, destination = 2, actorType = ActorTypeEnum.Car, size = 4.5)
+    car.disruptionTimingTick = 42L
     car.disruptionControlled = true
     car.disruptionDecisionPending = true
     car.disruptionAvoidLinks = Set(10L)
     car.disruptionObservations = List(DisruptionObservation(10, 5, false, 0, List("flood")))
     val restored = JsonUtil.fromJson[CarState](JsonUtil.toJson(car))
+    restored.disruptionTimingTick shouldBe 42L
     restored.disruptionControlled shouldBe true
     restored.disruptionDecisionPending shouldBe true
     restored.disruptionAvoidLinks shouldBe Set(10L)
@@ -203,6 +205,37 @@ class LinkDisruptionHandlerSpec extends AnyFlatSpec with Matchers {
     val offer=f.sent.head.asInstanceOf[LinkEntryOffer]
     offer.nominalTravelTicks shouldBe 20
     offer.estimatedTravelTicks shouldBe 30
+  }
+
+  it should "track an admitted car before the first dynamic incident and revise its exit after early clearance" in {
+    val owner = DynamicDisruptionSource(9000L, "civil.actor.CivilEnvironment")
+    val f = new Fixture(Nil)
+    f.state = f.state.copy(dynamicDisruptionConfig = DynamicDisruptionConfig(true, List(owner)))
+    f.handler.validate()
+    f.handler.beforeEntry(f.request(), f.entry) shouldBe true
+    f.state.registered += model.hybrid.entity.state.model.LinkRegister(501L, "hybrid.actor.Car",
+      ActorTypeEnum.Car, core.enumeration.CreationTypeEnum.LoadBalancedDistributed, 4.5)
+    f.handler.admitted(f.request())
+    f.state.disruptedTraversals.map(_.actorId) shouldBe List(501L)
+    f.state.disruptedTraversals = List(MesoDisruptedTraversal(501L, "hybrid.actor.Car", 0L, 100L))
+    def update(revision: Long, begin: Long, end: Option[Long], spec: Option[RoadRestriction]) = {
+      val data = OwnedDisruptionUpdate("crowd", revision, begin, end, spec)
+      val event = ActorInteractionEvent(f.tick, 0L, owner.id, owner.classType, "", owner.classType,
+        data = data, resourceId = "", seq = revision)
+      f.handler.updateOwned(event, data).accepted shouldBe true
+    }
+    f.tick = 5L
+    update(1L, 10L, Some(200L), Some(RoadRestriction(blockPassage = true)))
+    f.tick = 10L
+    f.handler.onTick()
+    f.sent.last.asInstanceOf[DisruptedTraversalTiming].nextTick shouldBe 200L
+    f.tick = 19L
+    update(2L, 20L, None, None)
+    f.state = JsonUtil.fromJson[LinkState](JsonUtil.toJson(f.state))
+    f.tick = 20L
+    f.handler.onTick()
+    f.sent.last.asInstanceOf[DisruptedTraversalTiming].nextTick shouldBe 110L
+    f.state.dynamicDisruptionLedger.slots.values.head.revision shouldBe 2L
   }
 
 }

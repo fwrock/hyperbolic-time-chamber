@@ -27,7 +27,9 @@ class MobilityLoadTransform(config: Config) extends ActorLoadTransform {
     })
 
   override def transform(actor: ActorSimulation): ActorSimulation =
-    if (actor.typeActor.split('.').last == "Person") restrictPerson(actor, settings) else actor
+    if (actor.typeActor.split('.').last == "Person" ||
+        org.interscity.htc.model.civil.CivilActorClasses.isMobileCivil(actor.typeActor)) restrictPerson(actor, settings)
+    else actor
 
   private def restrictPerson(actor: ActorSimulation, settings: Settings): ActorSimulation = {
     val content = mapper.valueToTree[JsonNode](actor.data.content)

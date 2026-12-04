@@ -1,0 +1,39 @@
+[
+  {
+    "id": 9001,
+    "name": "epstein-civilian",
+    "typeActor": "civil.actor.Civilian",
+    "creationType": "LoadBalancedDistributed",
+    "data": {
+      "dataType": "model.hybrid.entity.state.PersonState",
+      "content": {
+        "originalPlan": [
+          {"kind": "Activity", "activityType": "home", "nodeId": 1,
+           "endTime": {"kind": "Duration", "ticks": 10800}}
+        ],
+        "civil": {
+          "config": {
+            "enabled": true,
+            "behavior": "Epstein",
+            "evaluationIntervalTicks": 60,
+            "evaluationStartTick": 0,
+            "evaluationEndTick": 7200,
+            "destinationNodeId": 1,
+            "participationDurationTicks": 7200,
+            "resumePolicy": "InterruptedActivity",
+            "keepAliveAfterPlan": true,
+            "environment": {"id": 9000, "actorType": "LoadBalancedDistributed"},
+            "epstein": {
+              "hardship": 0.9,
+              "riskAversion": 1.0,
+              "threshold": 0.1,
+              "arrestScale": 2.302585092994046,
+              "riskFormula": "Continuous",
+              "seed": 42
+            }
+          }
+        }
+      }
+    }
+  }
+]

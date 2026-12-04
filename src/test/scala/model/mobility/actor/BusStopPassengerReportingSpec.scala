@@ -3,7 +3,7 @@ package model.mobility.actor
 
 import core.entity.actor.properties.Properties
 import core.entity.event.ActorInteractionEvent
-import model.mobility.entity.event.data.bus.RegisterPassengerData
+import model.mobility.entity.event.data.bus.{ RegisterPassengerData, LineNotOperationalData }
 import model.mobility.entity.state.BusStopState
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
@@ -27,6 +27,10 @@ class BusStopPassengerReportingSpec extends AnyFlatSpec with Matchers with Befor
   private class ObservedStop extends BusStop(Properties(entityId = "800", resourceId = "test",
     timeManagers = mutable.Map.empty)) {
     val reports = mutable.Buffer.empty[(Map[String, Any], String)]
+    val sent = mutable.Buffer.empty[(Long, String, AnyRef)]
+    override protected def sendMessageTo(entityId: Long, shardId: String, data: AnyRef,
+      eventType: String, actorType: core.enumeration.CreationTypeEnum): Unit =
+      sent += ((entityId, shardId, data))
     override protected def report(data: Any, label: String = null): Unit =
       reports += ((data.asInstanceOf[Map[String, Any]], label))
     def prepare(): Unit = { state = BusStopState(nodeId = 1L, label = "stop") }
@@ -43,4 +47,20 @@ class BusStopPassengerReportingSpec extends AnyFlatSpec with Matchers with Befor
     stop.reports.map(_._1("passengers_waiting")) shouldBe Seq(1, 2)
     all(stop.reports.map(_._1("route_label"))) shouldBe "line"
   }
+
+  it should "notify each passenger's actual actor class when a line closes" in {
+    val stop = TestActorRef(new ObservedStop, "civil-stop").underlyingActor
+    stop.prepare()
+    val classes = List("mobility.actor.Person", "civil.coupling.mobility.mobility.Civilian")
+    for ((actorClass, index) <- classes.zipWithIndex) stop.actInteractWith(ActorInteractionEvent(
+      tick = 10L, lamportTick = index.toLong, actorRefId = index.toLong + 1L, shardRefId = actorClass,
+      actorPathRef = index.toString, actorClassType = actorClass,
+      data = RegisterPassengerData("line"), resourceId = "test"))
+    stop.actInteractWith(ActorInteractionEvent(tick = 11L, lamportTick = 3L,
+      actorRefId = 99L, shardRefId = "mobility.actor.Bus", actorPathRef = "bus",
+      actorClassType = "mobility.actor.Bus", data = LineNotOperationalData("line"), resourceId = "test"))
+    stop.sent.map(_._2).toList shouldBe classes
+    stop.sent.map(_._1).toList shouldBe List(1L, 2L)
+  }
+
 }

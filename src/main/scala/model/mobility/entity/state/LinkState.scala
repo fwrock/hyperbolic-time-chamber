@@ -114,7 +114,9 @@ case class LinkState(
   var microDelegations: Map[Long, model.MicroDelegatedTraversal] = Map.empty,
   @JsonDeserialize(keyAs = classOf[java.lang.Long])
   var microAccessAwaiting: Map[Long, model.PendingMicroExit] = Map.empty,
-  disruptions: List[org.interscity.htc.model.disruption.RoadDisruption] = Nil,
+  var disruptions: List[org.interscity.htc.model.disruption.RoadDisruption] = Nil,
+  dynamicDisruptionConfig: org.interscity.htc.model.disruption.DynamicDisruptionConfig = org.interscity.htc.model.disruption.DynamicDisruptionConfig(),
+  var dynamicDisruptionLedger: org.interscity.htc.model.disruption.DynamicDisruptionLedger = org.interscity.htc.model.disruption.DynamicDisruptionLedger(),
   var disruptedTraversals: List[org.interscity.htc.model.disruption.MesoDisruptedTraversal] = Nil,
   var disruptionLastNotifiedTick: Long = -1L,
   var microDisruptionKnowledge: List[org.interscity.htc.model.disruption.MicroDisruptionKnowledge] = Nil

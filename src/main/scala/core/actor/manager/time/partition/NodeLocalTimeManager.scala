@@ -281,8 +281,14 @@ class NodeLocalTimeManager(
           require(activeTick.contains(wake.tick), "claim outside authorized tick")
           wakesClaimed += 1
           assignments.claim(wake, indexOf(sender()))
-          runningEvents.add(wake.identity)
-          sendSpontaneousEvent(wake.tick, wake.identity)
+          if (acceptsOwnedWake(wake.identity.id)) {
+            runningEvents.add(wake.identity)
+            sendSpontaneousEvent(wake.tick, wake.identity)
+          } else {
+            // Additive schedules can outlive a committed terminal decision and physical retirement.
+            sender() ! DiscardClaimedWake(conservativeEpoch, wake)
+            progressConservative()
+          }
         }
       case PartitionDrained(run, token) =>
         guarded {
@@ -344,6 +350,7 @@ class NodeLocalTimeManager(
     case NonFatal(error) =>
       adapterFailed = true
       dumpTrace(s"failure: ${error.getMessage}")
+      logError("Node-local scheduler failed", error)
       coordinator ! RuntimeFailure(s"node-local scheduler ${self.path}: ${error.getMessage}")
   }
 }

@@ -61,6 +61,12 @@ class PersonWalkingTripHandler(
     Some(totalDistance)
   }
 
+  /** Civil excursions must reject unreachable destinations before replacing the routine plan. */
+  def prepareLeg(origin: Long, destination: Long, warn: String => Unit): Option[WalkLeg] =
+    routeFn(origin, destination).flatMap { case (_, route) =>
+      calculateRouteDistance(route, warn).map(_ => WalkLeg(origin, destination, Some(route.toList)))
+    }
+
   /** Initiate a walking leg (mesoscopic).
     *
     * Calculates a route using the road network (or reuses `leg.precomputedRoute`), computes

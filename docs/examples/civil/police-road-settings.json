@@ -1,0 +1,73 @@
+{
+  "civilianConfig": {
+    "enabled": true,
+    "behavior": "Epstein",
+    "environment": {"id": 900000001},
+    "destinationNodeId": 1,
+    "evaluationIntervalTicks": 5,
+    "evaluationStartTick": 15,
+    "evaluationEndTick": 120,
+    "participationDurationTicks": 100,
+    "epstein": {"hardship": 1.0, "riskAversion": 0.0, "seed": 42},
+    "detention": {
+      "enabled": true,
+      "maximumDurationTicks": 60,
+      "releasePolicy": "ReturnToRoutine",
+      "activityClock": "KeepDeadline"
+    }
+  },
+  "policeConfig": {
+    "enabled": true,
+    "environment": {"id": 900000001},
+    "actionStartTick": 40,
+    "actionEndTick": 120,
+    "actionIntervalTicks": 20,
+    "vision": "CoLocated",
+    "requireSameNode": true,
+    "targetSelection": "Uniform",
+    "arrestProbability": 1.0,
+    "minimumJailTicks": 10,
+    "maximumJailTicks": 30,
+    "seed": 42,
+    "patrolNodes": [1, 2],
+    "patrolDwellTicks": 20,
+    "patrolRetryTicks": 10,
+    "keepAliveAfterPlan": true
+  },
+  "environmentState": {
+    "legitimacy": 0.2,
+    "arrestsEnabled": true,
+    "neighborhoods": {"1": {"nodes": [1, 2]}},
+    "roadCoupling": {
+      "enabled": true,
+      "intervalTicks": 2,
+      "beginTick": 0,
+      "endTick": 120,
+      "activationDelayTicks": 1,
+      "leaseTicks": 20,
+      "retryRejectedUpdates": false,
+      "rules": [{
+        "id": "demonstration-site",
+        "nodeIds": [1],
+        "targets": [{"linkId": 5001}],
+        "activationCount": 3,
+        "clearanceCount": 1,
+        "activationHoldTicks": 4,
+        "clearanceHoldTicks": 4,
+        "minimumActiveTicks": 10,
+        "count": "ActivePresent",
+        "restriction": {
+          "cause": "Demonstration",
+          "closeEntry": true,
+          "blockPassage": false,
+          "speedFactor": 0.5,
+          "announceClearance": false
+        }
+      }]
+    }
+  },
+  "linkDynamicDisruptionConfig": {
+    "enabled": true,
+    "allowedSources": [{"id": 900000001, "classType": "civil.actor.CivilEnvironment"}]
+  }
+}

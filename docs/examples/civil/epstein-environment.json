@@ -1,0 +1,18 @@
+[
+  {
+    "id": 9000,
+    "name": "civil-environment",
+    "typeActor": "civil.actor.CivilEnvironment",
+    "creationType": "LoadBalancedDistributed",
+    "data": {
+      "dataType": "model.civil.entity.state.CivilEnvironmentState",
+      "content": {
+        "scheduleOnTimeManager": false,
+        "legitimacy": 0.0,
+        "legitimacyChanges": [{"tick": 3600, "value": 0.9}],
+        "policeDeployments": [{"nodeId": 1, "count": 1, "beginTick": 900, "endTick": 1800}],
+        "neighborhoods": {"1": {"nodes": [1]}}
+      }
+    }
+  }
+]

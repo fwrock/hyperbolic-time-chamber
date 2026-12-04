@@ -17,6 +17,10 @@ import scala.concurrent.{ ExecutionContext, Future }
 object HybridModelBindings extends ModelBindings {
   val namespace = "hybrid"
 
+  override val actorClassAliases: Map[String, String] =
+    Map(model.civil.CivilActorClasses.CivilianAlias -> model.civil.CivilActorClasses.civilian(namespace),
+      model.civil.CivilActorClasses.PoliceAlias -> model.civil.CivilActorClasses.police(namespace))
+
   val fractionalClockActorClassTypes: Set[String] =
     Set("hybrid.actor.Car", "hybrid.actor.Link", "hybrid.actor.Node", "hybrid.actor.TrafficSignal")
 

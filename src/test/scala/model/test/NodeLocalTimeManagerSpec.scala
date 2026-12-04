@@ -120,7 +120,13 @@ class NodeLocalTimeManagerSpec extends AnyFlatSpec with Matchers with BeforeAndA
     }
     override protected def actSpontaneous(event: SpontaneousEvent): Unit = {
       observer ! Wake(getEntityId.toLong, currentTick)
-      if (currentTick == 10L && mode == "schedules") {
+      if (currentTick == 10L && mode == "retirement") {
+        scheduleEvent(20L)
+        onFinishSpontaneous(Some(11L))
+      } else if (currentTick == 11L && mode == "retirement") {
+        if (getEntityId.toLong == target) onFinishSpontaneous(Some(30L))
+        else selfDestruct()
+      } else if (currentTick == 10L && mode == "schedules") {
         scheduleEvent(11L)
         scheduleEvent(11L)
         onFinishSpontaneous(Some(12L))
@@ -218,6 +224,11 @@ class NodeLocalTimeManagerSpec extends AnyFlatSpec with Matchers with BeforeAndA
           "partition-1" -> (count / 3),
           "partition-2" -> (count / 3)
         )
+    } else if (mode == "retirement") {
+      ids.init.foreach { id =>
+        observed.collect { case Wake(`id`, tick) => tick }.sorted shouldBe Vector(10L, 11L)
+      }
+      observed.collect { case Wake(id, 30L) => id } shouldBe Vector(ids.last)
     } else {
       observed.collect {
         case Wake(id, tick) => id -> tick
@@ -242,6 +253,10 @@ class NodeLocalTimeManagerSpec extends AnyFlatSpec with Matchers with BeforeAndA
 
   it should "normalize a current-tick continuation after dispatch without losing or duplicating the wake" in {
     run(3, "continuation", delayed = false)
+  }
+
+  it should "discard obsolete wakes after their actors retire and continue the live schedule" in {
+    run(6, "retirement", delayed = false)
   }
 
   it should "fail the run when a local partition is lost" in {
