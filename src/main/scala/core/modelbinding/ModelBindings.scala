@@ -29,6 +29,9 @@ final case class LinkFlowRecord(
 trait ModelBindings {
   def namespace: String
 
+  def actorClassAliases: Map[String, String] = Map.empty
+  def roadLinkActorClassType: String = s"$namespace.actor.Link"
+
   def fractionalClockActorClassTypes: Set[String]
 
   /** Message the micro-aware time manager sends to every link on a global tick. */
@@ -75,9 +78,10 @@ object ModelBindings {
     */
   def requireScenarioMatches(namespace: String, classTypes: Iterable[String]): Unit = {
     val others = Known - namespace
+    val foreignExtensions = others.flatMap(n => forNamespace(n).actorClassAliases.values)
     val foreign = classTypes.filter { c =>
       val bare = c.stripPrefix("org.interscity.htc.model.")
-      others.exists(o => bare.startsWith(o + "."))
+      others.exists(o => bare.startsWith(o + ".")) || foreignExtensions.contains(bare)
     }.toSeq.distinct
     require(foreign.isEmpty,
       s"scenario actor classes ${foreign.take(5).mkString(", ")} do not belong to the active model namespace '$namespace' (set HTC_MODEL_NAMESPACE)")

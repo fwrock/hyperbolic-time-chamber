@@ -71,6 +71,7 @@ class CarLinkHandler(
     state.pendingEntryOffer = None
     state.entryReconsiderTick = None
     state.disruptionControlled = data.disruptionControlled
+    state.disruptionTimingTick = Long.MinValue
     state.journey.reservedAdmissionLink = None
     state.journey.leaveAckRequired = data.leaveAckRequired
 

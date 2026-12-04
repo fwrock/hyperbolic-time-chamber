@@ -215,11 +215,14 @@ class Link(
       Success(())
     } else DynamicWeightCache.publishCost(cost, ttl)
 
+  private def scheduleLinkWake(tick: Tick): Unit =
+    scheduleEvent((Some(tick).toList ++ nextSelfTick.filter(_ >= currentTick)).min)
+
   private lazy val disruptionHandler = new model.hybrid.support.link.LinkDisruptionHandler(
     stateFn = () => state, tickFn = () => currentTick, linkIdFn = () => getEntityId.toLong,
     sendFn = (id, shard, data, event) => sendMessageTo(entityId = id, shardId = shard, data = data,
       eventType = event, actorType = LoadBalancedDistributed),
-    scheduleFn = tick => scheduleEvent(tick), reportFn = (data, label) => report(data, label))
+    scheduleFn = tick => scheduleLinkWake(tick), reportFn = (data, label) => report(data, label))
 
   private lazy val followingHandler = new LinkFollowingHandler(
     stateFn = () => state,
@@ -255,7 +258,7 @@ class Link(
     entityIdFn                  = () => getEntityId,
     currentTickFn               = () => currentTick,
     sendMessageFn               = (id, shard, d, et) => sendMessageTo(entityId = id, shardId = shard, data = d, eventType = et, actorType = LoadBalancedDistributed),
-    scheduleEventFn             = tick => scheduleEvent(tick),
+    scheduleEventFn             = tick => scheduleLinkWake(tick),
     getLinkStateFn              = () => state,
     setLinkStateFn              = s => state = s,
     putVehicleEntryTickFn       = (id, t) => vehicleEntryTick.put(id, t),
@@ -334,6 +337,9 @@ class Link(
 
   override def actInteractWith(event: ActorInteractionEvent): Unit =
     event.data match {
+      case update: org.interscity.htc.model.disruption.OwnedDisruptionUpdate =>
+        val ack = disruptionHandler.updateOwned(event, update)
+        replyInteraction(event, ack, org.interscity.htc.model.disruption.DynamicRoadEventType.OwnedDisruptionAck.toString)
       case _: org.interscity.htc.model.disruption.CheckDisruptedTraversal => disruptionHandler.check(event)
       case d: EnterLinkData        => handleEnterLink(event, d)
       case d: LeaveLinkData        => handleLeaveLink(event, d)

@@ -35,6 +35,7 @@ abstract class MovableState(
   var disruptionWait: Option[org.interscity.htc.model.disruption.DisruptionWait] = None
   var entryReconsiderTick: Option[Long] = None
   var disruptionControlled: Boolean = false
+  var disruptionTimingTick: Long = Long.MinValue
   var disruptionDecisionPending: Boolean = false
   var disruptionRecoveryActive: Boolean = false
   var disruptionObservations: List[org.interscity.htc.model.disruption.DisruptionObservation] = Nil

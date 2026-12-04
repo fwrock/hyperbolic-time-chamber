@@ -164,6 +164,7 @@ abstract class SimulationBaseActor[T <: BaseState](
 
   private var logicalOrder: Option[EventOrder] = None
   private var pendingSelf: Option[EventOrder] = None
+  protected final def nextSelfTick: Option[Tick] = pendingSelf.map(_.tick)
   private var effectOrdinal = 0L
   private var horizonReporting: Option[Tick] = None
   private var finalizedHorizon: Option[Tick] = None

@@ -22,4 +22,11 @@ class PedestrianDemandSpec extends AnyFlatSpec with Matchers {
     PedestrianDemand.mayWalk(Seq(null, "mobility.actor.Car")) shouldBe false
     PedestrianDemand.mayWalk(Nil) shouldBe false
   }
+
+  it should "build the walking graph for scenarios containing only civilian people" in {
+    for (name <- List("civil.actor.Civilian", "civil.coupling.mobility.mobility.Civilian",
+      "org.interscity.htc.model.civil.coupling.mobility.mobility.Civilian"))
+      PedestrianDemand.mayWalk(List("mobility.actor.Link", name)) shouldBe true
+  }
+
 }

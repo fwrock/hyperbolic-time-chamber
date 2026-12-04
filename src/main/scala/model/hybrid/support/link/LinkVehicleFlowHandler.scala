@@ -74,7 +74,7 @@ class LinkVehicleFlowHandler(
         event.actorRefId, event.shardRefId,
         LinkInfoData(
           linkLength       = state.length,
-          disruptionControlled = state.disruptions.nonEmpty,
+          disruptionControlled = state.disruptions.nonEmpty || state.dynamicDisruptionConfig.enabled,
           linkCapacity     = state.capacity,
           linkNumberOfCars = state.registered.size,
           linkFreeSpeed    = state.freeSpeed,
@@ -103,7 +103,7 @@ class LinkVehicleFlowHandler(
       event.actorRefId, event.shardRefId,
       LinkInfoData(
         linkLength       = state.length,
-          disruptionControlled = state.disruptions.nonEmpty,
+          disruptionControlled = state.disruptions.nonEmpty || state.dynamicDisruptionConfig.enabled,
         linkCapacity     = state.capacity,
         linkNumberOfCars = state.registered.size,
         linkFreeSpeed    = state.freeSpeed,

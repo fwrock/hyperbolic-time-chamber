@@ -1,0 +1,230 @@
+{
+  "release": "v3.17.0",
+  "date": "2026-12-04",
+  "artifact": "hyperbolic-time-chamber-3.17.0.jar",
+  "jar_sha256": "7b17643d287a817000a820e30a4d73cef1e363d0a651f869035b3f934e847a68",
+  "base_commit": "338402ed0722d0e2efc246b516aa70ce54ee27c0",
+  "scala_regression": {
+    "tests": 2183,
+    "suites": 390,
+    "namespace": "hybrid",
+    "passed": true,
+    "scope": "Final implementation before release version metadata and documentation changes"
+  },
+  "focused_regression": {
+    "tests_per_namespace": 154,
+    "suites_per_namespace": 22,
+    "namespaces": [
+      "hybrid",
+      "mobility"
+    ],
+    "passed": true
+  },
+  "scheduler_regression": {
+    "tests": 12,
+    "suites": 2,
+    "passed": true
+  },
+  "native_release_artifact_validation": {
+    "passed": true,
+    "run_count": 10,
+    "outcomes": [
+      {
+        "passed": true,
+        "arrival_tick": 52,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 0,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "hybrid",
+        "road_mode": "MESO",
+        "meso_exit_owner": "car",
+        "coupled": false,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 76,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 13,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "hybrid",
+        "road_mode": "MESO",
+        "meso_exit_owner": "car",
+        "coupled": true,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 53,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 0,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "hybrid",
+        "road_mode": "MICRO",
+        "meso_exit_owner": "link",
+        "coupled": false,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 79,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 13,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "hybrid",
+        "road_mode": "MICRO",
+        "meso_exit_owner": "link",
+        "coupled": true,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 52,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 0,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "mobility",
+        "road_mode": "MESO",
+        "meso_exit_owner": "link",
+        "coupled": false,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 76,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 13,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "mobility",
+        "road_mode": "MESO",
+        "meso_exit_owner": "link",
+        "coupled": true,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 52,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 0,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "mobility",
+        "road_mode": "MESO",
+        "meso_exit_owner": "car",
+        "coupled": false,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 76,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 13,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "mobility",
+        "road_mode": "MESO",
+        "meso_exit_owner": "car",
+        "coupled": true,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 53,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 0,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "mobility",
+        "road_mode": "MICRO",
+        "meso_exit_owner": "link",
+        "coupled": false,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      },
+      {
+        "passed": true,
+        "arrival_tick": 79,
+        "distance_m": 400.0,
+        "custody_begin": 40,
+        "custody_end": 50,
+        "owned_updates": 13,
+        "car_id": 13,
+        "first_link": 5,
+        "namespace": "mobility",
+        "road_mode": "MICRO",
+        "meso_exit_owner": "link",
+        "coupled": true,
+        "engine_completed": true,
+        "runtime_failed": false,
+        "engine_errors": [
+          0
+        ]
+      }
+    ]
+  },
+  "reproduction": "python3 scripts/validate-civil-coupling.py --jar target/scala-3.3.5/hyperbolic-time-chamber-3.17.0.jar --output-root /tmp/htc-civil-validation",
+  "limits": [
+    "Isolated single-node functional scenarios; no urban calibration, lattice equivalence, general Time Warp or migration claim.",
+    "Custody is in place; road coupling currently supports Cars in the documented MESO/MICRO configurations.",
+    "No deployment or shared-service restart."
+  ]
+}

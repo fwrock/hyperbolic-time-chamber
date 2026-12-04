@@ -29,7 +29,9 @@ object MobilityScenarioPreflight {
   private val PERSON_CLASS_NAME: String = classOf[Person].getName
 
   def isPersonSource(source: ActorDataSource): Boolean =
-    StringUtil.getModelClassName(source.classType) == PERSON_CLASS_NAME
+    Set(PERSON_CLASS_NAME, classOf[org.interscity.htc.model.civil.coupling.mobility.mobility.Civilian].getName,
+      classOf[org.interscity.htc.model.civil.coupling.mobility.mobility.Police].getName)
+      .contains(StringUtil.getModelClassName(source.classType))
 
   /** Scenario-wide data-availability flags. Both `TransitRouteUtil.isAvailable` and
     * `TransitMapUtil.isAvailable` are process-wide lazy vals sourced from `application.conf` /
@@ -79,6 +81,15 @@ object MobilityScenarioPreflight {
             val filtered = core.modifications.ScenarioModifications.transform(actor)
               .flatMap(ActorLoadFilter.transform(_))
             val personState = filtered.map(a => JsonUtil.convertValue[PersonState](a.data.content))
+            if (org.interscity.htc.model.civil.CivilActorClasses.isPolice(source.classType))
+              personState.foreach(s => s.civilPolice.getOrElse(org.interscity.htc.model.civil.entity.state.PoliceState(
+                org.interscity.htc.model.civil.entity.state.PoliceConfig.fromConfig(com.typesafe.config.ConfigFactory.load()))))
+            else if (StringUtil.getModelClassName(source.classType) != PERSON_CLASS_NAME)
+              personState.foreach { s =>
+                s.civil.getOrElse(org.interscity.htc.model.civil.entity.state.CivilState(
+                  org.interscity.htc.model.civil.entity.state.CivilConfig.fromConfig(com.typesafe.config.ConfigFactory.load())))
+                  .config.validatePlan(s.originalPlan.exists(_.isInstanceOf[org.interscity.htc.model.mobility.entity.state.plan.PrivateVehicleLeg]))
+              }
             val decisionIterator = personState.iterator.flatMap(_.originalPlan.iterator).collect {
               case p: PendingDecision => p
             }

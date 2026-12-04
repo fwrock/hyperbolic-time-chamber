@@ -182,7 +182,10 @@ case class PersonState(
   interruptedJourneys: List[org.interscity.htc.model.disruption.InterruptedJourney] = Nil,
   skippedActivities: List[PlanActivity] = Nil,
   var scheduleAlreadyTruncated: Boolean = false,
-  var scheduleCompleteReported: Boolean = false
+  var scheduleCompleteReported: Boolean = false,
+  civil: Option[org.interscity.htc.model.civil.entity.state.CivilState] = None,
+  civilContinuation: Option[CivilPlanContinuation] = None,
+  civilPolice: Option[org.interscity.htc.model.civil.entity.state.PoliceState] = None
 ) extends BaseState(
       startTick = startTick,
       scheduleOnTimeManager = scheduleOnTimeManager
@@ -210,6 +213,7 @@ case class PersonState(
   def withInternedStrings: PersonState =
     copy(
       originalPlan = originalPlan.map(PersonState.internPlanElement),
+      civilContinuation = civilContinuation.map(c => c.copy(remaining = c.remaining.map(PersonState.internPlanElement))),
       cursor = cursor.copy(
         executed = cursor.executed.map(PersonState.internExecuted),
         remaining = RemainingQueue(
@@ -232,6 +236,8 @@ case class PersonState(
       tripExecution = TripExecutionState.Idle
     )
 }
+
+final case class CivilPlanContinuation(returnNodeId: Long, remaining: List[PlanElement])
 
 final case class PendingPersonRoutingDecision(workerId: Long, kind: String)
 

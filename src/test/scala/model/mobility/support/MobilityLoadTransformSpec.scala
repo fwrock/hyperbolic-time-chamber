@@ -118,4 +118,11 @@ class MobilityLoadTransformSpec extends AnyFlatSpec with Matchers with BeforeAnd
       new MobilityLoadTransform(ConfigFactory.parseString("htc.mobility.load-policy.transit-trip-policy=typo"))
     }
   }
+
+  it should "apply the same transit fallback to specialized civilian people" in {
+    val original = actor(s"$home,$transitChoice,$work").copy(typeActor = "civil.actor.Civilian")
+    val transformed = tree(ActorLoadFilter.transform(original, walk).get)
+    transformed.path("originalPlan").get(1).path("kind").asText() shouldBe "WalkLeg"
+  }
+
 }

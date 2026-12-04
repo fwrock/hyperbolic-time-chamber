@@ -144,7 +144,7 @@ class BusStop(
       waiting.foreach { person =>
         sendMessageTo(
           entityId  = person.id,
-          shardId   = "mobility.actor.Person",
+          shardId   = person.classType,
           data      = PTLineNotOperationalData(line = data.label),
           eventType = "PTLineNotOperational"
         )

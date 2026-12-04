@@ -40,6 +40,7 @@ build/
 !**/src/test/**/build/
 
 scripts/*
+!scripts/validate-civil-coupling.py
 !scripts/validate-disruption-events.py
 !scripts/validate-micro-disruption-events.py
 !scripts/validate-micro-entry-offers.py

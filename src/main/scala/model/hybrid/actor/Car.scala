@@ -46,6 +46,7 @@ class Car(
     copied.entryReconsiderTick = s.entryReconsiderTick
     copied.disruptionWait = s.disruptionWait
     copied.disruptionControlled = s.disruptionControlled
+    copied.disruptionTimingTick = s.disruptionTimingTick
     copied.disruptionDecisionPending = s.disruptionDecisionPending
     copied.disruptionRecoveryActive = s.disruptionRecoveryActive
     copied.disruptionObservations = s.disruptionObservations
@@ -461,6 +462,17 @@ class Car(
             finishDisruptedJourney(d.fromNode, "disruption_entry_denied")
           }
           else { state.movableStatus = Ready; onFinishSpontaneous(Some(currentTick + 60L)) }
+        }
+      case timing: org.interscity.htc.model.disruption.DisruptedTraversalTiming =>
+        if (!state.isMicroMode && state.status == Moving && state.disruptionControlled &&
+            currentLinkId.contains(event.actorRefId) && linkEntryTick.contains(timing.entryTick) &&
+            timing.observation.observedTick > state.disruptionTimingTick) {
+          consumeAwaitedReply(s"disruption-traversal:${event.actorRefId}")
+          state.disruptionTimingTick = timing.observation.observedTick
+          observeJourneyDisruption(timing.observation)
+          val next = math.max(currentTick, timing.nextTick)
+          mesoExitTick = Some(next)
+          onFinishSpontaneous(Some(next))
         }
       case d: org.interscity.htc.model.disruption.DisruptedTraversalStatus =>
         val key = s"disruption-traversal:${event.actorRefId}"

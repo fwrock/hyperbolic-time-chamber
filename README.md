@@ -51,6 +51,12 @@ Its key design goals are:
 
 ## Architecture Overview
 
+Civil agents can specialize either mobility model through the stable scenario label
+`civil.actor.Civilian`. See [civil model configuration and lifecycle](docs/CIVIL_MODEL.md)
+for opt-in Scheduled/Epstein behavior, local perception, resume policies and extension points.
+See [police and road coupling](docs/CIVIL_POLICE_ROADS.md) for configurable patrols,
+custody/release and occupancy-driven road effects in both mobility models.
+
 ```
 ┌──────────────────────────────────────────────────────┐
 │                  Apache Pekko Cluster                 │

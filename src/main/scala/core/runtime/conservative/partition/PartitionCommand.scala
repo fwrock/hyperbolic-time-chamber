@@ -15,6 +15,7 @@ final case class StoreWake(epoch: String, wake: TickWake) extends PartitionComma
 final case class WakeStored(epoch: String, wake: TickWake) extends PartitionCommand
 final case class DrainPartition(epoch: String, token: Long, tick: Long) extends PartitionCommand
 final case class WakeClaimed(epoch: String, wake: TickWake) extends PartitionCommand
+final case class DiscardClaimedWake(epoch: String, wake: TickWake) extends PartitionCommand
 final case class PartitionDrained(epoch: String, token: Long) extends PartitionCommand
 final case class StartPartitionRoot(
   epoch: String,

@@ -37,7 +37,9 @@ object StringUtil {
     memo(modelNameCache, className) {
       name =>
         val classNameWithoutPackage = name.replace(MODEL_PACKAGE_PREFIX, "")
-        s"$MODEL_PACKAGE_PREFIX$classNameWithoutPackage"
+        val resolved = core.modelbinding.ModelBindings.active.actorClassAliases
+          .getOrElse(classNameWithoutPackage, classNameWithoutPackage)
+        s"$MODEL_PACKAGE_PREFIX$resolved"
     }
 
   /** Removes every model-package prefix occurrence, preserving other characters verbatim. */
