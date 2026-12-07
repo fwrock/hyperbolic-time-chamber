@@ -61,6 +61,8 @@ case class NodeState(
   var observationsRequested: List[Long] = Nil,
   var decisionScheduledFor: Long = -1L,
   batchAllRequests: Boolean = false,
+  /** Internal connector resolution; absent preserves the legacy per-Link configuration. */
+  simulationMode: Option[enumeration.SimulationModeEnum] = None,
   @JsonDeserialize(keyAs = classOf[java.lang.Long], contentAs = classOf[java.lang.Boolean])
   publishedPermission: mutable.Map[Long, Boolean] = mutable.Map.empty
 ) extends BaseState(
@@ -68,6 +70,11 @@ case class NodeState(
       reporterType = reporterType,
       scheduleOnTimeManager = scheduleOnTimeManager
     ) {
+  require(!simulationMode.contains(enumeration.SimulationModeEnum.MICRO) || junctionMovements.nonEmpty,
+    "an explicit MICRO node requires junction movements and physical connector Links")
+  require(!simulationMode.contains(enumeration.SimulationModeEnum.MESO) || conflicts.forall(_.gapAcceptance.isEmpty),
+    "MESO nodes cannot use MICRO boundary-observation gap acceptance")
+
   require(junctionMovements.map(m => (m.incomingLinkId, m.outgoingLinkId,m.incomingLane,m.outgoingLane)).distinct.size == junctionMovements.size,
     "junction movements must have unique road and lane pairs")
   /** Derived from the immutable junction tables; rebuilt per state instance and never serialized. */

@@ -86,6 +86,91 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
       resourceId = "res-1"
     )
 
+  "Explicit intersection resolution" should "validate connector modes without constraining adjacent roads" in {
+    import model.hybrid.entity.state.enumeration.SimulationModeEnum.{MICRO, MESO}
+    for (mode <- List(MICRO, MESO)) {
+      var state = newState(junctionMovements=List(model.hybrid.entity.state.model.JunctionMovement(50,100,700)))
+        .copy(simulationMode=Some(mode))
+      state = core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(state))
+      state.simulationMode shouldBe Some(mode)
+      val (handler, sent) = newHandler(state)
+      val other = if (mode == MICRO) MESO else MICRO
+      handler.handleRegisterLinkCapacity(RegisterLinkCapacityData(100,10,Some(other)))
+      intercept[IllegalArgumentException] {
+        handler.handleRegisterLinkCapacity(RegisterLinkCapacityData(700,1,Some(other)))
+      }
+      state.availableCapacity.contains(700) shouldBe false
+      handler.handleRegisterLinkCapacity(RegisterLinkCapacityData(700,1,Some(mode)))
+      handler.handleRequestLinkAccess(requestEvent(), RequestLinkAccessData(100,approachLinkId=50))
+      sent.last._3.asInstanceOf[LinkAccessData].junctionLink.map(_.linkId) shouldBe Some(700L)
+      state.availableCapacity(700) shouldBe 0
+      handler.handleRequestLinkAccess(requestEvent(carId=2), RequestLinkAccessData(100,approachLinkId=700))
+      sent.last._3.asInstanceOf[LinkAccessData].junctionLink shouldBe None
+      state.availableCapacity(100) shouldBe 9
+
+    }
+  }
+
+  it should "require physical movements for MICRO and preserve omitted legacy mode" in {
+    import model.hybrid.entity.state.enumeration.SimulationModeEnum.{MICRO, MESO}
+    intercept[IllegalArgumentException](newState().copy(simulationMode=Some(MICRO)))
+    newState().copy(simulationMode=Some(MESO)).simulationMode shouldBe Some(MESO)
+    val legacy = core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(newState()))
+    legacy.simulationMode shouldBe None
+    val (handler, _) = newHandler(legacy)
+    handler.handleRegisterLinkCapacity(RegisterLinkCapacityData(100,10,Some(MESO),capacityManagedByLink=true))
+    legacy.availableCapacity.contains(100) shouldBe false
+  }
+
+  it should "reject Link-managed connector capacity rather than lose conflict-release accounting" in {
+    import model.hybrid.entity.state.enumeration.SimulationModeEnum.MESO
+    val state = newState(junctionMovements=List(model.hybrid.entity.state.model.JunctionMovement(50,100,700)))
+      .copy(simulationMode=Some(MESO))
+    val (handler, _) = newHandler(state)
+    intercept[IllegalArgumentException] {
+      handler.handleRegisterLinkCapacity(RegisterLinkCapacityData(700,1,Some(MESO),capacityManagedByLink=true))
+    }
+  }
+
+  it should "reject missing MICRO movements instead of silently skipping the internal crossing" in {
+    import model.hybrid.entity.state.enumeration.SimulationModeEnum.MICRO
+    val state = newState(junctionMovements=List(model.hybrid.entity.state.model.JunctionMovement(50,100,700)))
+      .copy(simulationMode=Some(MICRO))
+    val (handler, sent) = newHandler(state)
+    intercept[IllegalArgumentException] {
+      handler.handleRequestLinkAccess(requestEvent(), RequestLinkAccessData(999,approachLinkId=50))
+    }
+    sent shouldBe empty
+  }
+
+  it should "reject microscopic observation-based gap acceptance on an explicit MESO node" in {
+    import model.hybrid.entity.state.enumeration.SimulationModeEnum.MESO
+    import model.hybrid.entity.state.model.{JunctionConflict,JunctionMovement,GapAcceptance}
+    intercept[IllegalArgumentException] {
+      newState(junctionMovements=List(JunctionMovement(50,100,700),JunctionMovement(51,101,701)))
+        .copy(simulationMode=Some(MESO),conflicts=List(JunctionConflict(700,701,Some(700),
+          "engineering fixture",Some(GapAcceptance(3.0,5.0)))))
+    }
+  }
+
+  it should "keep connector exit clearance through a red phase and downstream capacity wait" in {
+    import model.hybrid.entity.state.enumeration.SimulationModeEnum.{MICRO, MESO}
+    for (mode <- List(MICRO,MESO)) {
+      val state = newState(connections=mutable.Map(100L -> Identify(id=500L)),
+        signals=mutable.Map(500L -> SignalState(Red,30L,130L)),availableCapacity=mutable.Map(100L -> 0),
+        junctionMovements=List(model.hybrid.entity.state.model.JunctionMovement(50,100,700)))
+        .copy(simulationMode=Some(mode))
+      val (handler,sent) = newHandler(state)
+      handler.handleRequestLinkAccess(requestEvent(), RequestLinkAccessData(100,approachLinkId=700))
+      sent.last._3.asInstanceOf[LinkAccessData].phase shouldBe Green
+      sent.last._3.asInstanceOf[LinkAccessData].capacityState shouldBe Full
+      state.capacityWaitQueue(100L).head.signalAlreadyCleared shouldBe true
+      handler.handleLinkCapacityFreed(LinkCapacityFreedData(100,1))
+      sent.last._3.asInstanceOf[LinkAccessData].capacityState shouldBe Available
+      state.capacityWaitQueue shouldBe empty
+    }
+  }
+
   "handleRequestLinkAccess" should "reply with a Green fallback when there is no connection entry for the link (uncontrolled intersection)" in {
     val (handler, sent) = newHandler(newState())
 

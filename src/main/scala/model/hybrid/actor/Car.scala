@@ -200,7 +200,8 @@ class Car(
     getTripDestinationFn  = () => getTripDestination,
     isTimeWarpFn          = () => requiresReplyCorrelation,
     isAwaitingReplyFn     = (key, kind, seq) => isAwaitingReply(key, kind, seq),
-    consumeAwaitedReplyFn = key => consumeAwaitedReply(key)
+    consumeAwaitedReplyFn = key => consumeAwaitedReply(key),
+    onEntryAcceptedFn = () => releaseRetainedMicroFootprint()
   )
 
   private lazy val microHandler = new CarMicroHandler(
@@ -743,11 +744,7 @@ class Car(
     }
   }
 
-  private def handleMicroEnterLink(event: ActorInteractionEvent, data: MicroEnterLinkData): Unit = {
-    if (requiresReplyCorrelation && data.requestSeq != 0L &&
-      !isAwaitingReply(Movable.enterLinkAwaitKey(event.actorRefId),"EnterLinkData",data.requestSeq)) return
-    consumeAwaitedReply(Movable.enterLinkAwaitKey(event.actorRefId))
-    state.journey.reservedAdmissionLink = None
+  private def releaseRetainedMicroFootprint(): Unit = {
     // Release the retained footprint only now: the next Link has physically admitted this Car.
     state.journey.retainedMicroExitLinkId.foreach { approach =>
       sendMessageTo(entityId = approach, shardId = "hybrid.actor.Link",
@@ -756,6 +753,14 @@ class Car(
         eventType = model.hybrid.entity.state.enumeration.EventTypeEnum.LeaveLink.toString)
     }
     state.journey.retainedMicroExitLinkId = None
+  }
+
+  private def handleMicroEnterLink(event: ActorInteractionEvent, data: MicroEnterLinkData): Unit = {
+    if (requiresReplyCorrelation && data.requestSeq != 0L &&
+      !isAwaitingReply(Movable.enterLinkAwaitKey(event.actorRefId),"EnterLinkData",data.requestSeq)) return
+    consumeAwaitedReply(Movable.enterLinkAwaitKey(event.actorRefId))
+    state.journey.reservedAdmissionLink = None
+    releaseRetainedMicroFootprint()
     microHandler.handleMicroEnterLink(data, state)
     emissionHandler.onMicroEnterLink(data.linkId, data.microTimeStep)
   }

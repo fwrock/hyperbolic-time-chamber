@@ -59,6 +59,25 @@ class MicroEntryAdmissionSpec extends AnyFlatSpec with Matchers {
     def acknowledgements(id: Long)=sent.collect{case(`id`,d:MicroEnterLinkData)=>d}.toList
   }
 
+  "Boundary velocity" should "preserve free-flow speed and cap it by the destination speed limit" in {
+    val road = new Road(200, 1, 36)
+    road.enter(1, 0, velocity=8)
+    road.acknowledgements(1).head.initialVelocity shouldBe Some(8.0)
+    val faster = new Road(200, 1, 36)
+    faster.enter(1, 0, velocity=20)
+    faster.acknowledgements(1).head.initialVelocity shouldBe Some(10.0)
+  }
+
+  it should "limit a moving arrival by the receiving lane's stopped leader" in {
+    val road = new Road(200, 1, 72)
+    road.enter(1, 0, pos=12, velocity=0)
+    road.enter(2, 0, velocity=15)
+    val v = road.acknowledgements(2).head.initialVelocity.get
+    v should be > 0.0
+    v should be < 15.0
+    road.state.vehiclesByLane(0).find(_.actorId == 2).get.velocity shouldBe v
+  }
+
   "Queued MICRO entry" should "preserve an occupied departure position and acknowledge its real insertion time" in {
     val road=new Road(200,1,50)
     road.enter(1,0,pos=5.1)

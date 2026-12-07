@@ -33,7 +33,8 @@ class CarLinkHandler(
   private val isTimeWarpFn: () => Boolean = () => false,
   private val isAwaitingReplyFn: (String, String, Long) => Boolean = (_, _, _) => false,
   private val consumeAwaitedReplyFn: String => Unit = _ => (),
-  private val disruptionBoundaryFn: () => Boolean = () => false
+  private val disruptionBoundaryFn: () => Boolean = () => false,
+  private val onEntryAcceptedFn: () => Unit = () => ()
 ) {
 
   private def enterLinkAwaitKey(linkId: Long): String = model.hybrid.actor.Movable.enterLinkAwaitKey(linkId)
@@ -68,6 +69,7 @@ class CarLinkHandler(
       return
     }
     consumeAwaitedReplyFn(awaitKey)
+    onEntryAcceptedFn()
     state.pendingEntryOffer = None
     state.entryReconsiderTick = None
     state.disruptionControlled = data.disruptionControlled
@@ -90,6 +92,10 @@ class CarLinkHandler(
     )
 
     val speedMs = speed / 3.6
+    state.journey.mesoBoundarySpeedMps = speedMs
+    state.journey.boundaryRemainderSeconds = 0.0
+    state.journey.boundaryExitTick = None
+    state.journey.lastMicroLane = None
     val time = if (data.mesoOriginAtEnd) 1.0 else data.linkLength / speedMs
     state.status = Moving
     journeyReporter.sumoIdealTravelTimeSeconds += data.linkLength / (math.max(0.1, data.linkFreeSpeed) / 3.6)
@@ -158,12 +164,13 @@ class CarLinkHandler(
 
     if (data.mesoExitWaitSeconds > 0) journeyReporter.updateHaltingState(0.0,data.mesoExitWaitSeconds)
     state.distance += data.linkLength
-    journeyReporter.sumoArrivalSpeed = 0.0
+    journeyReporter.sumoArrivalSpeed =
+      if (data.mesoOriginAtEnd || data.mesoExitWaitSeconds > 0.0) 0.0 else state.journey.mesoBoundarySpeedMps
     journeyReporter.sumoArrivalLane  = Some(s"${linkId}_0")
     journeyReporter.sumoArrivalPos   = data.linkLength
 
     getLinkEntryTickFn().foreach { entryTick =>
-      val travelTimeSecs = (tick - entryTick).toDouble // 1 tick = 1 second
+      val travelTimeSecs = (tick - entryTick).toDouble * state.journey.secondsPerTick
       val actualSpeed    = if (travelTimeSecs > 0) data.linkLength / travelTimeSecs else 0.0
       journeyReporter.updateHaltingState(actualSpeed, travelTimeSecs)
     }
@@ -181,6 +188,7 @@ class CarLinkHandler(
         "mode"           -> "MESO",
         "link_length"    -> data.linkLength,
         "total_distance" -> state.distance,
+        "boundary_speed_mps" -> journeyReporter.sumoArrivalSpeed,
         "tick"           -> tick
       ),
       if (data.mesoOriginAtEnd) "meso_origin_left" else "leave_link"

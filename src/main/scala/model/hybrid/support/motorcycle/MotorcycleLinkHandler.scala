@@ -43,6 +43,7 @@ class MotorcycleLinkHandler(
     val motorcycleSpeedMs = motorcycleSpeed / 3.6
     val time            = data.linkLength / motorcycleSpeedMs
 
+    state.mesoBoundarySpeedMps = motorcycleSpeedMs
     state.status = Moving
     journeyReporter.sumoIdealTravelTimeSeconds +=
       data.linkLength / (math.max(0.1, data.linkFreeSpeed) / 3.6)
@@ -88,7 +89,7 @@ class MotorcycleLinkHandler(
     }
     consumeAwaitedReplyFn(awaitKey)
     state.distance += data.linkLength
-    journeyReporter.sumoArrivalSpeed = 0.0
+    journeyReporter.sumoArrivalSpeed = state.mesoBoundarySpeedMps
     journeyReporter.sumoArrivalLane  = Some(s"${linkId}_0")
     journeyReporter.sumoArrivalPos   = data.linkLength
     journeyReporter.updateHaltingState(0.0, 0.0)

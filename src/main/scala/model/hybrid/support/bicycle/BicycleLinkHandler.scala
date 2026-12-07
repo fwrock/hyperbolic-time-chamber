@@ -33,6 +33,7 @@ class BicycleLinkHandler(
     consumeAwaitedReplyFn(enterLinkAwaitKey(linkId))
     val bicycleSpeed = model.hybrid.util.MesoTrafficConfig.bicycleSpeedMps
     val time         = data.linkLength / bicycleSpeed
+    state.mesoBoundarySpeedMps = bicycleSpeed
     state.status = Moving
     journeyReporter.sumoIdealTravelTimeSeconds +=
       data.linkLength / (math.max(0.1, data.linkFreeSpeed) / 3.6)
@@ -77,7 +78,7 @@ class BicycleLinkHandler(
     }
     consumeAwaitedReplyFn(awaitKey)
     state.distance += data.linkLength
-    journeyReporter.sumoArrivalSpeed = 0.0
+    journeyReporter.sumoArrivalSpeed = state.mesoBoundarySpeedMps
     journeyReporter.sumoArrivalLane  = Some(s"${linkId}_0")
     journeyReporter.sumoArrivalPos   = data.linkLength
     journeyReporter.updateHaltingState(0.0, 0.0)

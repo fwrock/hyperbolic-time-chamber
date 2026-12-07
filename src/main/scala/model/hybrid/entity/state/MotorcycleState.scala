@@ -43,7 +43,8 @@ case class MotorcycleState(
   var currentSimulationMode: SimulationModeEnum = SimulationModeEnum.MESO,
   var microState: Option[MicroMotorcycleState] = None,
   var mesoRoundingCredit: Double = 0.0,
-  var mesoLastExitTick: Long = -1L
+  var mesoLastExitTick: Long = -1L,
+  var mesoBoundarySpeedMps: Double = 0.0
 ) extends MovableState(
       startTick = startTick,
       origin = origin,

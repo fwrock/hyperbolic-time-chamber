@@ -84,8 +84,16 @@ class NodeEventHandler(
     */
   def handleRegisterLinkCapacity(data: RegisterLinkCapacityData): Unit =
     if (state != null) {
-      state.availableCapacity(data.linkId) = data.capacity
-      state.linkCapacity(data.linkId) = data.capacity
+      if (state.junction.movementOf(data.linkId).nonEmpty) {
+        require(!data.capacityManagedByLink,
+          "junction connectors require Node-managed capacity; use plain MESO or MICRO connector Links")
+        state.simulationMode.foreach { expected =>
+          require(data.simulationMode.contains(expected),
+            s"Node ${entityIdFn()} mode $expected requires connector ${data.linkId} in the same mode; got ${data.simulationMode}")
+        }
+      }
+      if (!data.capacityManagedByLink) state.availableCapacity(data.linkId) = data.capacity
+      if (!data.capacityManagedByLink) state.linkCapacity(data.linkId) = data.capacity
     } else {
       logWarnFn(
         s"Node ${entityIdFn()}: RegisterLinkCapacityData arrived before initialization for link=${data.linkId}. " +
@@ -113,9 +121,11 @@ class NodeEventHandler(
 
   def handleRequestLinkAccess(event: ActorInteractionEvent, data: RequestLinkAccessData): Unit =
     if (state != null) {
-      if (data.signalAlreadyCleared) {
-        // MICRO's Link already authorized the physical crossing within the preceding interval.
-        replyGreenOrBufferForCapacity(event, data)
+      val exitingConnector = state.junction.movementOf(data.approachLinkId)
+        .exists(_.outgoingLinkId == data.targetLinkId)
+      if (data.signalAlreadyCleared || exitingConnector) {
+        // The crossing was authorized before traversing the approach boundary or internal connector.
+        replyGreenOrBufferForCapacity(event, data.copy(signalAlreadyCleared = true))
         return
       }
       val nativeSignal = Option.when(state.junction.bindingsFor(data.approachLinkId,data.targetLinkId).nonEmpty)(signalFor(data.approachLinkId,data.targetLinkId,data.approachLane)).flatten
@@ -194,6 +204,11 @@ class NodeEventHandler(
                                               signalControlled: Boolean = false): Unit = {
     val candidates = state.junction.movementsFor(data.approachLinkId,data.targetLinkId).filter(m =>
         (m.incomingLane.isEmpty || data.approachLane.isEmpty || m.incomingLane == data.approachLane))
+    val exitingConnector = state.junction.movementOf(data.approachLinkId)
+      .exists(_.outgoingLinkId == data.targetLinkId)
+    require(!state.simulationMode.contains(model.mobility.entity.state.enumeration.SimulationModeEnum.MICRO) ||
+      candidates.nonEmpty || exitingConnector,
+      s"MICRO Node ${entityIdFn()} has no connector for movement ${data.approachLinkId}->${data.targetLinkId} lane ${data.approachLane}")
     val movement = if (!state.routeAwareJunctionLanes)
       candidates.sortBy(m => if (m.incomingLane == data.approachLane) 0 else 1).headOption
     else candidates.minByOption { m =>
