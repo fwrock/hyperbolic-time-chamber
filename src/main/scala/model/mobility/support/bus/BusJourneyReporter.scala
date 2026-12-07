@@ -74,6 +74,7 @@ class BusJourneyReporter(
     journeyFinishedReported         = false
     sumoDepartTick                  = None
     sumoDepartSpeed                 = 0.0
+    journeyStateFn().mesoBoundarySpeedMps = 0.0
     sumoArrivalSpeed                = 0.0
     sumoDepartLane                  = None
     sumoDepartPos                   = 0.0

@@ -29,6 +29,7 @@ class CarMesoTraversalSpec extends AnyFlatSpec with Matchers with BeforeAndAfter
     var retireRequests = 0
     def ready: Boolean = recoveryFinished
     def distance: Double = state.distance
+    def holdMicroExit(id: Long): Unit = state.journey.retainedMicroExitLinkId = Some(id)
     def initialize(route: Seq[(Long, Long)]): Unit = {
       state = CarState(0L, origin = 1L, destination = route.last._2, actorType = ActorTypeEnum.Car, size = 4.5)
       state.bestRoute = Some(mutable.Queue.from(route))
@@ -65,17 +66,22 @@ class CarMesoTraversalSpec extends AnyFlatSpec with Matchers with BeforeAndAfter
       manager.awaitAssert(car.underlyingActor.ready shouldBe true, 5.seconds, 10.millis)
       car.underlyingActor.initialize(links.zipWithIndex.map { case ((id, _), index) => id -> (index + 2L) })
 
+      val previousMicro = peer()
+      car.underlyingActor.holdMicroExit(previousMicro._1)
       var wake = 10L
       links.zipWithIndex.foreach { case ((linkId, link), index) =>
         car ! SpontaneousEvent(wake, manager.ref)
         val enter = link.expectMsgType[ActorInteractionEvent]
         enter.data shouldBe a[EnterLinkData]
+        if (index > 0) enter.data.asInstanceOf[EnterLinkData].initialVelocity should be > 0.0
+        if (index == 0) previousMicro._2.expectNoMessage(20.millis)
         enter.data.asInstanceOf[EnterLinkData].nextLinkId shouldBe links.lift(index+1).map(_._1).getOrElse(0L)
         manager.receiveWhile(idle = 30.millis) { case _: FinishEvent => () }
         val enterReply = ActorInteractionEvent(wake, wake, linkId, "test.Link", "", "test.Link",
           EventTypeEnum.ReceiveEnterLinkInfo.toString,
           LinkInfoData(200.0, 600.0, 1, 40.0, 1, requestSeq = enter.seq), resourceId = "meso", seq = 1L)
         car ! enterReply
+        if (index == 0) previousMicro._2.expectMsgType[ActorInteractionEvent].data shouldBe a[LeaveLinkData]
         val scheduled = manager.expectMsgType[FinishEvent]
         val exitTick = scheduled.scheduleTick.get.toLong
         exitTick should be > wake

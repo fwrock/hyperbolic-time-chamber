@@ -4,9 +4,25 @@ package model.mobility.support.link
 import model.mobility.entity.event.data.EnterLinkData
 import model.mobility.entity.state.LinkState
 import model.mobility.entity.state.model.LaneChangingModel
+import model.mobility.entity.state.enumeration.{microMaxAcceleration, microMaxDeceleration}
 
 /** An entry must leave enough space for the lane maneuvers that its fixed handoff requires. */
 object MicroEntryAdmission {
+  /** Boundary speed is an estimate; the receiving lane owns its physical safety limit. */
+  def safeVelocity(state: LinkState, data: EnterLinkData, lane: Int, position: Double, requested: Double): Double = {
+    val leaders = state.vehiclesByLane.get(lane).toList.flatMap(_.toList).filter(_.position >= position)
+    leaders.minByOption(_.position).fold(requested) { leader =>
+      val safe = model.mobility.micro.model.KraussModel.deterministic.calculateSafeVelocity(
+        currentVelocity = requested, desiredVelocity = requested,
+        gap = math.max(0.0, leader.rearPosition - position), leaderVelocity = leader.velocity,
+        maxAcceleration = data.maxAcceleration.getOrElse(data.actorType.microMaxAcceleration),
+        maxDeceleration = data.maxDeceleration.getOrElse(data.actorType.microMaxDeceleration),
+        minGap = data.minGap.getOrElse(2.0), reactionTime = data.reactionTime.getOrElse(1.0),
+        deltaT = state.microTimeStep)
+      math.min(requested, safe)
+    }
+  }
+
   /** A measured state can be restored in either spatial order; desired gap is not physical length. */
   def snapshotReason(state: LinkState, data: EnterLinkData, targetLane: Int): Option[String] = {
     require(data.actorSize.isFinite && data.actorSize > 0.0,
@@ -67,7 +83,7 @@ object MicroEntryAdmission {
         val clearance = math.max(data.actorSize,other.vehicleLength)+math.max(gap,other.minGap)
         val overlap = math.abs(other.position-data.initialPosition) < clearance
         val velocity = math.max(entrySpeed,other.velocity)
-        val braking = math.min(data.maxDeceleration.getOrElse(4.5),other.maxDeceleration)
+        val braking = math.min(data.maxDeceleration.getOrElse(data.actorType.microMaxDeceleration),other.maxDeceleration)
         val changes = math.max(math.abs(incomingGoal-targetLane),math.abs(otherGoal-otherLane))
         val maneuverDistance = clearance + velocity*velocity/(2*braking) +
           velocity*changes*state.laneChanging.strategicCooldownSeconds

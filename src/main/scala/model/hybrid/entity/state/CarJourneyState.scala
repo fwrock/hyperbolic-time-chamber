@@ -9,6 +9,7 @@ case class CarJourneyState(
   var sumoDepartTick: Option[Tick] = None,
   var sumoDepartSpeed: Double = 0.0,
   var sumoArrivalSpeed: Double = 0.0,
+  var mesoBoundarySpeedMps: Double = 0.0,
   var sumoDepartLane: Option[String] = None,
   var sumoDepartPos: Double = 0.0,
   var sumoArrivalLane: Option[String] = None,

@@ -55,6 +55,7 @@ class BusLinkHandler(
     val speedMs = speed / 3.6
     val time = if (speed > 0.0) data.linkLength / speedMs else data.linkLength
 
+    state.journey.mesoBoundarySpeedMps = speedMs
     state.status = Moving
     journeyReporter.sumoIdealTravelTimeSeconds += data.linkLength / (math.max(0.1, data.linkFreeSpeed) / 3.6)
     journeyReporter.updateHaltingState(speed, 0.0)
@@ -119,7 +120,7 @@ class BusLinkHandler(
     val tick     = currentTickFn()
     val entityId = entityIdFn()
     state.distance += linkLength
-    journeyReporter.sumoArrivalSpeed = 0.0
+    journeyReporter.sumoArrivalSpeed = state.journey.mesoBoundarySpeedMps
     journeyReporter.sumoArrivalLane  = Some(s"${linkId}_0")
     journeyReporter.sumoArrivalPos   = linkLength
     journeyReporter.updateHaltingState(0.0, 0.0)

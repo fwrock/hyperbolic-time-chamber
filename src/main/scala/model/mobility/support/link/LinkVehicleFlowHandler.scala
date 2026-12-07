@@ -370,11 +370,14 @@ class LinkVehicleFlowHandler(
       "MICRO spillback entry has no physical room; origin injection or handoff requires admission")
     val entryPosition = if (preserveSnapshotPosition) requestedPosition
       else math.max(0.0, math.min(requestedPosition, availablePosition))
+    val admittedVelocity = if (preserveSnapshotPosition) entryVelocity
+      else if (entryPosition + 1e-9 < requestedPosition) 0.0
+      else MicroEntryAdmission.safeVelocity(getLinkStateFn(), data, assignedLane, entryPosition, entryVelocity)
     val vehicle = VehicleInLane(
       actorId         = actorId,
       shardId         = shardId,
       position        = entryPosition,
-      velocity        = if (entryPosition + 1e-9 < requestedPosition) 0.0 else entryVelocity,
+      velocity        = admittedVelocity,
       acceleration    = 0.0,
       vehicleLength   = data.actorSize,
       entryTick       = admissionTick,

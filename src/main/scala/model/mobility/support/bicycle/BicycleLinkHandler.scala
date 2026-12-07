@@ -36,6 +36,7 @@ class BicycleLinkHandler(
     state.leaveAckRequired = data.leaveAckRequired
     val bicycleSpeed = model.mobility.util.MesoTrafficConfig.bicycleSpeedMps
     val time         = data.linkLength / bicycleSpeed
+    state.mesoBoundarySpeedMps = bicycleSpeed
     state.status = Moving
     journeyReporter.sumoIdealTravelTimeSeconds +=
       data.linkLength / (math.max(0.1, data.linkFreeSpeed) / 3.6)
@@ -89,7 +90,7 @@ class BicycleLinkHandler(
 
   private def completeLeave(linkId: Long, linkLength: Double, state: BicycleState): Unit = {
     state.distance += linkLength
-    journeyReporter.sumoArrivalSpeed = 0.0
+    journeyReporter.sumoArrivalSpeed = state.mesoBoundarySpeedMps
     journeyReporter.sumoArrivalLane  = Some(s"${linkId}_0")
     journeyReporter.sumoArrivalPos   = linkLength
     journeyReporter.updateHaltingState(0.0, 0.0)

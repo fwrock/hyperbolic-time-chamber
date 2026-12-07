@@ -325,10 +325,11 @@ class Link(
           )
       )
     val nodeId = dependencyOpt.map(_.id).getOrElse(state.from)
-    if (state.mesoCapacity.isEmpty) sendMessageTo(
+    sendMessageTo(
       entityId  = nodeId,
       shardId   = "hybrid.actor.Node",
-      data      = RegisterLinkCapacityData(linkId = getEntityId.toLong, capacity = state.capacity.toInt),
+      data      = RegisterLinkCapacityData(linkId = getEntityId.toLong, capacity = state.capacity.toInt,
+        simulationMode = Some(state.simulationMode), capacityManagedByLink = state.mesoCapacity.nonEmpty),
       eventType = EventTypeEnum.RegisterLinkCapacity.toString,
       actorType = LoadBalancedDistributed
     )

@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-07",
+  "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+  "kind": "synthetic engineering regression; not empirical calibration",
+  "clock_seconds_per_tick": 1.0,
+  "micro_step_seconds": 0.1,
+  "micro_delegated_scheduling": false,
+  "validation": {
+    "full_suite": {
+      "tests": 2201,
+      "suites": 392,
+      "passed": true,
+      "note": "before final Node connector-exit refinement"
+    },
+    "focused_suite": {
+      "tests": 225,
+      "suites": 24,
+      "passed": true
+    },
+    "final_node_suite": {
+      "tests": 78,
+      "suites": 2,
+      "passed": true
+    },
+    "assembly_passed": true
+  },
+  "outcomes": [
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "30": 5.0
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-final/run-hybrid-meso-micro-meso",
+      "namespace": "hybrid",
+      "case": "meso-micro-meso",
+      "link_owned_exit": false
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "11": 8.0,
+        "12": 4.95
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-final/run-hybrid-micro-meso-micro",
+      "namespace": "hybrid",
+      "case": "micro-meso-micro",
+      "link_owned_exit": false
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "11": 8.0,
+        "30": 5.0,
+        "12": 5.0
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-final/run-hybrid-micro-micro-micro",
+      "namespace": "hybrid",
+      "case": "micro-micro-micro",
+      "link_owned_exit": false
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {},
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-final/run-hybrid-meso-meso-meso",
+      "namespace": "hybrid",
+      "case": "meso-meso-meso",
+      "link_owned_exit": false
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "30": 5.0
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-final/run-mobility-meso-micro-meso",
+      "namespace": "mobility",
+      "case": "meso-micro-meso",
+      "link_owned_exit": false
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "11": 8.0,
+        "12": 4.95
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-final/run-mobility-micro-meso-micro",
+      "namespace": "mobility",
+      "case": "micro-meso-micro",
+      "link_owned_exit": false
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "11": 8.0,
+        "30": 5.0,
+        "12": 5.0
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-final/run-mobility-micro-micro-micro",
+      "namespace": "mobility",
+      "case": "micro-micro-micro",
+      "link_owned_exit": false
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {},
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-final/run-mobility-meso-meso-meso",
+      "namespace": "mobility",
+      "case": "meso-meso-meso",
+      "link_owned_exit": false
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "30": 5.0
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-link-owned/run-mobility-meso-micro-meso",
+      "namespace": "mobility",
+      "case": "meso-micro-meso",
+      "link_owned_exit": true
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "11": 8.0,
+        "12": 4.95
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-link-owned/run-mobility-micro-meso-micro",
+      "namespace": "mobility",
+      "case": "micro-meso-micro",
+      "link_owned_exit": true
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {
+        "11": 8.0,
+        "30": 5.0,
+        "12": 5.0
+      },
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-link-owned/run-mobility-micro-micro-micro",
+      "namespace": "mobility",
+      "case": "micro-micro-micro",
+      "link_owned_exit": true
+    },
+    {
+      "passed": true,
+      "distance_m": 420.0,
+      "micro_entries": {},
+      "jar_sha256": "6a098359f964255c0f358963d4562184f803a0ca67408ff87f53936c9a123344",
+      "artifact_root": "/tmp/htc-hybrid-boundaries-20261207-link-owned/run-mobility-meso-meso-meso",
+      "namespace": "mobility",
+      "case": "meso-meso-meso",
+      "link_owned_exit": true
+    }
+  ]
+}

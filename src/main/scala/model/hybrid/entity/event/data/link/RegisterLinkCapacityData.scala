@@ -3,11 +3,12 @@ package model.hybrid.entity.event.data.link
 
 import core.entity.event.data.BaseEventData
 
-/** Sent once by a Link to its entry Node (`LinkState.from`) at Link initialization, so the Node
-  * can seed `NodeState.availableCapacity` for that link before any vehicle ever requests access
-  * to it. See docs/CONGESTION_PROPAGATION_DESIGN.md.
+/** Post-load Link registration: validates an explicit Node's connector resolution and seeds
+  * Node-managed capacity. Link-managed MESO roads register their mode without a second counter.
   */
 case class RegisterLinkCapacityData(
   linkId: Long,
-  capacity: Int
+  capacity: Int,
+  simulationMode: Option[model.hybrid.entity.state.enumeration.SimulationModeEnum] = None,
+  capacityManagedByLink: Boolean = false
 ) extends BaseEventData
