@@ -6,7 +6,8 @@ import core.entity.actor.ActorSimulation
 import core.entity.configuration.ActorDataSource
 import core.enumeration.DataSourceTypeEnum
 import core.modifications.ScenarioModifications
-import core.util.{ JsonStreamingUtil, SqliteActorSimulationUtil }
+import core.util.SqliteActorSimulationUtil
+import org.interscity.htc.core.util.json.JsonStreamingUtil
 
 import java.io.{ BufferedInputStream, FileInputStream }
 import scala.collection.mutable

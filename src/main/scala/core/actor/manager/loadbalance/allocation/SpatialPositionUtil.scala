@@ -1,8 +1,8 @@
 package org.interscity.htc
 package core.actor.manager.loadbalance.allocation
 
-import core.util.JsonUtil
 import com.fasterxml.jackson.databind.JsonNode
+import org.interscity.htc.core.util.json.JsonUtil
 import scala.util.Try
 import scala.jdk.CollectionConverters.*
 

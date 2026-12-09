@@ -1,30 +1,34 @@
 package org.interscity.htc
 package core.actor
 
-import org.apache.pekko.actor.{ ActorLogging, ActorNotFound, ActorRef, ActorSelection, Stash }
+import org.apache.pekko.actor.{ActorLogging, ActorNotFound, ActorRef, ActorSelection, Stash}
 import core.entity.event.EntityEnvelopeEvent
 import core.entity.state.BaseState
-import core.actor.manager.loadbalance.migration.{ MigrationSnapshot, MigrationStateStoreRegistry }
-import core.util.{ IdUtil, JsonUtil }
+import core.actor.manager.loadbalance.migration.{MigrationSnapshot, MigrationStateStoreRegistry}
+import core.util.IdUtil
 
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.cluster.sharding.ShardRegion
 import org.apache.pekko.util.Timeout
 import org.htc.protobuf.core.entity.event.control.execution.DestructEvent
 import core.entity.event.control.execution.DestructAckEvent
+
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.entity.event.control.load.PostLoadRegistrationEvent
 import org.interscity.htc.core.entity.event.control.load.InitializeEvent
 import org.interscity.htc.core.entity.event.control.loadbalance.PrepareForMigrationEvent
-import core.entity.event.control.migration.{ AbortMigrationPreparationEvent, FinalMigrationSnapshotSavedEvent, MigrationHandoffStopEvent, MigrationPreparationFailedEvent, SaveFinalMigrationSnapshotEvent, SaveMigrationSnapshotEvent }
+import core.entity.event.control.migration.{AbortMigrationPreparationEvent, FinalMigrationSnapshotSavedEvent, MigrationHandoffStopEvent, MigrationPreparationFailedEvent, SaveFinalMigrationSnapshotEvent, SaveMigrationSnapshotEvent}
+
 import scala.collection.mutable
 import org.interscity.htc.core.metrics.core.ActorMetrics
+import org.interscity.htc.core.util.json.JsonUtil
+import org.interscity.htc.core.util.local.LocalEntityRouter
 
 import java.util.UUID
 import scala.compiletime.uninitialized
 import java.util.concurrent.TimeUnit
 import scala.concurrent.duration.Duration
-import scala.concurrent.{ Await, ExecutionContext, Future }
+import scala.concurrent.{Await, ExecutionContext, Future}
 
 /** Generic base actor class that provides the basic structure for all actors in the system. This
   * class contains only generic actor functionality. For simulation-specific actors, use
@@ -117,11 +121,11 @@ abstract class BaseActor[T <: BaseState](
   /** Override to intern/deduplicate repeated String fields in the initial actor state.
     *
     * Called once per actor immediately after JSON deserialization, only when state is non-null.
-    * Use [[core.util.StringPool]] to replace repeated string values (mode names, activity types,
+    * Use [[core.util.StringPool]] to replace repeated str values (mode names, activity types,
     * node IDs, line names, etc.) with shared canonical instances.
     *
     * Default: identity — no interning. Override in concrete actor classes that hold
-    * high-duplication string fields.
+    * high-duplication str fields.
     *
     * Example:
     * {{{override protected def internStateStrings(s: MyState): MyState = s.withInternedStrings}}}
@@ -171,7 +175,7 @@ abstract class BaseActor[T <: BaseState](
   protected def logInfo(eventInfo: String): Unit =
     log.info(s"$entityId: $eventInfo")
 
-  /** `eventInfo` is by-name so a caller building an expensive string (interpolation, formatting)
+  /** `eventInfo` is by-name so a caller building an expensive str (interpolation, formatting)
     * never pays that cost when DEBUG is disabled -- previously always evaluated eagerly even
     * though `log.debug` itself is a no-op below the threshold.
     */
@@ -484,7 +488,7 @@ abstract class BaseActor[T <: BaseState](
     */
   protected def getEntityId: String = entityId
 
-  /** Gets the actor path as a string.
+  /** Gets the actor path as a str.
     * @return
     *   The actor path
     */
@@ -509,7 +513,7 @@ abstract class BaseActor[T <: BaseState](
     * @return
     *   The actor reference of the shard region
     */
-  private lazy val localEntityRouter = new core.util.LocalEntityRouter(context.system)
+  private lazy val localEntityRouter = new LocalEntityRouter(context.system)
 
   /** Delivers `payload` to an entity of the named region. In single-node mode a published entity is
     * told directly (no region hop, no envelope) when that cannot reorder this sender's messages;

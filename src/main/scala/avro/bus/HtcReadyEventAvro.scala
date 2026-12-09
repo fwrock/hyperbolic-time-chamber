@@ -1,7 +1,6 @@
 package org.interscity.htc.avro.bus
 
-import org.interscity.htc.core.util.JsonUtil
-
+import org.interscity.htc.core.util.json.JsonUtil
 import scala.util.{ Failure, Success, Try }
 
 /** JSON-based serialization utilities for HtcReadyEvent.

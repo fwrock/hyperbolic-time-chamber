@@ -111,7 +111,7 @@ class PartialFilterSpec extends AnyFlatSpec with Matchers with BeforeAndAfterEac
     PartialFilter.filter(List(actor(1, "hybrid.actor.Person"))).size shouldBe 1       // reset = disabled again
   }
 
-  "the settings" should "read a list or a comma-separated environment-style string" in {
+  "the settings" should "read a list or a comma-separated environment-style str" in {
     PartialFilter.settings(ConfigFactory.parseString("""htc.partial { selection-file = "/s.json", filterable-classes = [Person, Car] }""")).filterableClasses shouldBe Set("Person", "Car")
     PartialFilter.settings(ConfigFactory.parseString("""htc.partial { selection-file = "/s.json", filterable-classes = "Person, Car" }""")).filterableClasses shouldBe Set("Person", "Car")
   }

@@ -2,7 +2,6 @@ package org.interscity.htc
 package model.hybrid.support.node
 
 import core.entity.event.ActorInteractionEvent
-import core.util.JsonUtil
 import model.hybrid.entity.event.data.link.{LinkCapacityFreedData, LinkSignalStateData, SubscribeMicroBoundaryData}
 import model.hybrid.entity.event.data.vehicle.RequestLinkAccessData
 import model.hybrid.entity.event.node.LinkAccessData
@@ -11,6 +10,7 @@ import model.hybrid.entity.state.enumeration.LinkCapacityStateEnum
 import model.hybrid.entity.event.data.signal.TrafficSignalChangeStatusData
 import model.hybrid.entity.state.enumeration.TrafficSignalPhaseStateEnum.{Green, Red}
 import model.hybrid.entity.state.model.{SignalState, MovementSignalBinding, GapAcceptance, JunctionConflict, JunctionMovement, MicroBoundarySnapshot, MicroBoundaryVehicle, MicroLaneBoundary}
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 import scala.collection.mutable

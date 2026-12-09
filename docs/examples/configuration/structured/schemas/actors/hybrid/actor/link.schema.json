@@ -1,0 +1,691 @@
+{
+  "$id": "htc:actor/hybrid.actor.Link/v2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Trecho de via entre dois nós.",
+  "properties": {
+    "data": {
+      "properties": {
+        "content": {
+          "properties": {
+            "capacity": {
+              "exclusiveMinimum": 0,
+              "type": "number",
+              "x-htc-group": "Velocidade",
+              "x-htc-help": "Quantos veículos cabem fisicamente na via (não é vazão por hora).",
+              "x-htc-label": "Capacidade",
+              "x-htc-unit": "veículos"
+            },
+            "carryMicroRemainder": {
+              "type": "boolean"
+            },
+            "congestionFactor": {
+              "minimum": 0,
+              "type": "number",
+              "x-htc-group": "Velocidade",
+              "x-htc-help": "1.0 = sem viés.",
+              "x-htc-label": "Fator de congestionamento"
+            },
+            "currentSpeed": {
+              "minimum": 0,
+              "type": "number",
+              "x-htc-group": "Velocidade",
+              "x-htc-label": "Velocidade atual",
+              "x-htc-unit": "km/h"
+            },
+            "detectors": {
+              "items": {
+                "properties": {
+                  "controllerId": {
+                    "type": "integer"
+                  },
+                  "id": {
+                    "type": "integer"
+                  },
+                  "laneId": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "lengthMeters": {
+                    "default": 0,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "positionMeters": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "controllerId",
+                  "laneId",
+                  "positionMeters"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "disruptedTraversals": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "disruptionLastNotifiedTick": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "disruptions": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "affectedLanes": {
+                    "items": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "announceClearance": {
+                    "type": "boolean"
+                  },
+                  "beginTick": {
+                    "minimum": 0,
+                    "type": "integer",
+                    "x-htc-unit": "ticks"
+                  },
+                  "blockPassage": {
+                    "type": "boolean"
+                  },
+                  "cause": {
+                    "enum": [
+                      "Flood",
+                      "Accident",
+                      "Roadblock",
+                      "Demonstration",
+                      "Strike",
+                      "Riot",
+                      "Other"
+                    ],
+                    "type": "string"
+                  },
+                  "closeEntry": {
+                    "type": "boolean"
+                  },
+                  "closedLanes": {
+                    "items": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "endTick": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "fromPositionMeters": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "id": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "speedFactor": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 1,
+                    "type": "number"
+                  },
+                  "toPositionMeters": {
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "visibilityDistanceMeters": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "beginTick",
+                  "endTick"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "downstreamConnectors": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object",
+              "x-htc-widget": "json"
+            },
+            "downstreamLookahead": {
+              "type": "boolean"
+            },
+            "downstreamSpillback": {
+              "type": "boolean"
+            },
+            "dynamicDisruptionConfig": {
+              "additionalProperties": false,
+              "properties": {
+                "allowedSources": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "classType": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "classType"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "dynamicDisruptionLedger": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "exitSpeedLimitsMps": {
+              "additionalProperties": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "type": "object",
+              "x-htc-widget": "json"
+            },
+            "following": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "freeSpeed": {
+              "exclusiveMinimum": 0,
+              "type": "number",
+              "x-htc-group": "Velocidade",
+              "x-htc-label": "Velocidade livre",
+              "x-htc-unit": "km/h"
+            },
+            "from": {
+              "type": "integer",
+              "x-htc-group": "Rede",
+              "x-htc-label": "Nó de origem",
+              "x-htc-ref": "Node"
+            },
+            "junctionGeometry": {
+              "additionalProperties": false,
+              "properties": {
+                "incomingLinkId": {
+                  "type": "integer"
+                },
+                "lengthMeters": {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "nodeId": {
+                  "type": "integer"
+                },
+                "outgoingLinkId": {
+                  "type": "integer"
+                },
+                "shape": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "speedLimitMps": {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "nodeId",
+                "incomingLinkId",
+                "outgoingLinkId",
+                "lengthMeters",
+                "speedLimitMps",
+                "shape"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "laneChanging": {
+              "properties": {
+                "accelerationThreshold": {
+                  "default": 0.1,
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "biasToRight": {
+                  "default": 0.2,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "cooldownSeconds": {
+                  "default": 2,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "cooperativeStrategicChanges": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "minGapMeters": {
+                  "default": 2,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "model": {
+                  "default": "Disabled",
+                  "enum": [
+                    "Disabled",
+                    "Mobil",
+                    "Lc2013"
+                  ],
+                  "type": "string"
+                },
+                "politeness": {
+                  "default": 0.5,
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "safeDeceleration": {
+                  "default": 4,
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "strategicCooldownSeconds": {
+                  "default": 0.2,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "strategicLookaheadMeters": {
+                  "default": 150,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "laneConfigurations": {
+              "items": {
+                "properties": {
+                  "laneId": {
+                    "minimum": 0,
+                    "type": "integer",
+                    "x-htc-label": "Faixa"
+                  },
+                  "speedLimit": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-htc-label": "Velocidade",
+                    "x-htc-unit": "km/h"
+                  },
+                  "type": {
+                    "enum": [
+                      "normal",
+                      "bus_lane",
+                      "bike_lane"
+                    ],
+                    "type": "string",
+                    "x-htc-label": "Tipo"
+                  },
+                  "width": {
+                    "exclusiveMinimum": 0,
+                    "type": "number",
+                    "x-htc-label": "Largura",
+                    "x-htc-unit": "m"
+                  }
+                },
+                "required": [
+                  "laneId"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-htc-group": "Geometria",
+              "x-htc-help": "Uma linha por faixa. Velocidade vazia = usa o limite da via.",
+              "x-htc-label": "Configuração das faixas",
+              "x-htc-widget": "table"
+            },
+            "laneConnections": {
+              "items": {
+                "properties": {
+                  "fromLane": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "outgoingLinkId": {
+                    "type": "integer"
+                  },
+                  "toLane": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "outgoingLinkId",
+                  "fromLane",
+                  "toLane"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "lanes": {
+              "minimum": 1,
+              "type": "integer",
+              "x-htc-group": "Geometria",
+              "x-htc-label": "Faixas"
+            },
+            "length": {
+              "exclusiveMinimum": 0,
+              "type": "number",
+              "x-htc-group": "Geometria",
+              "x-htc-label": "Comprimento",
+              "x-htc-unit": "m"
+            },
+            "mesoCapacity": {
+              "description": "Optional Car MESO admission/storage and discharge limits; density speed retains legacy capacity.",
+              "properties": {
+                "flowVehiclesPerHour": {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "storageVehicles": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "flowVehiclesPerHour",
+                "storageVehicles"
+              ],
+              "type": "object"
+            },
+            "mesoCapacityState": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "metrics": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "microDisruptionKnowledge": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "microEntry": {
+              "additionalProperties": false,
+              "description": "Optional Car admission queue preserving entry positions and preventing unsafe short-link weaving admission. Existing native inputs default to disabled.",
+              "properties": {
+                "avoidWeavingConflicts": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "microTicksPerGlobalTick": {
+              "minimum": 1,
+              "type": "integer",
+              "x-htc-group": "Simulação",
+              "x-htc-label": "Sub-ticks por tick"
+            },
+            "microTimeStep": {
+              "exclusiveMinimum": 0,
+              "type": "number",
+              "x-htc-group": "Simulação",
+              "x-htc-label": "Passo micro",
+              "x-htc-unit": "s"
+            },
+            "pendingMicroEntries": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "registered": {
+              "type": "array",
+              "x-htc-editable": false,
+              "x-htc-group": "Registros",
+              "x-htc-label": "Registrados",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "reporterType": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scheduleOnTimeManager": {
+              "type": "boolean",
+              "x-htc-group": "Tempo",
+              "x-htc-label": "Agendar no gerenciador de tempo"
+            },
+            "sidewalk": {
+              "additionalProperties": false,
+              "default": {
+                "enabled": true,
+                "gap": 0.3,
+                "width": 1.8
+              },
+              "description": "Espaço para pedestres em ambos os lados da via, independente das faixas de veículos.",
+              "properties": {
+                "enabled": {
+                  "default": true,
+                  "type": "boolean",
+                  "x-htc-label": "Permitir caminhada"
+                },
+                "gap": {
+                  "default": 0.3,
+                  "minimum": 0,
+                  "type": "number",
+                  "x-htc-label": "Separação da pista",
+                  "x-htc-unit": "m"
+                },
+                "width": {
+                  "default": 1.8,
+                  "exclusiveMinimum": 0,
+                  "type": "number",
+                  "x-htc-label": "Largura de cada calçada",
+                  "x-htc-unit": "m"
+                }
+              },
+              "type": "object",
+              "x-htc-group": "Geometria",
+              "x-htc-label": "Calçada"
+            },
+            "signalControls": {
+              "items": {
+                "properties": {
+                  "laneIds": {
+                    "items": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "targetLinkId": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "targetLinkId"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "simulationMode": {
+              "enum": [
+                "MESO",
+                "MICRO"
+              ],
+              "type": "string",
+              "x-htc-group": "Simulação",
+              "x-htc-label": "Modo de simulação"
+            },
+            "speedLimit": {
+              "exclusiveMinimum": 0,
+              "type": "number",
+              "x-htc-group": "Velocidade",
+              "x-htc-label": "Limite de velocidade",
+              "x-htc-unit": "km/h"
+            },
+            "startTick": {
+              "minimum": 0,
+              "type": "integer",
+              "x-htc-group": "Tempo",
+              "x-htc-help": "Quando o ator entra na simulação.",
+              "x-htc-label": "Tick inicial",
+              "x-htc-unit": "ticks"
+            },
+            "stopLineGapM": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "to": {
+              "type": "integer",
+              "x-htc-group": "Rede",
+              "x-htc-label": "Nó de destino",
+              "x-htc-ref": "Node"
+            },
+            "vehiclesByLane": {
+              "type": "object",
+              "x-htc-editable": false,
+              "x-htc-group": "Registros",
+              "x-htc-label": "Veículos por faixa",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            }
+          },
+          "required": [
+            "startTick",
+            "from",
+            "to",
+            "length",
+            "lanes",
+            "speedLimit",
+            "capacity",
+            "freeSpeed"
+          ],
+          "type": "object"
+        },
+        "dataType": {
+          "const": "model.hybrid.entity.state.LinkState",
+          "description": "State class accepted by this actor."
+        }
+      },
+      "required": [
+        "dataType",
+        "content"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^-?[0-9]+$",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "typeActor": {
+      "enum": [
+        "hybrid.actor.Link",
+        "org.interscity.htc.model.hybrid.actor.Link"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "typeActor",
+    "data"
+  ],
+  "title": "Via (Link)",
+  "type": "object",
+  "x-htc-actor-family": "Link",
+  "x-htc-apply-phase": "preparation",
+  "x-htc-class": "hybrid.actor.Link",
+  "x-htc-contract-kind": "scenario-input",
+  "x-htc-dependencies": [
+    {
+      "class": "Node",
+      "name": "from_node",
+      "relation": "reference",
+      "required": true
+    },
+    {
+      "class": "Node",
+      "name": "to_node",
+      "relation": "reference",
+      "required": true
+    }
+  ],
+  "x-htc-filterable": false,
+  "x-htc-model-namespace": "hybrid",
+  "x-htc-runtime-editable": false,
+  "x-htc-version": 2
+}

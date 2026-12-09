@@ -3,7 +3,7 @@ package model.mobility.entity.state.enumeration
 
 /** Travel mode for person trips.
   *
-  * Replaces scattered string literals ("car", "walk", "subway", etc.) with a type-safe enum.
+  * Replaces scattered str literals ("car", "walk", "subway", etc.) with a type-safe enum.
   * The [[ArrivalLogistics.mode]] field remains a `String` for JSON backward compatibility;
   * use [[ArrivalLogistics.travelMode]] to access the typed value.
   */
@@ -18,7 +18,7 @@ object TravelMode:
   /** Public-transport modes (scheduled service). */
   val publicTransport: Set[TravelMode] = Set(Bus, Subway, Transit)
 
-  /** Parse a raw mode string from configuration / JSON.
+  /** Parse a raw mode str from configuration / JSON.
     *
     * "transit", "pt", and "mixed" all map to [[Transit]].
     * Unrecognised strings map to [[Unknown]].

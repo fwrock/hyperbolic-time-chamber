@@ -17,11 +17,10 @@ import org.interscity.htc.model.mobility.entity.state.{CarState, DriverAttribute
 import org.interscity.htc.model.mobility.entity.event.data.*
 import org.interscity.htc.core.enumeration.CreationTypeEnum
 import org.interscity.htc.core.metrics.model.hybrid.GPSMetrics
-
-import core.util.StringPool
 import model.mobility.support.car.{CarEmissionHandler, CarJourneyReporter, CarLinkHandler, CarMicroHandler, CarSignalHandler}
 
 import org.htc.protobuf.core.entity.event.control.execution.DestructEvent
+import org.interscity.htc.core.util.str.StringPool
 
 import scala.collection.mutable
 

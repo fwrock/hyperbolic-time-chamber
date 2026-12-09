@@ -22,7 +22,7 @@ object StrategyFactory {
       case LoadBalanceStrategyEnum.Disabled    => None
     }
 
-  /** Creates a BalancingStrategy from a string name.
+  /** Creates a BalancingStrategy from a str name.
     *
     * @param name
     *   Strategy name: "hybrid", "default", "disabled"

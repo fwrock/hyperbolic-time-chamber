@@ -1,0 +1,35 @@
+{
+  "actors": [
+    {
+      "class": "hybrid.actor.Car",
+      "file": "hybrid/actor/car.schema.json",
+      "reasons": [
+        "source:cars_0"
+      ],
+      "sha256": "7100c778d1f93a9ef7b8c5ec5319c85564573d6722d4e3801bac3142031f5232"
+    },
+    {
+      "class": "hybrid.actor.Link",
+      "file": "hybrid/actor/link.schema.json",
+      "reasons": [
+        "source:links_0"
+      ],
+      "sha256": "522bcc3a4d89a7ac9b5cbc307e797e5eb221ba7bca1b7603e56585a4e6d71cc2"
+    },
+    {
+      "class": "hybrid.actor.Node",
+      "file": "hybrid/actor/node.schema.json",
+      "reasons": [
+        "source:nodes_0"
+      ],
+      "sha256": "acf35eee63ec4298e23ea0f9c54614b8dae1b9d080133ca4432c4a3f1df169d7"
+    }
+  ],
+  "apply_phase": "preparation",
+  "complete": true,
+  "coverage": "actor-classes",
+  "format": "htc.scenario-actor-contracts.v1",
+  "missing_classes": [],
+  "runtime_editable": false,
+  "version": 1
+}

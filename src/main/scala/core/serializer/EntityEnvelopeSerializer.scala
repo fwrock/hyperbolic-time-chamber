@@ -1,13 +1,12 @@
 package org.interscity.htc
 package core.serializer
 
-import core.util.StringUtil
-
 import com.google.protobuf.ByteString
 import org.apache.pekko.actor.ExtendedActorSystem
 import org.apache.pekko.serialization.{ SerializationExtension, SerializerWithStringManifest }
 import org.htc.protobuf.core.entity.event.communication.{ ActorInteraction, EntityEnvelope }
 import org.interscity.htc.core.entity.event.{ ActorInteractionEvent, EntityEnvelopeEvent }
+import org.interscity.htc.core.util.str.StringUtil
 
 import scala.util.{ Failure, Success, Try }
 

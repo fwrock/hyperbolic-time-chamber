@@ -1,6 +1,6 @@
 package org.interscity.htc.model.civil
 
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.civil.coupling.mobility.CivilMobilityPort
 import org.interscity.htc.model.civil.entity.event.DetainCivilian
 import org.interscity.htc.model.civil.entity.state.*

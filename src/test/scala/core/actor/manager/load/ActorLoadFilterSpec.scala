@@ -3,9 +3,9 @@ package core.actor.manager.load
 
 import core.entity.actor.{ActorDataSimulation, ActorSimulation, ShardActorId}
 import core.entity.configuration.{ActorDataSource, DataSource, LoadFilterSimulation, Simulation}
-import core.util.JsonUtil
 import core.enumeration.{CreationTypeEnum, DataSourceTypeEnum}
 import com.typesafe.config.ConfigFactory
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

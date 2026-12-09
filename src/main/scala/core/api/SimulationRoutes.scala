@@ -1,13 +1,14 @@
 package org.interscity.htc
 package core.api
 
-import org.apache.pekko.http.scaladsl.model._
-import org.apache.pekko.http.scaladsl.server.Directives._
+import org.apache.pekko.http.scaladsl.model.*
+import org.apache.pekko.http.scaladsl.server.Directives.*
 import org.apache.pekko.http.scaladsl.server.Route
 import org.apache.pekko.stream.Materializer
 import org.interscity.htc.core.entity.configuration.Simulation
 import org.interscity.htc.core.metrics.core.SimulationMetrics
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
+import org.interscity.htc.core.util.scenario.ScenarioConfiguration
 import org.slf4j.LoggerFactory
 
 import scala.concurrent.ExecutionContext
@@ -71,7 +72,7 @@ object SimulationRoutes {
                   entity(as[String]) {
                     body =>
                       try {
-                        val sim = JsonUtil.fromJson[Simulation](body)
+                        val sim = ScenarioConfiguration.decode(body)
                         ApiConfigRegistry.set(sim)
                         logger.info(s"Simulation config API: scenario '${sim.name}' loaded via PUT")
                         complete(ok(s"""{"status":"ok","name":${jsonString(sim.name)}}"""))

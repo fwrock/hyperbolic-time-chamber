@@ -1,5 +1,5 @@
 package org.interscity.htc
-package core.util
+package core.util.str
 
 /** Normalizes model class labels using bounded, process-wide lookup caches. */
 object StringUtil {

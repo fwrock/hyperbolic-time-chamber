@@ -4,6 +4,12 @@
 Requires the sibling htc-scenarios checkout. Uses one JVM per run and the real
 conservative runtime; validates model outcomes as well as engine completion.
 """
+
+import sys as _contract_sys
+from pathlib import Path as _ContractPath
+_contract_sys.path.insert(0, str(_ContractPath(__file__).resolve().parent))
+from scenario_contracts import is_simulation, read_simulation, write_scenario
+
 import argparse
 import json
 import os
@@ -16,10 +22,13 @@ MODES = ("baseline", "closure", "slowdown", "blocked", "return", "skip", "no-rou
 
 
 def read(path):
-    return json.loads(path.read_text())
+    value = json.loads(path.read_text())
+    return read_simulation(path) if is_simulation(value) else value
 
 
 def write(path, value):
+    if is_simulation(value):
+        return write_scenario(path, value)
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 

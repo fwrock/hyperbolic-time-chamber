@@ -3,12 +3,14 @@ package model.hybrid.support.person
 
 import core.types.Tick
 import core.metrics.model.hybrid.PersonMetrics
-import model.hybrid.decision.{ DecisionContext, ModeDecisionEngine, ModeDecisionEngineRegistry, NoViableJourney, ScenarioValidationContext }
+import model.hybrid.decision.{DecisionContext, ModeDecisionEngine, ModeDecisionEngineRegistry, NoViableJourney, ScenarioValidationContext}
 import model.hybrid.entity.event.data.person.TripCompletedData
-import model.hybrid.entity.state.plan._
-import model.hybrid.entity.state.{ PersonState, TripExecutionState }
-import org.htc.protobuf.core.entity.actor.Identify
+import model.hybrid.entity.state.plan.*
+import model.hybrid.entity.state.{PersonState, TripExecutionState}
 
+import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -84,7 +86,7 @@ class PersonPlanManagerSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
       walk(5, 6, 13), Activity("work", 6L, AtTick(1000)))
     val home = manager.step(stateWithPlan(plan), 0).asInstanceOf[PlanStepResult.Awaiting].state
     val access = manager.step(home, 10).asInstanceOf[PlanStepResult.LegStarted].state
-    val restored = core.util.JsonUtil.fromJson[PersonState](core.util.JsonUtil.toJson(access))
+    val restored = JsonUtil.fromJson[PersonState](json.JsonUtil.toJson(access))
     // Arrival consumes the checkpointed measurement even when live map data is unavailable.
     val bus = newManager().continueAfterWalkArrival(restored, 110).asInstanceOf[PlanStepResult.LegStarted].state
     bus.tripExecution.asInstanceOf[TripExecutionState.Traveling].accumulatedDistance shouldBe 140.0
@@ -205,7 +207,7 @@ class PersonPlanManagerSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
       val boarded = waiting.copy(tripExecution = traveling.copy(ptWait = traveling.ptWait.map(_.copy(
         boardedVehicleId = Some(16L), boardedVehicleClassType = Some(s"hybrid.actor.$mode"),
         boardingDistance = Some(1200.0), boardingTick = Some(20L)))))
-      val restored = core.util.JsonUtil.fromJson[PersonState](core.util.JsonUtil.toJson(boarded))
+      val restored = json.JsonUtil.fromJson[PersonState](json.JsonUtil.toJson(boarded))
       def request(vehicle: Long, distance: Double, classType: String = s"hybrid.actor.$mode"): core.entity.event.ActorInteractionEvent = {
         val data = if (mode == ConcreteMode.Bus)
           model.hybrid.entity.event.data.bus.BusRequestUnloadPassengerData(3L, null, distance)

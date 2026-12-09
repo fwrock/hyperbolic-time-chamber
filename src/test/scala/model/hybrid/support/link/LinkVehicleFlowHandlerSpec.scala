@@ -3,12 +3,14 @@ package model.hybrid.support.link
 
 import core.entity.event.ActorInteractionEvent
 import core.types.Tick
-import model.hybrid.entity.event.data.{ EnterLinkData, LeaveLinkData }
+import model.hybrid.entity.event.data.{EnterLinkData, LeaveLinkData}
 import model.hybrid.entity.state.LinkState
 import model.hybrid.entity.state.enumeration.ActorTypeEnum
-import model.hybrid.util.{ DynamicWeightCache, SpeedUtil }
-import org.interscity.htc.core.enumeration.CreationTypeEnum
+import model.hybrid.util.{DynamicWeightCache, SpeedUtil}
 
+import org.interscity.htc.core.enumeration.CreationTypeEnum
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -275,7 +277,7 @@ class LinkVehicleFlowHandlerSpec extends AnyFlatSpec with Matchers with BeforeAn
       reactionTime = Some(1.7), maxSpeed = Some(7.0), initialVelocity = 12.0,
       speedFactor = 1.2, desiredMaxSpeed = Some(5),sigma=.5,randomSeed=9007199254740993L,
       lc2013=model.hybrid.entity.state.model.Lc2013Parameters(strategic=2,keepRight=0)))
-    val restored = core.util.JsonUtil.fromJson[LinkState](core.util.JsonUtil.toJson(f.getState()))
+    val restored = JsonUtil.fromJson[LinkState](json.JsonUtil.toJson(f.getState()))
     val vehicle = restored.vehiclesByLane(0).head
     vehicle.maxAcceleration shouldBe 1.5
     vehicle.maxDeceleration shouldBe 3.7
@@ -325,7 +327,7 @@ class LinkVehicleFlowHandlerSpec extends AnyFlatSpec with Matchers with BeforeAn
   it should "select the exit speed for the actual next road and preserve it in the lane checkpoint" in {
     val f = newFixture("310", newMicroState("310", speedLimit = 50).copy(exitSpeedLimitsMps = Map(99L -> 5.0)))
     f.handler.handleEnterLinkMicro(event(1, "310"), enterData(1).copy(nextLinkId = 99))
-    val restored = core.util.JsonUtil.fromJson[LinkState](core.util.JsonUtil.toJson(f.getState()))
+    val restored = json.JsonUtil.fromJson[LinkState](json.JsonUtil.toJson(f.getState()))
     restored.vehiclesByLane(0).head.exitSpeedLimitMps shouldBe Some(5.0)
   }
 
@@ -333,7 +335,7 @@ class LinkVehicleFlowHandlerSpec extends AnyFlatSpec with Matchers with BeforeAn
     val state = newMicroState("311", speedLimit = 36).copy(microTicksPerGlobalTick = 1, carryMicroRemainder = true)
     val f = newFixture("311", state)
     f.handler.handleEnterLinkMicro(event(1, "311"), enterData(1).copy(initialVelocity = 10, initialRemainderSeconds = 0.04))
-    val restored = core.util.JsonUtil.fromJson[LinkState](core.util.JsonUtil.toJson(f.getState()))
+    val restored = json.JsonUtil.fromJson[LinkState](json.JsonUtil.toJson(f.getState()))
     restored.vehiclesByLane(0).head.position shouldBe 0.4 +- 1e-9
     f.sent.collectFirst { case d: model.hybrid.entity.event.data.MicroEnterLinkData => d.initialPosition }.get shouldBe 0.4 +- 1e-9
     intercept[IllegalArgumentException](f.handler.handleEnterLinkMicro(event(2, "311"),

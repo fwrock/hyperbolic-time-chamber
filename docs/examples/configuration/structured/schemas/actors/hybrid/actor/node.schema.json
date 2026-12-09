@@ -1,0 +1,369 @@
+{
+  "$id": "htc:actor/hybrid.actor.Node/v2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Vértice do grafo da cidade.",
+  "properties": {
+    "data": {
+      "properties": {
+        "content": {
+          "properties": {
+            "approachConnections": {
+              "type": "object",
+              "x-htc-editable": false,
+              "x-htc-group": "Registros",
+              "x-htc-label": "Aproximações",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "availableCapacity": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "batchAllRequests": {
+              "type": "boolean"
+            },
+            "boundaryObservations": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "busStops": {
+              "type": "object",
+              "x-htc-editable": false,
+              "x-htc-group": "Registros",
+              "x-htc-label": "Pontos de ônibus",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "capacityWaitQueue": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "conflicts": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "connectorA": {
+                    "type": "integer"
+                  },
+                  "connectorB": {
+                    "type": "integer"
+                  },
+                  "decisionBatching": {
+                    "type": "boolean"
+                  },
+                  "gapAcceptance": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "assumedAccelerationMps2": {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "conflictOffsetM": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "criticalGapSeconds": {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "followUpSeconds": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "publishPermission": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "criticalGapSeconds",
+                      "conflictOffsetM"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "priorityConnector": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "source": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "connectorA",
+                  "connectorB",
+                  "source"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "connections": {
+              "type": "object",
+              "x-htc-editable": false,
+              "x-htc-group": "Registros",
+              "x-htc-label": "Conexões",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "decisionScheduledFor": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "junctionMovements": {
+              "items": {
+                "properties": {
+                  "connectorLinkId": {
+                    "type": "integer"
+                  },
+                  "continuationLanes": {
+                    "items": {
+                      "properties": {
+                        "fromLane": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "outgoingLinkId": {
+                          "type": "integer"
+                        },
+                        "toLane": {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "outgoingLinkId",
+                        "fromLane",
+                        "toLane"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "incomingLane": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "incomingLinkId": {
+                    "type": "integer"
+                  },
+                  "outgoingLane": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "outgoingLinkId": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "incomingLinkId",
+                  "outgoingLinkId",
+                  "connectorLinkId"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-htc-group": "Rede",
+              "x-htc-label": "Movimentos do cruzamento",
+              "x-htc-widget": "json"
+            },
+            "latitude": {
+              "type": "number",
+              "x-htc-group": "Posição",
+              "x-htc-label": "Latitude / Y"
+            },
+            "links": {
+              "items": {
+                "type": "integer",
+                "x-htc-ref": "Link"
+              },
+              "type": "array",
+              "x-htc-group": "Rede",
+              "x-htc-label": "Vias ligadas",
+              "x-htc-ref": "Link",
+              "x-htc-widget": "ids"
+            },
+            "longitude": {
+              "type": "number",
+              "x-htc-group": "Posição",
+              "x-htc-label": "Longitude / X"
+            },
+            "movementSignals": {
+              "items": {
+                "properties": {
+                  "incomingLinkId": {
+                    "type": "integer"
+                  },
+                  "laneIds": {
+                    "items": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "origin": {
+                    "type": "integer"
+                  },
+                  "outgoingLinkId": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "incomingLinkId",
+                  "outgoingLinkId",
+                  "origin"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "observationsRequested": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "occupiedConnectors": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "publishedPermission": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "reporterType": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "routeAwareJunctionLanes": {
+              "default": false,
+              "description": "Choose legal junction connectors by following-turn lane distance, connector capacity and lane alignment.",
+              "type": "boolean"
+            },
+            "scheduleOnTimeManager": {
+              "type": "boolean",
+              "x-htc-group": "Tempo",
+              "x-htc-label": "Agendar no gerenciador de tempo"
+            },
+            "signalWaitingCounts": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "signals": {
+              "type": "object",
+              "x-htc-editable": false,
+              "x-htc-group": "Registros",
+              "x-htc-label": "Semáforos registrados",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "simulationMode": {
+              "description": "Resolução da interseção. Os Links conectores devem usar o mesmo modo. MICRO exige movimentos explícitos; omitido preserva cenários legados.",
+              "enum": [
+                "MESO",
+                "MICRO",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-htc-group": "Rede",
+              "x-htc-label": "Modo da interseção"
+            },
+            "startTick": {
+              "minimum": 0,
+              "type": "integer",
+              "x-htc-group": "Tempo",
+              "x-htc-help": "Quando o ator entra na simulação.",
+              "x-htc-label": "Tick inicial",
+              "x-htc-unit": "ticks"
+            },
+            "subwayStations": {
+              "type": "object",
+              "x-htc-editable": false,
+              "x-htc-group": "Registros",
+              "x-htc-label": "Estações de metrô",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            }
+          },
+          "required": [
+            "startTick",
+            "latitude",
+            "longitude",
+            "links"
+          ],
+          "type": "object"
+        },
+        "dataType": {
+          "const": "model.hybrid.entity.state.NodeState",
+          "description": "State class accepted by this actor."
+        }
+      },
+      "required": [
+        "dataType",
+        "content"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^-?[0-9]+$",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "typeActor": {
+      "enum": [
+        "hybrid.actor.Node",
+        "org.interscity.htc.model.hybrid.actor.Node"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "typeActor",
+    "data"
+  ],
+  "title": "Nó (cruzamento/ponto)",
+  "type": "object",
+  "x-htc-actor-family": "Node",
+  "x-htc-apply-phase": "preparation",
+  "x-htc-class": "hybrid.actor.Node",
+  "x-htc-contract-kind": "scenario-input",
+  "x-htc-dependencies": [],
+  "x-htc-filterable": false,
+  "x-htc-model-namespace": "hybrid",
+  "x-htc-runtime-editable": false,
+  "x-htc-version": 2
+}

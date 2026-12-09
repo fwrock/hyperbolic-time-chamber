@@ -7,7 +7,6 @@ import core.entity.event.ActorInteractionEvent
 import core.types.Tick
 import model.mobility.entity.event.data.person.{ ParkVehicleData, PersonScheduleCompleteData, StartTripData, TripCompletedData }
 import core.enumeration.CreationTypeEnum
-import core.util.JsonUtil
 import model.mobility.entity.state.CarState
 import model.mobility.entity.state.DriverAttributes
 import model.mobility.entity.state.enumeration.{ ActorTypeEnum, MovableStatusEnum }
@@ -15,6 +14,7 @@ import model.mobility.entity.state.enumeration.{ ActorTypeEnum, MovableStatusEnu
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.TestActorRef
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

@@ -10,28 +10,27 @@ import org.interscity.htc.core.entity.event.ActorInteractionEvent
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.entity.event.control.load.InitializeEvent
 import org.interscity.htc.core.enumeration.CreationTypeEnum.LoadBalancedDistributed
-
 import org.htc.protobuf.core.entity.event.control.execution.DestructEvent
 import core.entity.event.EntityEnvelopeEvent
-import core.util.{ IdUtil, StringPool, StringUtil }
+import core.util.{IdUtil, str}
+
 import org.interscity.htc.model.hybrid.entity.state.LinkState
 import org.interscity.htc.model.hybrid.entity.state.enumeration.SimulationModeEnum
 import org.interscity.htc.model.hybrid.entity.state.enumeration.EventTypeEnum
-import org.interscity.htc.model.hybrid.entity.state.model.{ DynamicLinkCost, LinkRegister, VehicleInLane }
+import org.interscity.htc.model.hybrid.entity.state.model.{DynamicLinkCost, LinkRegister, VehicleInLane}
 import org.interscity.htc.model.hybrid.entity.event.data.*
 import org.interscity.htc.model.hybrid.entity.event.data.link.LinkInfoData
 import org.interscity.htc.model.hybrid.util.DynamicWeightCache
-import org.interscity.htc.model.hybrid.micro.strategy.{ DefaultMicroSimulationStrategy, LaneChangeStrategy, MicroSimulationStrategy, NoLaneChangeStrategy }
+import org.interscity.htc.model.hybrid.micro.strategy.{DefaultMicroSimulationStrategy, LaneChangeStrategy, MicroSimulationStrategy, NoLaneChangeStrategy}
 import org.interscity.htc.core.enumeration.ReportTypeEnum
 import org.interscity.htc.model.hybrid.entity.event.data.VehicleLinkFlowData
 import org.interscity.htc.core.metrics.model.hybrid.LinkMetrics
 import org.interscity.htc.core.metrics.core.SchedulingMetrics
-import org.interscity.htc.model.hybrid.entity.event.data.link.{ LinkSignalStateData, RegisterLinkCapacityData, SubscribeMicroBoundaryData, MicroBoundaryUpdateData }
+import org.interscity.htc.core.util.str.{StringPool, StringUtil}
+import org.interscity.htc.model.hybrid.entity.event.data.link.{LinkSignalStateData, MicroBoundaryUpdateData, RegisterLinkCapacityData, SubscribeMicroBoundaryData}
 import org.interscity.htc.model.hybrid.entity.event.data.routing.LinkCostChangedData
 import org.interscity.htc.model.hybrid.entity.state.enumeration.TrafficSignalPhaseStateEnum
-import org.interscity.htc.model.hybrid.support.link.{
-  LinkMetricsReporter, LinkMicroSimulationHandler, LinkVehicleFlowHandler, LinkFollowingHandler
-}
+import org.interscity.htc.model.hybrid.support.link.{LinkFollowingHandler, LinkMetricsReporter, LinkMicroSimulationHandler, LinkVehicleFlowHandler}
 
 import scala.collection.mutable
 import scala.util.Success
@@ -95,7 +94,7 @@ class Link(
         p.copy(shardId = StringPool.intern(p.shardId)))),
       from = s.from,
       to   = s.to,
-      pendingMicroEntries = s.pendingMicroEntries.map(p => p.copy(shardId=core.util.StringPool.intern(p.shardId))),
+      pendingMicroEntries = s.pendingMicroEntries.map(p => p.copy(shardId=str.StringPool.intern(p.shardId))),
       mesoCapacityState = s.mesoCapacityState.copy(
         entries=s.mesoCapacityState.entries.map(p => p.copy(shardId=StringPool.intern(p.shardId))),
         exits=s.mesoCapacityState.exits.map(p => p.copy(shardId=StringPool.intern(p.shardId))))
@@ -198,7 +197,8 @@ class Link(
     getVehicleWaitingSecondsFn = id => vehicleWaitingSeconds.getOrElse(id, 0.0),
     getRegisteredVehicleIdsFn  = () => state.registered.iterator.map(_.actorId).toIterable,
     logWarnFn                  = msg => logWarn(msg),
-    publishCostFn              = (cost, ttl) => publishRoutingCost(cost, ttl)
+    publishCostFn              = (cost, ttl) => publishRoutingCost(cost, ttl),
+    summaryWindowTicks         = core.api.SimulatorSettingsRegistry.effective.getLong("htc.report-manager.link-summary-window-ticks")
   )
 
   private def publishRoutingCost(cost: DynamicLinkCost, ttl: Int): scala.util.Try[Unit] =
@@ -408,6 +408,7 @@ class Link(
       } else {
         emptyGraceTick = 0
         microTickScheduled = false
+        metricsReporter.flushSummaryWindow(currentTick)
         finish(None)
       }
       return
@@ -492,7 +493,13 @@ class Link(
     * @param event
     *   DestructEvent from the system
     */
-  override def onDestruct(event: DestructEvent): Unit =
+  override protected def onHorizonFinalization(horizon: Tick): Unit = {
+    super.onHorizonFinalization(horizon)
+    metricsReporter.flushSummaryWindow(horizon + 1L)
+  }
+
+  override def onDestruct(event: DestructEvent): Unit = {
+    metricsReporter.flushSummaryWindow(currentTick + 1L)
     state.registered.foreach {
       reg =>
         val shardRef = getShardRef(IdUtil.format(StringUtil.getModelClassName(reg.shardId)))
@@ -501,6 +508,7 @@ class Link(
           DestructEvent(actorRef = self.path.toString)
         )
     }
+  }
 }
 
 object Link {

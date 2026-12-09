@@ -3,12 +3,12 @@ package model.hybrid.support.link
 
 import core.entity.event.ActorInteractionEvent
 import core.enumeration.CreationTypeEnum.LoadBalancedDistributed
-import core.util.JsonUtil
 import model.hybrid.entity.event.data.{EnterLinkData,LeaveLinkData}
 import model.hybrid.entity.event.data.link.LinkInfoData
 import model.hybrid.entity.state.LinkState
 import model.hybrid.entity.state.enumeration.{ActorTypeEnum,SimulationModeEnum}
 import model.hybrid.entity.state.model.MesoCapacityConfig
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 import scala.collection.mutable

@@ -1,9 +1,10 @@
 package org.interscity.htc
-package core.util
+package core.util.json
 
 import core.entity.actor.ActorSimulation
+import core.util.ActorSourceIterator
 
-import com.fasterxml.jackson.core.{ JsonParser, JsonToken }
+import com.fasterxml.jackson.core.{JsonParser, JsonToken}
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.scala.DefaultScalaModule
 

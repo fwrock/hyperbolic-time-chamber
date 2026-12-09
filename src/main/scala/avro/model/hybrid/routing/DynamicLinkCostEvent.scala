@@ -99,7 +99,7 @@ object DynamicLinkCostEvent {
       "name": "DynamicLinkCostEvent", 
       "namespace": "org.interscity.htc.avro.model.hybrid.routing",
       "fields": [
-        {"name": "linkId", "type": "string"},
+        {"name": "linkId", "type": "str"},
         {"name": "staticCost", "type": "double"},
         {"name": "congestionFactor", "type": "double", "default": 1.0},
         {"name": "incidentPenalty", "type": "double", "default": 0.0},
@@ -110,7 +110,7 @@ object DynamicLinkCostEvent {
         {"name": "totalCost", "type": "double"},
         {"name": "timestamp", "type": "long"},
         {"name": "tick", "type": "long"},
-        {"name": "nodeId", "type": ["null", "string"], "default": null},
+        {"name": "nodeId", "type": ["null", "str"], "default": null},
         {"name": "simulationMode", "type": {"type": "enum", "name": "SimulationMode", "symbols": ["MESO", "MICRO"]}, "default": "MESO"}
       ]
     }

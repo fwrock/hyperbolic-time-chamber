@@ -22,8 +22,11 @@ class LinkMetricsReporter(
   getRegisteredVehicleIdsFn:  () => Iterable[Long],
   logWarnFn:                  String => Unit,
   publishCostFn:              (DynamicLinkCost, Int) => Try[Unit] =
-    (cost, ttl) => DynamicWeightCache.publishCost(cost, ttl)
+    (cost, ttl) => DynamicWeightCache.publishCost(cost, ttl),
+  summaryWindowTicks: Long = 1L
 ) {
+
+  require(summaryWindowTicks >= 1L, "summary window must contain at least one physics tick")
 
   private def metrics = getLinkStateFn().metrics
   private def lastCostPublishTick: Tick = metrics.lastCostPublishTick
@@ -49,7 +52,8 @@ class LinkMetricsReporter(
   private def cumulativeDiscarded: Long = metrics.cumulativeDiscarded
   private def cumulativeDiscarded_=(value: Long): Unit = metrics.cumulativeDiscarded = value
 
-  def ensureSummaryTick(tick: Tick): Unit =
+  def ensureSummaryTick(tick: Tick): Unit = {
+    if (summaryWindowTicks > 1L) ensureWindow(tick)
     if (summaryTick != tick) {
       summaryTick            = tick
       tickLoaded             = 0
@@ -59,8 +63,14 @@ class LinkMetricsReporter(
       tickProcessingDurationMs = 0L
     }
 
+  }
+
   /** Called once per vehicle entry. Increments all load/insert counters and Prometheus gauges. */
   def onVehicleLoaded(isMicro: Boolean): Unit = {
+    if (summaryWindowTicks > 1L) {
+      ensureWindow(currentTickFn())
+      metrics.summaryWindow.inserted += 1L
+    }
     tickLoaded             += 1
     cumulativeLoadedVehicles += 1
     tickInserted           += 1
@@ -72,6 +82,10 @@ class LinkMetricsReporter(
 
   /** Called once per vehicle exit. Increments arrival counters and Prometheus gauges. */
   def onVehicleArrived(isMicro: Boolean, travelTime: Double): Unit = {
+    if (summaryWindowTicks > 1L) {
+      ensureWindow(currentTickFn())
+      metrics.summaryWindow.arrived += 1L
+    }
     tickArrived     += 1
     cumulativeArrived += 1
     val mode = if (isMicro) "MICRO" else "MESO"
@@ -84,6 +98,7 @@ class LinkMetricsReporter(
   }
 
   def emitSumoSummaryStep(tick: Tick): Unit = {
+    if (summaryWindowTicks > 1L) ensureWindow(tick)
     val state   = getLinkStateFn()
     val secondsPerTick = if (state.isMicroMode) state.microTimeStep * state.microTicksPerGlobalTick else 1.0
     val running = state.totalVehicles
@@ -117,6 +132,23 @@ class LinkMetricsReporter(
     val meanTravelTime = if (vehicleIds.nonEmpty) travelTimeSum / vehicleIds.size else 0.0
     val meanWaitingTime = if (vehicleIds.nonEmpty) waitingTimeSum / vehicleIds.size else 0.0
     val waiting = math.max(0L, cumulativeLoadedVehicles - cumulativeLoaded).toInt
+    if (summaryWindowTicks > 1L) {
+      val w = metrics.summaryWindow
+      require(tick > w.lastSampleTick, "summary tick sampled twice or without rollback restoration")
+      w.lastSampleTick = tick
+      w.samples += 1L
+      w.runningSum += running
+      w.waitingSum += waiting + state.pendingMicroEntries.size
+      w.haltingSum += halting
+      w.speedSum += (if (state.isMicroMode) speedSum else meanSpeed * running)
+      w.relativeSpeedSum += meanSpeedRelative * (if (state.isMicroMode) speedCount else running)
+      w.vehicleSamples += (if (state.isMicroMode) speedCount else running)
+      w.travelTimeSum += travelTimeSum
+      w.waitingTimeSum += waitingTimeSum
+      w.registeredVehicleSamples += vehicleIds.size
+      w.processingMs += tickProcessingDurationMs
+      return
+    }
     reportFn(
       Map(
         "event_type"      -> "sumo_summary_step",
@@ -144,6 +176,52 @@ class LinkMetricsReporter(
       ),
       "sumo_summary_step"
     )
+  }
+
+  private def ensureWindow(tick: Tick): Unit = {
+    val w = metrics.summaryWindow
+    if (w.begin >= 0L && tick / summaryWindowTicks != w.begin / summaryWindowTicks)
+      flushSummaryWindow(tick)
+    val next = metrics.summaryWindow
+    if (next.begin < 0L)
+      next.begin = math.max(tick / summaryWindowTicks * summaryWindowTicks, next.lastClosedEnd)
+  }
+
+  /** endTickExclusive is a safe cut: regular boundary, idle link, or finalized horizon. */
+  def flushSummaryWindow(endTickExclusive: Tick): Unit = {
+    if (summaryWindowTicks == 1L) return
+    val w = metrics.summaryWindow
+    if (w.begin < 0L) return
+    val end = math.min(endTickExclusive, (w.begin / summaryWindowTicks + 1L) * summaryWindowTicks)
+    if (end <= w.begin) return
+    val state = getLinkStateFn()
+    val step = if (state.isMicroMode) state.microTimeStep * state.microTicksPerGlobalTick else 1.0
+    val ticks = (end - w.begin).toDouble
+    if (w.samples > 0L || w.inserted > 0L || w.arrived > 0L) {
+      reportFn(Map(
+        "event_type" -> "sumo_summary_window", "scope" -> "link",
+        "link_id" -> entityIdFn(), "mode" -> state.simulationMode.toString,
+        "tick" -> (end - 1L), "time" -> (end * step),
+        "window_begin" -> (w.begin * step), "window_end" -> (end * step),
+        "window_ticks" -> (end - w.begin), "configured_window_ticks" -> summaryWindowTicks,
+        "partial" -> (end - w.begin < summaryWindowTicks),
+        "sampled_steps" -> w.samples, "sampled_seconds" -> (w.samples * step),
+        "loaded" -> cumulativeLoadedVehicles, "ended" -> cumulativeArrived,
+        "discarded" -> cumulativeDiscarded, "inserted" -> w.inserted, "arrived" -> w.arrived,
+        "running" -> (w.runningSum / ticks), "waiting" -> (w.waitingSum / ticks),
+        "halting" -> (w.haltingSum / ticks),
+        "meanSpeed" -> (if (w.vehicleSamples > 0L) w.speedSum / w.vehicleSamples else 0.0),
+        "meanSpeedRelative" -> (if (w.vehicleSamples > 0L) w.relativeSpeedSum / w.vehicleSamples else 0.0),
+        "meanTravelTime" -> (if (w.registeredVehicleSamples > 0L) w.travelTimeSum / w.registeredVehicleSamples else 0.0),
+        "meanWaitingTime" -> (if (w.registeredVehicleSamples > 0L) w.waitingTimeSum / w.registeredVehicleSamples else 0.0),
+        "vehicle_samples" -> w.vehicleSamples, "registered_vehicle_samples" -> w.registeredVehicleSamples,
+        "vehicle_seconds" -> (w.runningSum * step), "halting_vehicle_seconds" -> (w.haltingSum * step),
+        "speed_sum" -> w.speedSum, "relative_speed_sum" -> w.relativeSpeedSum,
+        "travel_time_sum" -> w.travelTimeSum, "waiting_time_sum" -> w.waitingTimeSum,
+        "duration" -> w.processingMs
+      ), "sumo_summary_window")
+    }
+    metrics.summaryWindow = core.entity.state.report.LinkSummaryWindow(lastClosedEnd = end)
   }
 
   def emitMicroExitWaits(tick: Tick): Unit = {

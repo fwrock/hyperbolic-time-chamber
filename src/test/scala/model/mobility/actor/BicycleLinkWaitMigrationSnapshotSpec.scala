@@ -5,11 +5,13 @@ import core.actor.manager.loadbalance.migration.MigrationSnapshot
 import core.entity.actor.properties.Properties
 import core.types.Tick
 import model.mobility.entity.state.BicycleState
-import model.mobility.entity.state.enumeration.{ ActorTypeEnum, MovableStatusEnum }
+import model.mobility.entity.state.enumeration.{ActorTypeEnum, MovableStatusEnum}
 
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.TestActorRef
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -180,7 +182,7 @@ class BicycleLinkWaitMigrationSnapshotSpec extends AnyFlatSpec with Matchers wit
     val saved = freshState()
     saved.movableMicroSchedulingDelegated = true
     saved.movableMicroLeaveHandledByLink = true
-    val restored = core.util.JsonUtil.fromJson[BicycleState](core.util.JsonUtil.toJson(saved))
+    val restored = JsonUtil.fromJson[BicycleState](json.JsonUtil.toJson(saved))
     val interned = actor.testIntern(restored)
     interned.movableMicroSchedulingDelegated shouldBe true
     interned.movableMicroLeaveHandledByLink shouldBe true

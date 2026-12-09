@@ -14,5 +14,6 @@ case class LinkMetricsState(
   var cumulativeLoadedVehicles: Long = 0L,
   var cumulativeLoaded: Long = 0L,
   var cumulativeArrived: Long = 0L,
-  var cumulativeDiscarded: Long = 0L
+  var cumulativeDiscarded: Long = 0L,
+  var summaryWindow: core.entity.state.report.LinkSummaryWindow = core.entity.state.report.LinkSummaryWindow()
 )

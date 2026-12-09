@@ -3,9 +3,11 @@ package core.util
 
 import com.typesafe.config.ConfigFactory
 import core.entity.event.EntityEnvelopeEvent
+
 import org.apache.pekko.actor.{Actor, ActorSystem, Props}
 import org.apache.pekko.cluster.sharding.ShardRegion
 import org.apache.pekko.testkit.{ImplicitSender, TestKit}
+import org.interscity.htc.core.util.local.{LocalEntityRouter, LocalRegions}
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpecLike
 import org.scalatest.matchers.should.Matchers

@@ -1,9 +1,9 @@
 package org.interscity.htc
-package core.util
+package core.util.str
 
 import java.util.concurrent.ConcurrentHashMap
 
-/** Global string intern pool for deduplicating repeated string values loaded from JSON scenario
+/** Global str intern pool for deduplicating repeated str values loaded from JSON scenario
   * files or received via actor messages.
   *
   * Unlike `String.intern()`, this pool lives in the normal heap and is subject to ordinary GC

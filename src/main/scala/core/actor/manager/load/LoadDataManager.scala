@@ -16,6 +16,8 @@ import org.interscity.htc.core.actor.manager.loadbalance.allocation.SpatialShard
 import org.interscity.htc.core.modifications.ScenarioModifications
 import org.interscity.htc.core.partial.PartialFilter
 import org.interscity.htc.core.entity.event.control.load.ScenarioLoadError
+import org.interscity.htc.core.util.actor
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
 
 import scala.collection.mutable
 import scala.compiletime.uninitialized
@@ -306,7 +308,7 @@ class LoadDataManager(
   private def createCreatorLoadData(amountDataSources: Int): ActorRef = {
     val totalInstances = Math.max(1, amountDataSources)
     val maxInstancesPerNode = Math.max(1, Math.max(10, amountDataSources / 8))
-    core.util.ActorCreatorUtil.createRouterPool(
+    ActorCreatorUtil.createRouterPool(
       context, context.system,
       CreatorLoadData.props(
         CreatorProperties(
@@ -326,7 +328,7 @@ class LoadDataManager(
   private def createCreatorPoolLoadData(amountDataSources: Int): ActorRef = {
     val totalInstances = Math.max(1, amountDataSources)
     val maxInstancesPerNode = Math.max(1, Math.max(10, amountDataSources / 8))
-    core.util.ActorCreatorUtil.createRouterPool(
+    actor.ActorCreatorUtil.createRouterPool(
       context, context.system,
       CreatorPoolLoadData.props(
         CreatorProperties(

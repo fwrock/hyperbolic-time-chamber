@@ -1,19 +1,22 @@
 package org.interscity.htc
 package core.util
 
-import core.util.JsonUtil.{ fromJson, readJsonFile }
+import org.interscity.htc.core.util.json.JsonUtil.{fromJson, readJsonFile}
 import core.exception.SimulationEnvConfigFoundException
 import core.api.{ApiConfigRegistry, SimulatorSettingsRegistry}
 
 import com.typesafe.config.{ConfigFactory, ConfigValueFactory}
-import org.interscity.htc.core.entity.configuration.{ Simulation, SimulationWrapper }
+import org.interscity.htc.core.entity.configuration.{Simulation, SimulationWrapper}
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.cluster.sharding.ShardRegion
 import org.interscity.htc.core.enumeration.CreationTypeEnum
-import org.interscity.htc.core.util.ActorCreatorUtil.createShardRegion
+import org.interscity.htc.core.util.actor.ActorCreatorUtil.createShardRegion
+import org.interscity.htc.core.util.json.JsonStreamingUtil
+import org.interscity.htc.core.util.scenario.{ScenarioConfiguration, ScenarioSettings}
+import org.interscity.htc.core.util.str.StringUtil
 
 import java.util.UUID
-import java.io.{ BufferedInputStream, FileInputStream }
+import java.io.{BufferedInputStream, FileInputStream}
 import scala.language.postfixOps
 import scala.jdk.CollectionConverters.*
 
@@ -58,6 +61,10 @@ object SimulationUtil {
       configuration.transitRoutesFile.map("htc.mobility.transit-routes-file" -> _)
 
   def installLocalScenarioSettings(configuration: Simulation): Unit = {
+    configuration.requiredModelNamespace.foreach { namespace =>
+      require(namespace == core.modelbinding.ModelBindings.active.namespace,
+        s"Scenario requires model '$namespace'; launch with HTC_MODEL_NAMESPACE=$namespace")
+    }
     val resources = localScenarioSettings(configuration)
     val settings = ScenarioSettings.read(configuration, resources)
     SimulatorSettingsRegistry.installScenario(
@@ -65,20 +72,14 @@ object SimulationUtil {
         .withValue("htc.simulation.duration", ConfigValueFactory.fromAnyRef(Long.box(configuration.duration)))
         .withValue(SimulationClock.Setting,
           ConfigValueFactory.fromAnyRef(Double.box(SimulationClock.validateScenario(configuration).secondsPerTick)))
-        .withFallback(settings))
+        .withFallback(settings), configuration.executionSettings.keySet)
     core.cache.CalculationCache.configure(configuration.calculationCache)
   }
 
   def loadSimulationConfig(configuration: String = null): Simulation = {
     val path = if (configuration == null || configuration.isEmpty) null else configuration
     if (path != null) {
-      val content = readJsonFile(path)
-      // A flat simulation.json parses "successfully" as a wrapper with a null `simulation`; fall back to the flat shape
-      // (without this, starting through the REST API with a configFile failed with an NPE on `configuration`).
-      val wrapped =
-        try Option(fromJson[SimulationWrapper](content).simulation)
-        catch { case _: Exception => None }
-      wrapped.getOrElse(fromJson[Simulation](content))
+      ScenarioConfiguration.read(java.nio.file.Path.of(path))
     } else {
       ApiConfigRegistry.get match {
         case Some(config) => config

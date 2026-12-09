@@ -1,8 +1,8 @@
 package org.interscity.htc
 package model.mobility.support.bus
 
-import core.util.JsonUtil
 import model.mobility.entity.state.{BusJourneyState, BusState}
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatest.matchers.should.Matchers
 import scala.collection.mutable

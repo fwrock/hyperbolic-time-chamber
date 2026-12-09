@@ -4,10 +4,10 @@ package core.modifications
 import core.entity.actor.ActorSimulation
 import core.entity.configuration.{ ActorDataSource, DataSource }
 import core.enumeration.{ CreationTypeEnum, DataSourceTypeEnum }
-import core.util.JsonStreamingUtil
 
 import com.fasterxml.jackson.databind.{ JsonNode, ObjectMapper }
 import com.fasterxml.jackson.module.scala.DefaultScalaModule
+import org.interscity.htc.core.util.json.JsonStreamingUtil
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

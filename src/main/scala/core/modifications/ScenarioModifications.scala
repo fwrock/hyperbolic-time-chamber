@@ -4,12 +4,13 @@ package core.modifications
 import core.entity.actor.{ ActorSimulation, ShardActorId }
 import core.entity.configuration.{ ActorDataSource, DataSource, ModificationsSimulation }
 import core.enumeration.{ CreationTypeEnum, DataSourceTypeEnum, EntityLifecycleEnum, LoadingStrategyEnum }
-import core.util.{ JsonStreamingUtil, SqliteActorSimulationUtil }
+import core.util.{ SqliteActorSimulationUtil }
 
 import com.fasterxml.jackson.databind.node.{ ArrayNode, DoubleNode, LongNode, ObjectNode }
 import com.fasterxml.jackson.databind.{ JsonNode, ObjectMapper }
 import com.fasterxml.jackson.module.scala.DefaultScalaModule
 import com.typesafe.config.Config
+import org.interscity.htc.core.util.json.JsonStreamingUtil
 
 import java.io.{ BufferedInputStream, File, FileInputStream }
 import java.nio.file.Files
@@ -73,8 +74,6 @@ object ScenarioModifications {
   def apply(actors: List[ActorSimulation]): List[ActorSimulation] =
     if (active.isEmpty) actors else actors.flatMap(a => transform(a))
 
-  // ---- editing -------------------------------------------------------------------------------------------------------------
-
   private def applyEdit(actor: ActorSimulation, edit: Edit): ActorSimulation = {
     var current = actor
     val contentTree: ObjectNode = mapper.valueToTree[JsonNode](actor.data.content) match {
@@ -128,7 +127,6 @@ object ScenarioModifications {
   }
   private def d0(name: String, v: JsonNode): ShardActorId = ShardActorId(v.asLong(), "")
 
-  // ---- preparation / validation --------------------------------------------------------------------------------------------
 
   private def readSources(sources: List[ActorDataSource])(f: ActorSimulation => Unit): Unit =
     sources.foreach { source =>
@@ -154,7 +152,7 @@ object ScenarioModifications {
       classes(a.id) = a.typeActor
       refs(a.id) = Option(a.relationships).map(_.values.map(_.entityId).toSet).getOrElse(Set.empty)
     }
-    // An empty source still declares a shard region (e.g. traffic lights added only by a what-if).
+
     val sourceClasses = classes.values.toSet ++ sources.map(_.classType)
     val removed = mutable.Set.empty[Long]
     val addedActors = mutable.LinkedHashMap.empty[Long, (ActorSimulation, JsonNode)]

@@ -7,7 +7,6 @@ import org.interscity.htc.core.entity.event.control.load.InitializeEvent
 import org.interscity.htc.core.entity.event.control.report.ReportEvent
 import org.interscity.htc.core.entity.event.data.InitializeData
 import org.interscity.htc.core.enumeration.{ CreationTypeEnum, ReportTypeEnum, TimeManagerTypeEnum }
-import org.interscity.htc.core.util.{ JsonUtil, StringUtil }
 import org.interscity.htc.model.civil.entity.event.*
 import org.interscity.htc.model.civil.entity.state.*
 import org.interscity.htc.model.disruption.*
@@ -16,6 +15,8 @@ import org.htc.protobuf.core.entity.event.control.load.InitializeEntityAckEvent
 import org.apache.pekko.actor.{ ActorRef, ActorSystem, Props }
 import org.apache.pekko.serialization.SerializationExtension
 import org.apache.pekko.testkit.TestProbe
+import org.interscity.htc.core.util.json.JsonUtil
+import org.interscity.htc.core.util.str.StringUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

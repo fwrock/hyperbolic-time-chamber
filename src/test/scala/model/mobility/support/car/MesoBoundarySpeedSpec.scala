@@ -1,10 +1,10 @@
 package org.interscity.htc
 package model.mobility.support.car
 
-import core.util.JsonUtil
 import model.mobility.entity.event.data.link.LinkInfoData
 import model.mobility.entity.state.{CarState, DriverAttributes}
 import model.mobility.entity.state.enumeration.{ActorTypeEnum, MovableStatusEnum}
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 import scala.collection.mutable

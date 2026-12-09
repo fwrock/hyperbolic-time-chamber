@@ -5,8 +5,11 @@ import com.typesafe.config.ConfigFactory
 import core.runtime.accounting.*
 import core.runtime.conservative.ConservativeReady
 import core.actor.manager.time.{AccountedOptimisticLocalTimeManager, ChannelAwareLocalTimeManager}
+
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.serialization.SerializationExtension
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -206,6 +209,6 @@ class IndependentRuntimeCodecSpec extends AnyFlatSpec with Matchers with BeforeA
     val checkpoint = ConservativeMigrationCheckpoint("epoch", "incarnation", "cut", "owner", "coordinator", "source",
       Vector(ConservativeMigrationCodec.encode(writer, event)), 7L, 3L, true, 2L, 100L, 0L, None, None)
     val snapshot = MigrationSnapshot("{}", "example.State", conservativeRuntime = Some(checkpoint))
-    core.util.JsonUtil.convertValue[MigrationSnapshot](core.util.JsonUtil.toJson(snapshot)) shouldBe snapshot
+    JsonUtil.convertValue[MigrationSnapshot](json.JsonUtil.toJson(snapshot)) shouldBe snapshot
   }
 }

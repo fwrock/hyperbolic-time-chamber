@@ -6,11 +6,12 @@ import core.enumeration.CreationTypeEnum
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.scala.DefaultScalaModule
+import org.interscity.htc.core.util.json.JsonStreamingUtil
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
-import java.sql.{ Connection, DriverManager }
+import java.sql.{Connection, DriverManager}
 
 /** Locks in that `SqliteActorSimulationUtil.fromResultSet` reconstructs an `ActorSimulation` from
   * an `actor_simulation` row exactly as `JsonStreamingUtil`/Jackson would from the equivalent JSON

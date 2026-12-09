@@ -3,12 +3,16 @@ package model.hybrid.support.link
 
 import core.entity.event.ActorInteractionEvent
 import core.enumeration.CreationTypeEnum.LoadBalancedDistributed
-import model.hybrid.entity.event.data.{EnterLinkData,LeaveLinkData,MicroEnterLinkData,MicroLeaveLinkData}
+import model.hybrid.entity.event.data.{EnterLinkData, LeaveLinkData, MicroEnterLinkData, MicroLeaveLinkData}
 import model.hybrid.entity.state.LinkState
-import model.hybrid.entity.state.enumeration.{ActorTypeEnum,SimulationModeEnum}
+import model.hybrid.entity.state.enumeration.{ActorTypeEnum, SimulationModeEnum}
 import model.hybrid.entity.state.model.*
+
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 
 class MicroEntryAdmissionSpec extends AnyFlatSpec with Matchers {
@@ -170,7 +174,7 @@ class MicroEntryAdmissionSpec extends AnyFlatSpec with Matchers {
       speedFactor=.8,desiredMaxSpeed=Some(6),sigma=.5,randomSeed=9007199254740993L,
       lc2013=Lc2013Parameters(strategic=2,keepRight=0)))
     road.acknowledgements(2) shouldBe empty
-    road.state=core.util.JsonUtil.fromJson[LinkState](core.util.JsonUtil.toJson(road.state))
+    road.state=JsonUtil.fromJson[LinkState](json.JsonUtil.toJson(road.state))
     val data=road.state.pendingMicroEntries.head.data
     data.minGap.get+1 shouldBe 6.0
     data.reactionTime.get+1 shouldBe 2.8
@@ -245,7 +249,7 @@ class MicroEntryAdmissionSpec extends AnyFlatSpec with Matchers {
     road.enter(1,0,pos=5.1);road.enter(2,0,pos=5.1,seq=5);road.enter(2,0,pos=5.1,seq=6)
     road.state.pendingMicroEntries.size shouldBe 1
     val original=road.state
-    road.state=core.util.JsonUtil.fromJson[LinkState](core.util.JsonUtil.toJson(original))
+    road.state=json.JsonUtil.fromJson[LinkState](json.JsonUtil.toJson(original))
     val pending=road.state.pendingMicroEntries.head
     pending.data.actorType shouldBe ActorTypeEnum.Car
     pending.data.preferredLane.get+1 shouldBe 1

@@ -1,7 +1,7 @@
 package org.interscity.htc
 package core.util
 
-/** Converts logical identifiers to the string representation accepted at actor-path boundaries. */
+/** Converts logical identifiers to the str representation accepted at actor-path boundaries. */
 object IdUtil {
 
   /** Renders a `Long` entity id at the Pekko actor-path / shard-routing boundary, where ids must be
@@ -9,7 +9,7 @@ object IdUtil {
     */
   def format(id: Long): String = id.toString
 
-  /** Legacy: sanitizes a string id (e.g. a data-source group id like `nodes_0`) for actor paths. */
+  /** Legacy: sanitizes a str id (e.g. a data-source group id like `nodes_0`) for actor paths. */
   def format(id: String): String =
     if (id == null) null
     // Ids are almost always already path-safe; skip the two `replace` allocations in that case.

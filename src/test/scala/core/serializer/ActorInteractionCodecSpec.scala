@@ -7,11 +7,11 @@ import org.htc.protobuf.core.entity.event.communication.{ ActorClassType, ActorE
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
-/** Unit coverage for [[ActorInteractionCodec]] — the string<->protobuf-enum mapping backing
+/** Unit coverage for [[ActorInteractionCodec]] — the str<->protobuf-enum mapping backing
   * docs/EVENTS_MESSAGES_ANALYSIS.md §7 recommendation 2. Every known value here mirrors a real
   * `sendMessageTo`/`ActorInteractionEvent` call site found by grepping the codebase; this spec
   * guards against silently dropping one of those mappings (which would push a currently-compact
-  * value onto the string-fallback path) and against the OTHER/override fallback ever losing
+  * value onto the str-fallback path) and against the OTHER/override fallback ever losing
   * information for values outside the known set.
   */
 class ActorInteractionCodecSpec extends AnyFlatSpec with Matchers {
@@ -51,7 +51,7 @@ class ActorInteractionCodecSpec extends AnyFlatSpec with Matchers {
     ActorEventType.EVENT_TYPE_DEFAULT.value shouldBe 0
   }
 
-  it should "fall back to OTHER + override string for an unmapped eventType, and still round-trip losslessly" in {
+  it should "fall back to OTHER + override str for an unmapped eventType, and still round-trip losslessly" in {
     val (proto, overrideValue) = ActorInteractionCodec.encodeEventType("SOME_FUTURE_EVENT_TYPE")
     proto shouldBe ActorEventType.EVENT_TYPE_OTHER
     overrideValue shouldBe "SOME_FUTURE_EVENT_TYPE"
@@ -67,7 +67,7 @@ class ActorInteractionCodecSpec extends AnyFlatSpec with Matchers {
     }
   }
 
-  it should "fall back to OTHER + override string for an actor class not yet enumerated" in {
+  it should "fall back to OTHER + override str for an actor class not yet enumerated" in {
     val (proto, overrideValue) = ActorInteractionCodec.encodeActorClassType("SomeFutureManagerActor")
     proto shouldBe ActorClassType.ACTOR_CLASS_OTHER
     overrideValue shouldBe "SomeFutureManagerActor"

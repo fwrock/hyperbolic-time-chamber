@@ -42,7 +42,7 @@ class NodeLocalTimeManager(
   private var adapterFailed = false
 
   // Bounded protocol trace, dumped on any adapter failure. Per-wake/per-root events are only counted:
-  // tracing them individually would put string building on the hottest path of the scheduler.
+  // tracing them individually would put str building on the hottest path of the scheduler.
   private val TraceCapacity = 256
   private val SummaryEveryTicks = 1000L
   private val trace = new java.util.ArrayDeque[String](TraceCapacity + 1)

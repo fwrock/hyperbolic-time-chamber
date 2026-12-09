@@ -1,6 +1,7 @@
 package org.interscity.htc
 package core.util
 
+import org.interscity.htc.core.util.str.StringUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

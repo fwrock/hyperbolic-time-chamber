@@ -1,0 +1,751 @@
+{
+  "x-htc-runtime-editable": false,
+  "$id": "htc:configuration/simulation-settings/v1",
+  "properties": {
+    "allocation": {
+      "type": "object",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "htc.load-balance-manager.strategy": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "enum": [
+                "hybrid",
+                "type-aware",
+                "geo-affinity",
+                "default",
+                "disabled"
+              ]
+            },
+            "htc.load-balance-manager.migration.window-open-ack-timeout-ms": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.migration.buffer-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.world-bounds.max-y": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.prediction.flow-vector-samples": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.world-bounds.max-x": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.quadtree.min-actors-per-shard": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.prediction.enabled": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.world-bounds.min-y": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.migration.max-concurrent": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.geo-affinity.weight": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.world-bounds.min-x": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.migration.window-close-ack-timeout-ms": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.metrics.interval-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.quadtree.max-depth": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.quadtree.enable-two-to-one-balance": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.quadtree.initial-depth": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.rebalance-interval-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.migration.restore-ack-timeout-ms": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.enabled": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.kdtree.load-threshold": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.kdtree.rebalance-interval-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.quadtree.max-actors-per-shard": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.load-balance-manager.prediction.prediction-window-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "synchronization": {
+      "type": "object",
+      "properties": {
+        "timeManagerType": {
+          "type": "string",
+          "enum": [
+            "discrete-event",
+            "time-warp"
+          ]
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "htc.time-manager.total-instances": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.time-warp.fossil-collection-enabled": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-warp.max-ahead-ticks": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.metrics-log-interval": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.batch-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.health-check-interval-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.conservative-transport": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "enum": [
+                "direct",
+                "channel-closed"
+              ]
+            },
+            "htc.time-manager.local-tick-progress-log-interval": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.local-report-wait-log-interval": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-warp.gtm-stall-log-threshold-ms": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.lookahead-window": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.window-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.stale-warning-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.scheduling-strategy": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "enum": [
+                "auto",
+                "cluster-pool",
+                "node-local-tick"
+              ]
+            },
+            "htc.time-manager.node-local.workers-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.time-warp.input-window-ticks": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.actor-timeout-ms": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.snapshot-interval": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.verbose-logging": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-warp.max-events-per-turn": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.max-instances-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.time-warp.gvt-margin": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.stale-event-max-age-ms": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.local-batch-debug-log-every": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-warp.termination-heartbeat-interval-ms": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.watchdog-interval-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-warp.max-uncommitted-events": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.node-local.nodes": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.selective-barrier-log-interval": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-warp.checkpoint-interval": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.sync-timeout-ms": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-warp.plateau-rounds-required": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.time-manager.force-clear-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "htc.progressive-load.prefetch-chunk-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.progressive-load.prefetch-enabled": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.link-owned-exit": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.routing.accounted.worker-ids": {
+              "type": "array",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.post-load-registration.max-retries": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.landmark-count": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.progressive-load.window-progress-log-step-pct": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.post-load-registration.retry-interval-seconds": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.link-leaves-at-grant": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.link-requests-access": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.warmup.max-workers-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.mobility.micro-delegated-scheduling": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.progressive-load.index-progress-log-step-pct": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.link-permits-reserve-fraction": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.landmark-selection": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.landmark-threads": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.mobility.landmark-builder": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.post-load-registration.max-in-flight": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.delegated-entry-scheduling": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.enable-ch": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.link-permits": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.mobility.link-permits-max-budget": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.mobility.leave-without-reply": {
+              "type": "boolean",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "warmupTargets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "calculationCache": {
+          "type": "object",
+          "properties": {
+            "directory": {
+              "type": "string",
+              "minLength": 1
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "refresh": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "reporters": {
+      "type": "object",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "htc.report-manager.csv.number-of-instances": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.csv.prefix": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.json.number-of-instances-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.json.number-of-instances": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.delivery-batch-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.parquet.zstd-level": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.parquet.directory": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.clickhouse.number-of-instances-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.parquet.payload-encoding": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.kafka.live.queue-capacity": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.placement": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "enum": [
+                "cluster-pool",
+                "node-local"
+              ]
+            },
+            "htc.report-manager.parquet.row-group-size-mb": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.clickhouse.number-of-instances": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.kafka.live.max-events-per-second": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.csv.number-of-instances-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.clickhouse.batch-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.default-strategy": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "enum": [
+                "csv",
+                "json",
+                "clickhouse",
+                "parquet",
+                "kafka"
+              ]
+            },
+            "htc.report-manager.json.prefix": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.kafka.number-of-instances-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.enabled-strategies": {
+              "type": "array",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "csv",
+                  "json",
+                  "clickhouse",
+                  "parquet",
+                  "kafka"
+                ]
+              }
+            },
+            "htc.report-manager.json.directory": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.kafka.outbox.batch-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.kafka.live.queue-bytes": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.kafka.outbox.directory": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.kafka.number-of-instances": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.parquet.compression": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "enum": [
+                "snappy",
+                "zstd",
+                "gzip",
+                "uncompressed"
+              ]
+            },
+            "htc.report-manager.parquet.batch-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.link-flow-strategy": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.parquet.number-of-instances-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.kafka.batch-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.json.batch-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.kafka.live.max-age": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.parquet.number-of-instances": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.csv.batch-size": {
+              "type": "number",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.parquet.prefix": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.csv.directory": {
+              "type": "string",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "format": {
+      "const": "htc.simulation-settings.v1"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-htc-apply-phase": "preparation",
+  "type": "object",
+  "required": [
+    "format"
+  ]
+}

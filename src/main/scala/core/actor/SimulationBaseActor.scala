@@ -20,7 +20,7 @@ import core.entity.event.control.execution.ReplaceScheduleEvent
 import core.types.Tick
 import core.entity.state.BaseState
 import core.entity.control.LamportClock
-import core.util.{IdUtil, JsonUtil, StringPool, StringUtil}
+import core.util.IdUtil
 
 import org.htc.protobuf.core.entity.actor.Identify
 import org.interscity.htc.core.entity.actor.ShardActorId
@@ -39,11 +39,13 @@ import scala.Long.MinValue
 import scala.collection.mutable
 import scala.compiletime.uninitialized
 import core.entity.event.EntityEnvelopeEvent
-import core.util.ActorCreatorUtil.createShardRegion
+import org.interscity.htc.core.util.actor.ActorCreatorUtil.createShardRegion
 import core.entity.event.data.InitializeData
 
 import org.interscity.htc.core.entity.event.control.rollback
 import org.interscity.htc.core.entity.event.control.rollback.{AntiMessageCascade, AntiMessagePayload, EventReadJournal, LoggedEvent, MessageId, RecordedRead, RollbackHistoryHandler, SentMessage}
+import org.interscity.htc.core.util.json.JsonUtil
+import org.interscity.htc.core.util.str.{StringPool, StringUtil}
 
 /** Base actor for simulation entities that require time management, spontaneous events, Lamport
   * clocks, and reporting capabilities. Extends the generic BaseActor with simulation-specific
@@ -655,7 +657,7 @@ abstract class SimulationBaseActor[T <: BaseState](
   protected def captureModelSnapshot(): Map[String, String] = Map.empty
 
   protected def restoreModelSnapshot(metadata: Map[String, String]): Unit = ()
-  
+
   /** Builds a migration snapshot that includes simulation-specific metadata in addition to the base
     * actor state.
     *
@@ -671,7 +673,7 @@ abstract class SimulationBaseActor[T <: BaseState](
   override protected def buildMigrationSnapshot(): MigrationSnapshot = {
     val base = super.buildMigrationSnapshot()
 
-    // Convert relationships to simple string maps for safe serialization
+    // Convert relationships to simple str maps for safe serialization
     val depIds = relationships.map {
       case (k, r) => k -> r.entityId.toString
     }.toMap
@@ -726,7 +728,7 @@ abstract class SimulationBaseActor[T <: BaseState](
     *   - currentTick, startTick (simulation time position)
     *   - lamportClock (causal ordering)
     *   - currentTimeManagerType (active time manager)
-    *   - dependencies (rebuilt from stored string maps)
+    *   - dependencies (rebuilt from stored str maps)
     *
     * reporters/timeManagers/creatorManager are already available via Properties (injected at
     * construction time on the target node). They are cluster-transparent ActorRefs and do not need
@@ -2308,7 +2310,7 @@ abstract class SimulationBaseActor[T <: BaseState](
     })
 
   /** This actor's own model class type (e.g. "Car"), resolved once and cached for Prometheus
-    * labels -- avoids a `getClass.getName` + string-split allocation on every interaction/
+    * labels -- avoids a `getClass.getName` + str-split allocation on every interaction/
     * anti-message under Time Warp's rollback-metrics instrumentation.
     */
   private lazy val cachedSimpleName: String = getClass.getSimpleName

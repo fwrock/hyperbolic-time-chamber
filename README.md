@@ -634,6 +634,8 @@ src/main/scala/
 
 | Document | Description |
 |---|---|
+| [Structured Configuration Inputs](docs/CONFIGURATION_INPUTS.md) | Versioned model/execution documents, schemas, ownership and legacy compatibility |
+| [Configuration Scope Review](docs/CONFIGURATION_SCOPE_REVIEW.md) | Proposed ownership of application.conf, simulation.json and environment variables, findings and implementation plan |
 | [Disruption Events](docs/DISRUPTION_EVENTS.md) | MESO restrictions, spatial MICRO obstacles and speed zones, entry decisions, journey recovery and validation |
 | [Load Balancing and Attribution](docs/LOAD_BALANCING.md) | Distribution with/without runtime rebalancing, conservative migration scope, snapshots, review findings and research contribution assessment |
 | [Applied Load-Balancing Literature](docs/LOAD_BALANCING_LITERATURE.md) | Mobility, spatial simulation and PDES papers mapped to HTC strategies, with matching limits and source-access notes |

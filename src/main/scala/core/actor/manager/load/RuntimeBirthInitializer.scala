@@ -5,7 +5,6 @@ import core.entity.event.EntityEnvelopeEvent
 import core.entity.event.control.load.InitializeEvent
 import core.entity.event.data.InitializeData
 import core.runtime.accounting.*
-import core.util.ActorCreatorUtil
 import core.actor.manager.loadbalance.allocation.SpatialPositionUtil
 import core.entity.control.loadbalance.SpatialEntityData
 import core.entity.event.control.loadbalance.{ BatchShardAssignmentResponse, RegisterSpatialEntitiesBatchEvent }
@@ -13,6 +12,7 @@ import core.util.ManagerConstantsUtil.LOAD_BALANCE_MANAGER_ACTOR_NAME
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
 import org.apache.pekko.cluster.sharding.ShardRegion
 import org.htc.protobuf.core.entity.event.control.load.InitializeEntityAckEvent
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
 import scala.collection.mutable
 
 /** One bounded initialization handshake; the owner retains the birth's transport obligation. */

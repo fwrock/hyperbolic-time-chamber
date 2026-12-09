@@ -12,7 +12,7 @@ import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.entity.event.{ ActorInteractionEvent, SpontaneousEvent }
 import org.interscity.htc.core.entity.event.control.load.InitializeEvent
 import org.interscity.htc.core.types.Tick
-import org.interscity.htc.core.util.{ IdUtil, IdentifyUtil, JsonUtil }
+import org.interscity.htc.core.util.{ IdUtil, IdentifyUtil }
 import org.interscity.htc.core.util.SimulationUtil
 import org.interscity.htc.model.mobility.entity.event.data.subway.{ RegisterSubwayPassengerData, RegisterSubwayStationData, SubwayLoadPassengerData, SubwayRequestPassengerData }
 import org.interscity.htc.model.mobility.entity.state.enumeration.{ EventTypeEnum, MovableStatusEnum, SubwayStationStateEnum }
@@ -23,6 +23,7 @@ import org.interscity.htc.core.enumeration.TimeManagerTypeEnum
 import org.interscity.htc.core.metrics.model.hybrid.SubwayStationMetrics
 import org.interscity.htc.model.mobility.support.subwaystation.{ PreparedSubway, SubwayPassengerManager, SubwayStationCreator }
 import core.actor.trace.ActorTrace
+import org.interscity.htc.core.util.json.JsonUtil
 import scala.collection.mutable
 
 class SubwayStation(

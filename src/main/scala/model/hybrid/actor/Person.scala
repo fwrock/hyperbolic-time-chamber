@@ -6,7 +6,6 @@ import core.actor.manager.loadbalance.migration.MigrationSnapshot
 import core.entity.event.{ ActorInteractionEvent, SpontaneousEvent }
 import core.types.Tick
 import core.entity.actor.properties.Properties
-import core.util.StringPool
 import model.hybrid.entity.state.{ PendingPersonRoutingDecision, PersonState, TripExecutionState }
 import model.hybrid.entity.state.plan.{ Activity, AtTick, ConcreteMode, PlanCursor, RemainingQueue, WalkLeg }
 import model.hybrid.entity.event.data.person.{ PassengerBoardedVehicleData, PersonScheduleCompleteData, TripCompletedData }
@@ -20,6 +19,7 @@ import model.hybrid.util.AccountedRoutingConfig
 import org.interscity.htc.core.api.SimulatorSettingsRegistry
 import org.interscity.htc.core.metrics.core.ActorMetrics
 import core.actor.trace.ActorTrace
+import org.interscity.htc.core.util.str.StringPool
 
 /** Person actor - Agent-based person in the simulation.
   *
@@ -162,7 +162,7 @@ class Person(
     *      `PersonState`'s default empty `cursor` needs this one-time seed. A migration-restored
     *      state (deserialized straight from a `MigrationSnapshot`, bypassing this hook) already
     *      carries its real in-progress `cursor` and is left untouched.
-    *   2. Interns repeated string fields (activity types, node IDs, line names, stop IDs) so that
+    *   2. Interns repeated str fields (activity types, node IDs, line names, stop IDs) so that
     *      all Person actors at city scale share canonical String instances instead of holding
     *      independent copies from JSON deserialization.
     */

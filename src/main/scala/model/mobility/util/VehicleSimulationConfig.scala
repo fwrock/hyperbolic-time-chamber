@@ -14,15 +14,15 @@ object VehicleSimulationConfig {
   /** MESO: the vehicle moves to the next link at the tick it leaves the previous one (`t' = t`) instead of one tick later.
     * Read from `htc.meso.immediate-node-transfer` or the `HTC_MESO_IMMEDIATE_NODE_TRANSFER` environment variable (default ON; set false to restore the one-tick dwell).
     */
-  lazy val mesoImmediateNodeTransfer: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.meso.immediate-node-transfer")
+  def mesoImmediateNodeTransfer: Boolean =
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.meso.immediate-node-transfer")
     catch { case _: Exception => !sys.env.get("HTC_MESO_IMMEDIATE_NODE_TRANSFER").exists(_.equalsIgnoreCase("false")) }
 
   /** MESO: carry the tick-rounding remainder of a link traversal into the next link instead of rounding every link up (default off).
     * Read from `htc.meso.carry-rounding` or the `HTC_MESO_CARRY_ROUNDING` environment variable (default ON; set false to round every link up).
     */
-  lazy val mesoCarryRounding: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.meso.carry-rounding")
+  def mesoCarryRounding: Boolean =
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.meso.carry-rounding")
     catch { case _: Exception => !sys.env.get("HTC_MESO_CARRY_ROUNDING").exists(_.equalsIgnoreCase("false")) }
 
   /** MESO: the Link schedules the Car's wake at the end of a link traversal instead of the Car doing it after the
@@ -30,12 +30,12 @@ object VehicleSimulationConfig {
     * (single-node). Read from `htc.mobility.delegated-entry-scheduling` or `HTC_MOBILITY_DELEGATED_ENTRY_SCHEDULING` (default off).
     */
   lazy val delegatedEntryScheduling: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.mobility.delegated-entry-scheduling")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.mobility.delegated-entry-scheduling")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_DELEGATED_ENTRY_SCHEDULING").exists(_.equalsIgnoreCase("true")) }
 
   /** MICRO exits are timed by physics; delegate the boundary exchange without predicting an exit tick. */
   lazy val microDelegatedScheduling: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.mobility.micro-delegated-scheduling")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.mobility.micro-delegated-scheduling")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_MICRO_DELEGATED_SCHEDULING").exists(_.equalsIgnoreCase("true")) }
 
   /** A Car leaving a plain MESO link does not wait for the Link's reply: the reply only repeats the link length
@@ -43,7 +43,7 @@ object VehicleSimulationConfig {
     * (default off). Links with MESO capacity and every other vehicle type keep the request/reply exchange.
     */
   lazy val leaveWithoutReply: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.mobility.leave-without-reply")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.mobility.leave-without-reply")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_LEAVE_WITHOUT_REPLY").exists(_.equalsIgnoreCase("true")) }
 
   /** On a plain MESO link the Link owns the vehicle's exit event: it schedules itself for the exit tick and answers the
@@ -51,7 +51,7 @@ object VehicleSimulationConfig {
     * or `HTC_MOBILITY_LINK_OWNED_EXIT` (default off). Needs the direct conservative runtime.
     */
   lazy val linkOwnedExit: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.mobility.link-owned-exit")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.mobility.link-owned-exit")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_LINK_OWNED_EXIT").exists(_.equalsIgnoreCase("true")) }
 
   /** With the Link owning the exit, the Link also asks the Node for the crossing at the exit tick, and answers the vehicle
@@ -59,7 +59,7 @@ object VehicleSimulationConfig {
     * `HTC_MOBILITY_LINK_REQUESTS_ACCESS` (default off); only has effect when `linkOwnedExit` is on.
     */
   lazy val linkRequestsAccess: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.mobility.link-requests-access")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.mobility.link-requests-access")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_LINK_REQUESTS_ACCESS").exists(_.equalsIgnoreCase("true")) }
 
   /** With the Link asking the Node, a green grant with capacity makes the Link perform the vehicle's exit itself, so the
@@ -67,7 +67,7 @@ object VehicleSimulationConfig {
     * `HTC_MOBILITY_LINK_LEAVES_AT_GRANT` (default off); only has effect when `linkRequestsAccess` is on.
     */
   lazy val linkLeavesAtGrant: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.mobility.link-leaves-at-grant")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.mobility.link-leaves-at-grant")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_LINK_LEAVES_AT_GRANT").exists(_.equalsIgnoreCase("true")) }
 
   /** With the Link asking the Node, the Node may hand an approach Link a quota of the destination's spare capacity that the
@@ -75,17 +75,17 @@ object VehicleSimulationConfig {
     * `htc.mobility.link-permits` or `HTC_MOBILITY_LINK_PERMITS` (default off); needs `linkRequestsAccess`.
     */
   lazy val linkPermits: Boolean =
-    try com.typesafe.config.ConfigFactory.load().getBoolean("htc.mobility.link-permits")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getBoolean("htc.mobility.link-permits")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_LINK_PERMITS").exists(_.equalsIgnoreCase("true")) }
 
   /** Largest quota granted to one approach Link at a time. */
   lazy val linkPermitMaxBudget: Int =
-    try com.typesafe.config.ConfigFactory.load().getInt("htc.mobility.link-permits-max-budget")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getInt("htc.mobility.link-permits-max-budget")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_LINK_PERMITS_MAX_BUDGET").flatMap(_.toIntOption).getOrElse(8) }
 
   /** Fraction of a destination's capacity that is never put in quotas: below it the Node serves every request itself. */
   lazy val linkPermitReserveFraction: Double =
-    try com.typesafe.config.ConfigFactory.load().getDouble("htc.mobility.link-permits-reserve-fraction")
+    try org.interscity.htc.core.api.SimulatorSettingsRegistry.effective.getDouble("htc.mobility.link-permits-reserve-fraction")
     catch { case _: Exception => sys.env.get("HTC_MOBILITY_LINK_PERMITS_RESERVE_FRACTION").flatMap(_.toDoubleOption).getOrElse(0.25) }
 
   /** Simulation end tick - used only when extendSimulationIfPendingEventsAfterEnd is false. When

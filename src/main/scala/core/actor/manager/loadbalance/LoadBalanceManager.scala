@@ -17,7 +17,6 @@ import core.entity.state.DefaultState
 import core.enumeration.{ LoadBalanceStrategyEnum, ShardTypeEnum }
 import core.util.ManagerConstantsUtil.LOAD_BALANCE_MANAGER_ACTOR_NAME
 import core.util.IdUtil
-import core.util.StringUtil
 import LoadBalanceManager.*
 
 import org.apache.pekko.actor.{ ActorRef, Address, AddressFromURIString, Cancellable, Props }
@@ -29,6 +28,7 @@ import org.apache.pekko.cluster.sharding.{ ClusterSharding, ShardRegion }
 import org.apache.pekko.pattern.{ ask, pipe }
 import org.apache.pekko.util.Timeout
 import org.htc.protobuf.core.entity.event.control.execution.StopSimulationEvent
+import org.interscity.htc.core.util.str.StringUtil
 
 import scala.collection.mutable
 import scala.concurrent.ExecutionContext.Implicits.global

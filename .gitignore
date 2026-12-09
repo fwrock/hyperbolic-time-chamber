@@ -41,6 +41,7 @@ build/
 
 scripts/*
 !scripts/validate-hybrid-boundaries.py
+!scripts/validate-structured-configuration.py
 !scripts/validate-civil-coupling.py
 !scripts/validate-disruption-events.py
 !scripts/validate-micro-disruption-events.py

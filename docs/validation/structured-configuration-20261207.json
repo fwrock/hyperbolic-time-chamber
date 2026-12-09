@@ -1,0 +1,90 @@
+{
+  "jar_sha256": "f784d6bd446a25ac0b4048cfa73a59931e0d2728e8ff7a4718da95387001dfc1",
+  "equivalent_events": true,
+  "schema_validation": true,
+  "outcomes": [
+    {
+      "format": "legacy",
+      "policy": "discrete-event",
+      "passed": true,
+      "distance_m": 420,
+      "events": 7,
+      "artifact_root": "/tmp/htc-structured-configuration-20261207/run-discrete-event-legacy",
+      "jar_sha256": "f784d6bd446a25ac0b4048cfa73a59931e0d2728e8ff7a4718da95387001dfc1",
+      "time_managers": 2
+    },
+    {
+      "format": "structured",
+      "policy": "discrete-event",
+      "passed": true,
+      "distance_m": 420,
+      "events": 7,
+      "artifact_root": "/tmp/htc-structured-configuration-20261207/run-discrete-event-structured",
+      "jar_sha256": "f784d6bd446a25ac0b4048cfa73a59931e0d2728e8ff7a4718da95387001dfc1",
+      "time_managers": 2
+    },
+    {
+      "format": "legacy",
+      "policy": "time-warp",
+      "passed": true,
+      "distance_m": 420,
+      "events": 7,
+      "artifact_root": "/tmp/htc-structured-configuration-20261207/run-time-warp-legacy",
+      "jar_sha256": "f784d6bd446a25ac0b4048cfa73a59931e0d2728e8ff7a4718da95387001dfc1",
+      "time_managers": 2
+    },
+    {
+      "format": "structured",
+      "policy": "time-warp",
+      "passed": true,
+      "distance_m": 420,
+      "events": 7,
+      "artifact_root": "/tmp/htc-structured-configuration-20261207/run-time-warp-structured",
+      "jar_sha256": "f784d6bd446a25ac0b4048cfa73a59931e0d2728e8ff7a4718da95387001dfc1",
+      "time_managers": 2
+    }
+  ],
+  "date": "2026-12-07",
+  "stage": 1,
+  "contracts": [
+    "htc.simulation.v2",
+    "htc.simulation-settings.v1"
+  ],
+  "catalog": {
+    "total": 290,
+    "infrastructure": 91,
+    "model": 65,
+    "execution": 116,
+    "canonical": 15,
+    "observation": 3
+  },
+  "validation": {
+    "full_suite_retry": {
+      "tests": 2226,
+      "suites": 395,
+      "passed": true
+    },
+    "initial_full_suite": {
+      "tests": 2226,
+      "passed": 2225,
+      "failed": 1,
+      "failure": "DelegatedSchedulingCrossOwnerSpec: cross-owner delegated wake timed out after 10 seconds"
+    },
+    "isolated_retry": {
+      "tests": 3,
+      "suites": 1,
+      "passed": true
+    },
+    "focused_suite": {
+      "tests": 120,
+      "suites": 22,
+      "passed": true
+    },
+    "launcher_tests": {
+      "tests": 6,
+      "passed": true
+    },
+    "assembly_passed": true,
+    "note": "No scheduler changes were made between retries. The intermittent timeout cause was not determined."
+  }
+}

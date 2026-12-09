@@ -3,10 +3,14 @@ package model.hybrid.support.car
 
 import model.hybrid.entity.event.data.link.LinkInfoData
 import model.hybrid.entity.state.CarState
-import model.hybrid.entity.state.enumeration.{ActorTypeEnum,MovableStatusEnum}
+import model.hybrid.entity.state.enumeration.{ActorTypeEnum, MovableStatusEnum}
 import model.hybrid.entity.state.DriverAttributes
+
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 
 class CarMesoCapacitySpec extends AnyFlatSpec with Matchers {
@@ -26,7 +30,7 @@ class CarMesoCapacitySpec extends AnyFlatSpec with Matchers {
     state.journey.sumoDepartTick shouldBe Some(4)
     wakes.last shouldBe Some(5)
     reports.last._1 shouldBe "meso_origin_admitted"
-    state=core.util.JsonUtil.fromJson[CarState](core.util.JsonUtil.toJson(state))
+    state=JsonUtil.fromJson[CarState](json.JsonUtil.toJson(state))
     state.journey.mesoOriginActive shouldBe true
     tick=5;handler.handleLeaveLink(7,LinkInfoData(0,100,0,36,1,mesoOriginAtEnd=true),state)
     state.distance shouldBe 0.0

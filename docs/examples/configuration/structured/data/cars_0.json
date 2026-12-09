@@ -1,0 +1,1 @@
+[{"id": 100, "typeActor": "hybrid.actor.Car", "data": {"dataType": "model.hybrid.entity.state.CarState", "content": {"startTick": 1, "scheduleOnTimeManager": true, "origin": 1, "destination": 3, "actorType": "Car", "size": 4.5, "microDepartSpeed": 8.0, "precomputedRoute": [{"linkId": 11, "nodeId": 2}, {"linkId": 12, "nodeId": 3}]}}, "dependencies": {}}]

@@ -1,8 +1,8 @@
 package org.interscity.htc
 package model.mobility.entity.state.model
 
-import core.util.StringPool
 import model.mobility.entity.event.data.{LinkAccessRequest, MicroLeaveLinkData}
+import org.interscity.htc.core.util.str.StringPool
 
 final case class MicroDelegatedTraversal(requestSeq: Long, accessRequest: Option[LinkAccessRequest], useExitLane: Boolean = false) {
   def internStrings: MicroDelegatedTraversal =

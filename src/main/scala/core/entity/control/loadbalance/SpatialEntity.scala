@@ -15,7 +15,7 @@ trait SpatialEntity {
   def spatialEntityId: String
 
   /** Actor class type (e.g. `hybrid.actor.Node`). Used to classify Static vs Dynamic without
-    * parsing the id string (ids are now opaque `Long`s). Empty when unknown.
+    * parsing the id str (ids are now opaque `Long`s). Empty when unknown.
     */
   def entityClassType: String = ""
 

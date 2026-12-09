@@ -4,8 +4,12 @@ package model.hybrid.micro.strategy
 import model.hybrid.entity.state.LinkState
 import model.hybrid.entity.state.enumeration.SimulationModeEnum
 import model.hybrid.entity.state.model.*
+
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 
 object Lc2013LaneChangeStrategySpec {
@@ -143,7 +147,7 @@ class Lc2013LaneChangeStrategySpec extends AnyFlatSpec with Matchers {
     import Lc2013LaneChangeStrategySpec.ShortRoadBlockers
     import model.hybrid.entity.state.enumeration.TrafficSignalPhaseStateEnum.{Red,Green}
     val source=scala.io.Source.fromResource("micro/berlin-short-road-blockers.json")
-    val cases=try core.util.JsonUtil.fromJson[ShortRoadBlockers](source.mkString).cases finally source.close()
+    val cases=try JsonUtil.fromJson[ShortRoadBlockers](source.mkString).cases finally source.close()
     cases.size shouldBe 14
     for (test <- cases; swapIds <- List(false,true); stochastic <- List(false,true)) {
       val requester=test.requester.copy(actorId=if(swapIds) test.blocker.actorId else test.requester.actorId,
@@ -182,7 +186,7 @@ class Lc2013LaneChangeStrategySpec extends AnyFlatSpec with Matchers {
       val events=mutable.Buffer.empty[(Long,Long,Int,Int,String)]
       for (tick <- 1L to 30L) {
         if (restore && tick==2)
-          state=core.util.JsonUtil.fromJson[LinkState](core.util.JsonUtil.toJson(state))
+          state=json.JsonUtil.fromJson[LinkState](json.JsonUtil.toJson(state))
         DefaultMicroSimulationStrategy().executeSubTick(mutable.Map.from(state.vehiclesByLane),0,tick,1000,72,.1,1,
           mutable.Map.empty,laneChanging=active,laneChangedFn=(id,a,b,r) => events += ((tick,id,a,b,r)))
       }

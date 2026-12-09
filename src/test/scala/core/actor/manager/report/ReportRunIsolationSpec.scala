@@ -5,7 +5,6 @@ import avro.simulation.SimulationReportEventAvro
 import com.typesafe.config.ConfigFactory
 import core.entity.event.control.report.ReportEvent
 import core.runtime.accounting.*
-import core.util.JsonUtil
 import org.apache.avro.generic.GenericRecord
 import org.apache.parquet.avro.AvroParquetReader
 import org.apache.hadoop.fs.Path as HadoopPath
@@ -24,6 +23,7 @@ import java.nio.charset.StandardCharsets.UTF_8
 import java.util.concurrent.ConcurrentLinkedQueue
 import model.hybrid.entity.event.data.VehicleLinkFlowData
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.interscity.htc.core.util.json.JsonUtil
 
 class ReportRunIsolationSpec extends AnyFlatSpec with Matchers with BeforeAndAfterAll {
   private val directory = Files.createTempDirectory("htc-report-isolation-")

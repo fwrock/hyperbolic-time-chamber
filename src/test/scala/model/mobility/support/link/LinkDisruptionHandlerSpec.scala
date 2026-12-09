@@ -2,11 +2,11 @@ package org.interscity.htc
 package model.mobility.support.link
 
 import core.entity.event.ActorInteractionEvent
-import core.util.JsonUtil
 import model.disruption.*
 import model.mobility.entity.state.{LinkState, CarState}
 import model.mobility.entity.state.enumeration.ActorTypeEnum
 import model.mobility.entity.event.data.EnterLinkData
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 import scala.collection.mutable

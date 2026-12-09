@@ -1,13 +1,13 @@
 package org.interscity.htc
 package model.hybrid.support
 
-import core.util.JsonUtil
 import model.hybrid.entity.state.{BusState,BicycleState,MotorcycleState,DriverAttributes}
 import model.hybrid.entity.state.enumeration.ActorTypeEnum
 import model.hybrid.entity.event.data.link.LinkInfoData
 import model.hybrid.support.bus.{BusJourneyReporter,BusLinkHandler}
 import model.hybrid.support.bicycle.{BicycleJourneyReporter,BicycleLinkHandler}
 import model.hybrid.support.motorcycle.{MotorcycleJourneyReporter,MotorcycleLinkHandler}
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

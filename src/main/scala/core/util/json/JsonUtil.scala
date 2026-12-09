@@ -1,21 +1,18 @@
 package org.interscity.htc
-package core.util
+package core.util.json
 
+import com.fasterxml.jackson.core.JsonParser
 import com.fasterxml.jackson.core.`type`.TypeReference
-
-import scala.io.Source
-import com.fasterxml.jackson.databind.{ DeserializationFeature, JavaType, ObjectMapper }
 import com.fasterxml.jackson.databind.`type`.TypeFactory
+import com.fasterxml.jackson.databind.module.SimpleModule
+import com.fasterxml.jackson.databind.*
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.scala.DefaultScalaModule
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.databind.{ DeserializationContext, JsonDeserializer, KeyDeserializer }
-import com.fasterxml.jackson.core.JsonParser
 import com.google.protobuf.ByteString
 
 import java.io.InputStream
-
-import scala.jdk.CollectionConverters._
+import scala.io.Source
+import scala.jdk.CollectionConverters.*
 
 object JsonUtil {
 
@@ -38,7 +35,7 @@ object JsonUtil {
 
   def convertValue[T: Manifest](content: Any): T = {
     // If the value was transmitted through Pekko's serialization layer it arrives as a
-    // pre-serialized JSON string.  Using writeValueAsString on a String double-encodes it,
+    // pre-serialized JSON str.  Using writeValueAsString on a String double-encodes it,
     // so pass it straight to readValue in that case.
     val json = content match {
       case s: String => s
@@ -76,7 +73,7 @@ object JsonUtil {
   }
 
   def fromJsonList[T](data: String)(implicit m: Manifest[T]): Seq[T] = {
-    import scala.jdk.CollectionConverters._
+    import scala.jdk.CollectionConverters.*
     val javaType = TypeFactory
       .defaultInstance()
       .constructCollectionType(classOf[java.util.List[_]], m.runtimeClass)

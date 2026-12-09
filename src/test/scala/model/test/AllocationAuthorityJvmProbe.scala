@@ -10,7 +10,6 @@ import core.entity.control.loadbalance.{ MigrationPlan, MigrationReason, Spatial
 import core.entity.event.EntityEnvelopeEvent
 import core.entity.event.control.loadbalance.*
 import core.enumeration.{ LoadBalanceStrategyEnum, ReportTypeEnum }
-import core.util.{ ActorCreatorUtil, JsonUtil }
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.{ Actor, ActorRef, ActorSystem, AddressFromURIString, Props }
 import org.apache.pekko.cluster.{ Cluster, MemberStatus }
@@ -20,6 +19,8 @@ import org.apache.pekko.cluster.sharding.{ ClusterSharding, ShardRegion }
 import org.apache.pekko.cluster.singleton.{ ClusterSingletonManager, ClusterSingletonManagerSettings }
 import org.apache.pekko.testkit.TestProbe
 import org.htc.protobuf.core.entity.event.control.execution.StopSimulationEvent
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.matchers.should.Matchers
 import java.nio.file.{ Files, Path }
 import scala.collection.mutable

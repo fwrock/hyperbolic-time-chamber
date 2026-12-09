@@ -8,11 +8,11 @@ import core.runtime.distributed.*
 import core.actor.manager.load.RuntimeBirthInitializer
 import core.types.Tick
 import core.runtime.OptimisticExecutionLimits
-import core.util.StringUtil
 import org.apache.pekko.actor.{ActorRef, Props, Terminated}
 import org.htc.protobuf.core.entity.actor.Identify
 import org.htc.protobuf.core.entity.event.communication.ScheduleEvent
 import org.htc.protobuf.core.entity.event.control.execution.StartSimulationTimeEvent
+import org.interscity.htc.core.util.str.StringUtil
 import scala.collection.mutable
 import scala.util.control.NonFatal
 

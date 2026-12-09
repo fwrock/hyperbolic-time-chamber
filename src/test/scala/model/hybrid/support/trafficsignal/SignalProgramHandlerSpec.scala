@@ -4,7 +4,10 @@ package model.hybrid.support.trafficsignal
 import model.hybrid.entity.state.TrafficSignalState
 import model.hybrid.entity.state.model.*
 import model.hybrid.entity.event.data.signal.TrafficDetectionData
-import model.hybrid.entity.state.enumeration.TrafficSignalPhaseStateEnum.{Green,Yellow,Red}
+import model.hybrid.entity.state.enumeration.TrafficSignalPhaseStateEnum.{Green, Red, Yellow}
+
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -75,14 +78,14 @@ class SignalProgramHandlerSpec extends AnyFlatSpec with Matchers {
     LinkMovementSignal(1,phase=Green,previousPhase=Red,effectiveTick=10).at(11) shouldBe Green
   }
   it should "load native input without legacy signal-window fields and checkpoint the runtime" in {
-    val state = core.util.JsonUtil.fromJson[TrafficSignalState]("""{
+    val state = JsonUtil.fromJson[TrafficSignalState]("""{
       "startTick":0,"program":{"control":"GapActuated",
       "stages":[{"durationSeconds":10,"minDurationSeconds":2,"maxDurationSeconds":5,"green":[11],"detectors":[90]}],
       "movements":[{"origin":11,"nodeId":1,"incomingLinkId":2,"outgoingLinkId":3,"laneIds":[1]}]}}
       """)
     val h = new Harness(state.program.get)
     h.handler.step(0); h.handler.detection(1,TrafficDetectionData(90,1)); h.handler.step(2)
-    val restored = core.util.JsonUtil.fromJson[TrafficSignalState](core.util.JsonUtil.toJson(h.state))
+    val restored = json.JsonUtil.fromJson[TrafficSignalState](json.JsonUtil.toJson(h.state))
     restored.program shouldBe h.state.program
     restored.programRuntime shouldBe h.state.programRuntime
     restored.signalStates(11L).state shouldBe Green

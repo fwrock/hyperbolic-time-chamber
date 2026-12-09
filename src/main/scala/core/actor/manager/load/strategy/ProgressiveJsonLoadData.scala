@@ -3,7 +3,7 @@ package core.actor.manager.load.strategy
 
 import org.apache.pekko.actor.ActorRef
 import org.apache.pekko.pattern.pipe
-import core.util.{ IdUtil, JsonStreamingUtil, TickIndexUtil }
+import core.util.{ IdUtil, TickIndexUtil }
 
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.modifications.ScenarioModifications
@@ -13,6 +13,7 @@ import org.interscity.htc.core.entity.configuration.ActorDataSource
 import org.interscity.htc.core.entity.event.control.load.*
 import org.interscity.htc.core.enumeration.CreationTypeEnum.PoolDistributed
 import org.interscity.htc.core.util.TickIndexUtil.LightTickIndex
+import org.interscity.htc.core.util.json.JsonStreamingUtil
 
 import java.io.{ BufferedInputStream, File, FileInputStream, InputStream }
 import java.util.UUID

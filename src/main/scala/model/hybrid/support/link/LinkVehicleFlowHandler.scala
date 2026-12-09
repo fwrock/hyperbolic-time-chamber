@@ -2,18 +2,15 @@ package org.interscity.htc
 package model.hybrid.support.link
 
 import core.types.Tick
+
 import org.interscity.htc.core.entity.event.ActorInteractionEvent
 import org.interscity.htc.model.hybrid.entity.event.data.link.LinkInfoData
-import org.interscity.htc.model.hybrid.entity.event.data.{
-  EnterLinkData,
-  LeaveLinkData,
-  MicroEnterLinkData,
-  MicroLeaveLinkData
-}
+import org.interscity.htc.model.hybrid.entity.event.data.{EnterLinkData, LeaveLinkData, MicroEnterLinkData, MicroLeaveLinkData}
 import org.interscity.htc.model.hybrid.entity.state.LinkState
-import org.interscity.htc.model.hybrid.entity.state.enumeration.{ EventTypeEnum, SimulationModeEnum, microMaxAcceleration, microMaxDeceleration }
-import org.interscity.htc.model.hybrid.entity.state.model.{ LinkRegister, VehicleInLane }
+import org.interscity.htc.model.hybrid.entity.state.enumeration.{EventTypeEnum, SimulationModeEnum, microMaxAcceleration, microMaxDeceleration}
+import org.interscity.htc.model.hybrid.entity.state.model.{LinkRegister, VehicleInLane}
 import org.interscity.htc.core.enumeration.CreationTypeEnum.LoadBalancedDistributed
+import org.interscity.htc.core.util.str.StringPool
 import org.interscity.htc.model.hybrid.util.SpeedUtil
 
 import scala.collection.mutable
@@ -155,7 +152,7 @@ class LinkVehicleFlowHandler(
       require(data.actorType == model.hybrid.entity.state.enumeration.ActorTypeEnum.Car,
         "queued MICRO entry currently supports Car only")
       val pending = model.hybrid.entity.state.model.PendingMicroEntry(event.actorRefId,
-        core.util.StringPool.intern(event.shardRefId),event.tick,event.seq,data)
+        StringPool.intern(event.shardRefId),event.tick,event.seq,data)
       // The list is kept sorted, so insert at the ordered position instead of re-sorting it.
       def key(p: model.hybrid.entity.state.model.PendingMicroEntry) = (p.requestedTick,p.actorId,p.requestSeq)
       val (before,after) = requestedState.pendingMicroEntries.filterNot(_.actorId == pending.actorId)

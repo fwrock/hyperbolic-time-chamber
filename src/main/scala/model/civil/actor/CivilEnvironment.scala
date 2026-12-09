@@ -3,9 +3,9 @@ package org.interscity.htc.model.civil.actor
 import org.interscity.htc.core.actor.SimulationBaseActor
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.entity.event.{ ActorInteractionEvent, SpontaneousEvent }
-import org.interscity.htc.core.util.{ StringPool, StringUtil }
 import org.interscity.htc.core.enumeration.CreationTypeEnum
 import org.interscity.htc.core.modelbinding.ModelBindings
+import org.interscity.htc.core.util.str.{StringPool, StringUtil}
 import org.interscity.htc.model.civil.entity.event.*
 import org.interscity.htc.model.civil.entity.state.*
 import org.interscity.htc.model.civil.support.{ CivilNeighborhood, CivilArrestCoordinator, CivilRoadCoupling }
@@ -36,7 +36,7 @@ class CivilEnvironment(properties: Properties) extends SimulationBaseActor[Civil
     (data, label) => report(data, label))
 
   override protected def internStateStrings(s: CivilEnvironmentState): CivilEnvironmentState = {
-    val config = s.roadCoupling.getOrElse(CivilRoadConfig.fromConfig(com.typesafe.config.ConfigFactory.load()))
+    val config = s.roadCoupling.getOrElse(CivilRoadConfig.fromConfig(org.interscity.htc.core.api.SimulatorSettingsRegistry.effective))
     s.copy(neighborhoods = s.neighborhoods.map { case (id, nodes) => StringPool.intern(id) -> nodes },
       roadCoupling = Some(config), scheduleOnTimeManager = s.scheduleOnTimeManager || config.enabled,
       startTick = if (config.enabled) math.max(s.startTick, config.beginTick) else s.startTick)

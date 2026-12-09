@@ -6,14 +6,14 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 /** Encapsulates all actor data that must survive shard migration.
   *
   * This case class is serializable by Jackson (all primitive types and simple maps) without
-  * type-erasure ambiguity. The domain state is kept as a pre-serialized JSON string so that
+  * type-erasure ambiguity. The domain state is kept as a pre-serialized JSON str so that
   * deserialization can use the correct concrete class via `stateClassName`.
   *
   * Produced by [[core.actor.BaseActor.saveMigrationState]] and consumed by
   * [[core.actor.BaseActor.restoreMigrationState]].
   *
   * @param stateJson
-  *   The actor's typed state (e.g., CarState) serialized as a JSON string
+  *   The actor's typed state (e.g., CarState) serialized as a JSON str
   * @param stateClassName
   *   Fully qualified class name of the state type, used for deserialization on the target node
   * @param currentTick

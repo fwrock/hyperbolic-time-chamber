@@ -12,7 +12,7 @@ import org.interscity.htc.core.util.IdUtil
 import org.interscity.htc.model.hybrid.entity.event.data.bus.{ BusLoadPassengerData, BusRequestPassengerData, RegisterBusStopData, RegisterPassengerData, LineNotOperationalData, PTLineNotOperationalData }
 import org.interscity.htc.model.hybrid.entity.state.BusStopState
 import org.interscity.htc.core.metrics.model.hybrid.BusStopMetrics
-import core.util.StringPool
+import org.interscity.htc.core.util.str.StringPool
 
 import scala.collection.mutable
 

@@ -4,7 +4,9 @@ package core.actor.manager.load
 import core.entity.actor.ActorSimulation
 import core.entity.configuration.ActorDataSource
 import core.enumeration.DataSourceTypeEnum
-import core.util.{ JsonStreamingUtil, JsonUtil, SqliteActorSimulationUtil, StringUtil }
+import core.util.SqliteActorSimulationUtil
+import org.interscity.htc.core.util.json.{JsonStreamingUtil, JsonUtil}
+import org.interscity.htc.core.util.str.StringUtil
 
 import org.interscity.htc.model.hybrid.actor.Person
 import org.interscity.htc.model.hybrid.decision.{ ScenarioLoadError, ScenarioLoadValidator, ScenarioValidationContext }

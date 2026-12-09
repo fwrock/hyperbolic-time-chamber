@@ -4,7 +4,7 @@ package core.actor.manager.report
 import core.entity.event.control.report.ReportEvent
 
 import org.apache.pekko.actor.ActorRef
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 
 import java.io.{ BufferedWriter, FileWriter }
 import java.nio.file.{ Files, Path, Paths }

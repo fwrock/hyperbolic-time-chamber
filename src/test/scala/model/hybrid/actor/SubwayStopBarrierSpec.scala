@@ -8,13 +8,17 @@ import core.types.Tick
 import model.hybrid.entity.event.data.subway.{SubwayLoadPassengerData, SubwayUnloadPassengerData}
 import model.hybrid.entity.state.SubwayState
 import model.hybrid.entity.state.enumeration.MovableStatusEnum.Moving
+
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.TestActorRef
 import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 
 class SubwayStopBarrierSpec extends AnyFlatSpec with Matchers with BeforeAndAfterAll {
@@ -36,7 +40,7 @@ class SubwayStopBarrierSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
     def count: Int = state.passengers.size
     def distance: Double = state.distance
     def setLinkLength(length: Double): Unit = state.currentLinkLength = length
-    def roundTripState(): Unit = state = core.util.JsonUtil.fromJson[SubwayState](core.util.JsonUtil.toJson(state))
+    def roundTripState(): Unit = state = JsonUtil.fromJson[SubwayState](json.JsonUtil.toJson(state))
     def completeLeave(): Unit = {
       registerAwaitedReply(Movable.leaveLinkAwaitKey(19L), "LeaveLinkData")
       actHandleReceiveLeaveLinkInfo(event(19L, "leave"),

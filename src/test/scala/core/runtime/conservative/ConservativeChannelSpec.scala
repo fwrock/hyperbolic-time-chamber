@@ -13,15 +13,18 @@ import core.enumeration.{CreationTypeEnum, ReportTypeEnum, TimeManagerTypeEnum}
 import core.runtime.accounting.*
 import core.runtime.conservative.*
 import core.metrics.core.SimulationMetricSet
+
 import io.prometheus.client.CollectorRegistry
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.{ActorRef, ActorSystem, Terminated}
 import org.apache.pekko.testkit.{TestActorRef, TestProbe}
 import org.htc.protobuf.core.entity.event.control.execution.{StartSimulationTimeEvent, StopSimulationEvent}
 import org.htc.protobuf.core.entity.event.control.load.InitializeEntityAckEvent
+import org.interscity.htc.core.util.str.StringUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 import scala.concurrent.duration.*
 
@@ -113,7 +116,7 @@ class ConservativeChannelSpec extends AnyFlatSpec with Matchers with BeforeAndAf
     creator.awaitAssert(worker.underlyingActor.ready shouldBe true, 5.seconds, 10.millis)
     gtm.send(worker, ConservativeMembership("registration", Vector(worker)))
     gtm.send(worker, RegisterConservativeProcess("registration", gtm.ref,
-      JoinRuntime(org.htc.protobuf.core.entity.actor.Identify(id = 42L, classType = core.util.StringUtil.getModelClassName("example.Node")), destination.ref, None)))
+      JoinRuntime(org.htc.protobuf.core.entity.actor.Identify(id = 42L, classType = StringUtil.getModelClassName("example.Node")), destination.ref, None)))
     destination.expectMsgType[RuntimeJoined]
     val source = TestActorRef(new RegistrationLP(Properties(entityId = "41", resourceId = "registration",
       actorType = CreationTypeEnum.PoolDistributed, runtimeCoordinator = Some(gtm.ref),

@@ -1,8 +1,8 @@
 package org.interscity.htc.model.hybrid.util.avro
 
 import org.interscity.htc.avro.model.hybrid.routing.{ DynamicLinkCostEvent, SimulationMode }
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.hybrid.entity.state.model.DynamicLinkCost
-import org.interscity.htc.core.util.JsonUtil
 
 import scala.util.{ Failure, Success, Try }
 

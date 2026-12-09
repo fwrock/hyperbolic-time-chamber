@@ -2,8 +2,8 @@ package org.interscity.htc
 package model.mobility.support.car
 
 import model.mobility.entity.state.{CarJourneyState, CarState, DriverAttributes}
-import core.util.JsonUtil
 import model.mobility.entity.state.enumeration.ActorTypeEnum
+import org.interscity.htc.core.util.json.JsonUtil
 
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatest.matchers.should.Matchers

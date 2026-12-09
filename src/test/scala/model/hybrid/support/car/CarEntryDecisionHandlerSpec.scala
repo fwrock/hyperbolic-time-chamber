@@ -4,8 +4,12 @@ package model.hybrid.support.car
 import org.interscity.htc.model.disruption.*
 import model.hybrid.entity.state.CarState
 import model.hybrid.entity.state.enumeration.ActorTypeEnum
+
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 
 class CarEntryDecisionHandlerSpec extends AnyFlatSpec with Matchers {
@@ -42,7 +46,7 @@ class CarEntryDecisionHandlerSpec extends AnyFlatSpec with Matchers {
   it should "ignore early scheduled wakes while waiting, including after JSON restoration" in {
     val f = new Fixture; f.handler.offered(f.offer)
     f.handler.decided(EntryDecision(EntryAction.Wait, EntryDecisionReason.UnknownClearance, Some(30L)))
-    f.state = core.util.JsonUtil.fromJson[CarState](core.util.JsonUtil.toJson(f.state))
+    f.state = JsonUtil.fromJson[CarState](json.JsonUtil.toJson(f.state))
     f.handler.deferEarlyWake() shouldBe true
     f.state.entryOfferConsent shouldBe None
     f.tick = 30

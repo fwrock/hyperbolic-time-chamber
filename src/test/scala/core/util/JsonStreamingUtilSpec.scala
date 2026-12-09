@@ -1,8 +1,10 @@
 package org.interscity.htc
 package core.util
 
+import org.interscity.htc.core.util.json.JsonStreamingUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import java.io.ByteArrayInputStream
 import java.nio.charset.StandardCharsets.UTF_8
 

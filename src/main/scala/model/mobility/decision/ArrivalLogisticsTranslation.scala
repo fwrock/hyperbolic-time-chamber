@@ -82,7 +82,7 @@ object ArrivalLogisticsTranslation {
     )
 
   /** Full single-leg translation entry point used by [[NearestStopUtilityEngine]] and
-    * [[TravelTimeEngine]]. `None` when the mode string is unresolvable (`"auto"`), or a
+    * [[TravelTimeEngine]]. `None` when the mode str is unresolvable (`"auto"`), or a
     * private-vehicle/transit leg is missing the data it needs to build a complete [[AtomicLeg]].
     */
   def translate(originNodeId: Long, destinationNodeId: Long, logistics: ArrivalLogistics): Option[AtomicLeg] =

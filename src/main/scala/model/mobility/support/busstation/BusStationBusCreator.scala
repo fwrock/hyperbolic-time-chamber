@@ -7,7 +7,7 @@ import org.interscity.htc.model.mobility.entity.state.enumeration.MovableStatusE
 import org.htc.protobuf.core.entity.actor.Identify
 import org.interscity.htc.core.types.Tick
 import org.interscity.htc.core.util.IdUtil
-import org.interscity.htc.core.util.JsonUtil.toJson
+import org.interscity.htc.core.util.json.JsonUtil.toJson
 import org.interscity.htc.core.metrics.model.hybrid.BusStationMetrics
 import core.actor.trace.ActorTrace
 import scala.collection.mutable

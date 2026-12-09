@@ -49,9 +49,9 @@ object SettingsRoutes {
       s""""overridden":${R.get(key).isDefined},"restartRequired":${R.isStartupOnly(key)}}"""
   }
 
-  /** Flatten a JSON object to dotted keys → string values; arrays stay as JSON text. */
+  /** Flatten a JSON object to dotted keys → str values; arrays stay as JSON text. */
   private[api] def flatten(node: JsonNode, prefix: String, out: mutable.LinkedHashMap[String, String]): Unit =
-    if (node.isObject && !(prefix.nonEmpty && SimulatorSettingsRegistry.typeOf(SimulatorSettingsRegistry.effective, prefix) == "string" && SimulatorSettingsRegistry.effective.hasPath(prefix))) {
+    if (node.isObject && !(prefix.nonEmpty && SimulatorSettingsRegistry.typeOf(SimulatorSettingsRegistry.effective, prefix) == "str" && SimulatorSettingsRegistry.effective.hasPath(prefix))) {
       node.fields().asScala.foreach {
         e => flatten(e.getValue, if (prefix.isEmpty) e.getKey else prefix + "." + e.getKey, out)
       }

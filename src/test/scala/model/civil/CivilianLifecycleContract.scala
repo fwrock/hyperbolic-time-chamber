@@ -5,6 +5,8 @@ import org.interscity.htc.core.actor.manager.loadbalance.migration.MigrationSnap
 import org.interscity.htc.core.entity.event.FinishEvent
 import org.interscity.htc.model.civil.entity.state.*
 import org.apache.pekko.actor.ActorSystem
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -173,8 +175,8 @@ abstract class CivilianLifecycleContract(namespace: String) extends AnyFlatSpec 
     rig.wake(0L)
     rig.wake(10L)
     rig.wake(11L)
-    val snapshot = org.interscity.htc.core.util.JsonUtil.fromJson[MigrationSnapshot](
-      org.interscity.htc.core.util.JsonUtil.toJson(rig.checkpoint))
+    val snapshot = JsonUtil.fromJson[MigrationSnapshot](
+      json.JsonUtil.toJson(rig.checkpoint))
     runUntil(rig, 100L)
     rig.node shouldBe Some(1L)
     rig.restore(snapshot)
@@ -209,8 +211,8 @@ abstract class CivilianLifecycleContract(namespace: String) extends AnyFlatSpec 
     rig.next shouldBe None
     rig.civil.pendingPerception.map(_.requestId) shouldBe Some(1L)
     rig.completedTrips shouldBe 0
-    val checkpoint = org.interscity.htc.core.util.JsonUtil.fromJson[MigrationSnapshot](
-      org.interscity.htc.core.util.JsonUtil.toJson(rig.checkpoint))
+    val checkpoint = json.JsonUtil.fromJson[MigrationSnapshot](
+      json.JsonUtil.toJson(rig.checkpoint))
     val quietStreet = CivilNeighborhoodObservation(0L, 1L, 0, 0, 0.0)
     rig.reply(99L, quietStreet)
     rig.reply(1L, quietStreet, senderId = 501L)

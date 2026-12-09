@@ -1,7 +1,9 @@
 package org.interscity.htc
 package core.api
 
-import com.typesafe.config.{ Config, ConfigFactory, ConfigResolveOptions, ConfigValueType }
+import com.typesafe.config.{Config, ConfigFactory, ConfigResolveOptions, ConfigValueType}
+import org.interscity.htc.core.util
+import org.interscity.htc.core.util.scenario.SettingOwnership
 
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
@@ -30,6 +32,8 @@ object SimulatorSettingsRegistry {
 
   /** Catalog of all known settings exposed via the API. */
   val catalog: List[SettingDef] = List(
+    SettingDef("htc.report-manager.link-summary-window-ticks", "HTC_LINK_SUMMARY_WINDOW_TICKS",
+      "Physics ticks per aggregated link-summary window; 1 retains per-step output", "1"),
     SettingDef("htc.time-manager.scheduling-strategy", "HTC_TIME_MANAGER_SCHEDULING_STRATEGY",
       "Scheduling ownership strategy; auto selects node-local-tick for direct conservative execution and cluster-pool otherwise", "auto"),
     SettingDef("htc.report-manager.placement", "HTC_REPORT_PLACEMENT",
@@ -187,12 +191,12 @@ object SimulatorSettingsRegistry {
     )
     .toMap
   private val overrides = new ConcurrentHashMap[String, String]()
-  private case class ScenarioLayer(config: Config, values: Map[String, String])
+  private case class ScenarioLayer(config: Config, values: Map[String, String], executionKeys: Set[String] = Set.empty)
   @volatile private var scenario = ScenarioLayer(ConfigFactory.empty(), Map.empty)
   private val version = new AtomicLong(0L)
 
   private lazy val baseConfig: Config = ConfigFactory.load()
-  /** Declared types/defaults independent of environment string substitutions. */
+  /** Declared types/defaults independent of environment str substitutions. */
   private[htc] lazy val declaredDefaults: Config = ConfigFactory.parseResources("application.conf")
     .resolve(ConfigResolveOptions.defaults().setUseSystemEnvironment(false).setAllowUnresolved(true))
 
@@ -245,9 +249,10 @@ object SimulatorSettingsRegistry {
   def clearAll(): Unit = { overrides.clear(); version.incrementAndGet() }
 
   /** Atomically replace the scenario layer; omitted values never leak from a previous scenario. */
-  def installScenario(config: Config): Unit = {
-    val values = config.entrySet().asScala.map(e => e.getKey -> renderValue(config, e.getKey)).toMap
-    scenario = ScenarioLayer(config, values)
+  def installScenario(config: Config, executionKeys: Set[String] = Set.empty): Unit = {
+    val values = config.entrySet().asScala.map(e => e.getKey -> renderValue(config, e.getKey)).toMap ++
+      SettingOwnership.keys.filter(k => config.hasPathOrNull(k) && !config.hasPath(k)).map(_ -> "").toMap
+    scenario = ScenarioLayer(config, values, executionKeys)
     version.incrementAndGet()
   }
 
@@ -304,16 +309,16 @@ object SimulatorSettingsRegistry {
 
   private val jsonMapper = new com.fasterxml.jackson.databind.ObjectMapper()
 
-  /** "string" | "number" | "boolean" | "list" | "object" | "null" for a key in `base` ("string" when absent). */
+  /** "str" | "number" | "boolean" | "list" | "object" | "null" for a key in `base` ("str" when absent). */
   def typeOf(base: Config, key: String): String =
-    if (!base.hasPath(key)) "string"
+    if (!base.hasPath(key)) "str"
     else base.getValue(key).valueType match {
       case ConfigValueType.NUMBER  => "number"
       case ConfigValueType.BOOLEAN => "boolean"
       case ConfigValueType.LIST    => "list"
       case ConfigValueType.OBJECT  => "object"
       case ConfigValueType.NULL    => "null"
-      case _                       => "string"
+      case _                       => "str"
     }
 
   /** Every settable key: the curated catalog plus every leaf under `htc.` in the loaded config. */
@@ -323,7 +328,7 @@ object SimulatorSettingsRegistry {
         e => "htc." + e.getKey
       ).toList
     ).getOrElse(Nil)
-    (catalog.map(_.configPath) ++ fromConf).distinct.sorted
+    (catalog.map(_.configPath) ++ fromConf ++ util.scenario.SettingOwnership.keys).distinct.sorted
   }
 
   def describe(key: String): String = catalogByPath.get(key).map(_.description).getOrElse("")
@@ -335,7 +340,7 @@ object SimulatorSettingsRegistry {
       if (baseConfig.hasPath(key)) renderValue(baseConfig, key) else ""
     )
 
-  /** Value of `key` in `config` rendered as a plain string (lists as JSON arrays). */
+  /** Value of `key` in `config` rendered as a plain str (lists as JSON arrays). */
   def renderValue(config: Config, key: String): String =
     if (!config.hasPath(key)) ""
     else {
@@ -398,6 +403,7 @@ object SimulatorSettingsRegistry {
   /** Source of the effective value. */
   def effectiveSource(key: String): String =
     if (overrides.containsKey(key)) "api_override"
+    else if (scenario.executionKeys(key)) "simulation_settings_json"
     else if (scenario.values.contains(key)) "simulation_json"
     else
       catalogByPath

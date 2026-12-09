@@ -1,9 +1,9 @@
 package org.interscity.htc
 package model.mobility.entity.state
 
-import core.util.JsonUtil
 import org.interscity.htc.model.mobility.entity.state.plan._
 import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.json.JsonUtil
 
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

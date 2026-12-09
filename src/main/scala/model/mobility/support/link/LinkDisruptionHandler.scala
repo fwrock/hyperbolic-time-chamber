@@ -2,10 +2,13 @@ package org.interscity.htc
 package model.mobility.support.link
 
 import core.entity.event.ActorInteractionEvent
+
 import org.interscity.htc.model.disruption.*
 import model.mobility.entity.state.LinkState
 import model.mobility.entity.event.data.EnterLinkData
 import model.mobility.entity.state.enumeration.{ActorTypeEnum, EventTypeEnum}
+
+import org.interscity.htc.core.util.str.StringPool
 
 class LinkDisruptionHandler(
   stateFn: () => LinkState,
@@ -129,7 +132,7 @@ class LinkDisruptionHandler(
     if (s.isMicroMode || (s.disruptions.isEmpty && !s.dynamicDisruptionConfig.enabled) || s.disruptedTraversals.exists(_.actorId == event.actorRefId)) return
     val duration = nominalTicks(s.registered.size.toLong)
     s.disruptedTraversals = s.disruptedTraversals :+ MesoDisruptedTraversal(event.actorRefId,
-      core.util.StringPool.intern(event.shardRefId), tickFn(), duration)
+      StringPool.intern(event.shardRefId), tickFn(), duration)
     val o = observation
     if (o.activeIds.nonEmpty) sendFn(event.actorRefId, event.shardRefId, o, EventTypeEnum.DisruptionObservation.toString)
   }

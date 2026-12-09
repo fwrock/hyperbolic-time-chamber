@@ -1,6 +1,6 @@
 package org.interscity.htc.model.mobility.util.cache
 
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.mobility.entity.state.model.DynamicLinkCost
 import org.interscity.htc.system.database.redis.RedisClient
 

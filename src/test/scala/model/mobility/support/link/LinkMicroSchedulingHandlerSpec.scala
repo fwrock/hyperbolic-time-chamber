@@ -2,13 +2,13 @@ package org.interscity.htc
 package model.mobility.support.link
 
 import core.enumeration.CreationTypeEnum.LoadBalancedDistributed
-import core.util.JsonUtil
 import model.mobility.entity.event.data.{EnterLinkData, LinkAccessRequest, MicroLeaveLinkData}
 import model.mobility.entity.event.data.vehicle.RequestLinkAccessData
 import model.mobility.entity.event.node.LinkAccessData
 import model.mobility.entity.state.LinkState
 import model.mobility.entity.state.enumeration.{ActorTypeEnum, LinkCapacityStateEnum, SimulationModeEnum}
 import model.mobility.entity.state.enumeration.TrafficSignalPhaseStateEnum.{Green, Red}
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

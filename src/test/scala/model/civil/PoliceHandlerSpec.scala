@@ -1,7 +1,7 @@
 package org.interscity.htc.model.civil
 
 import com.typesafe.config.ConfigFactory
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.civil.coupling.mobility.PoliceMobilityPort
 import org.interscity.htc.model.civil.entity.event.RequestCivilArrest
 import org.interscity.htc.model.civil.entity.state.*

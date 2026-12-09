@@ -13,9 +13,9 @@ import org.interscity.htc.core.entity.event.data.BaseEventData
   * @param vehicleId
   *   The vehicle/movable actor id
   * @param actorType
-  *   Vehicle mode string (Car, Bus, Bicycle, etc.)
+  *   Vehicle mode str (Car, Bus, Bicycle, etc.)
   * @param actorCreationType
-  *   How the actor was created (string)
+  *   How the actor was created (str)
   * @param vehicleCountOnLink
   *   Instantaneous count at the moment of the event
   */

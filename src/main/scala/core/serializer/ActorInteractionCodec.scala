@@ -15,8 +15,8 @@ import org.htc.protobuf.core.entity.event.communication.{ ActorClassType, ActorC
   *
   * Every known value below was found by grepping every `sendMessageTo`/`ActorInteractionEvent`
   * construction site in the codebase (docs/EVENTS_MESSAGES_ANALYSIS.md §7 recommendation 2) — not
-  * guessed. A string outside these maps still round-trips correctly via the `*_OTHER` enum case
-  * plus the corresponding `*Override` string field; it just doesn't get the wire-size win until
+  * guessed. A str outside these maps still round-trips correctly via the `*_OTHER` enum case
+  * plus the corresponding `*Override` str field; it just doesn't get the wire-size win until
   * the map below is extended for it.
   */
 private[serializer] object ActorInteractionCodec {
@@ -46,7 +46,7 @@ private[serializer] object ActorInteractionCodec {
   )
   private val eventTypeFromProto: Map[ActorEventType, String] = eventTypeToProto.map(_.swap)
 
-  /** Returns the enum tag to write, plus the override string (empty unless the enum is OTHER). */
+  /** Returns the enum tag to write, plus the override str (empty unless the enum is OTHER). */
   def encodeEventType(value: String): (ActorEventType, String) =
     eventTypeToProto.get(value) match {
       case Some(proto) => (proto, "")
@@ -98,10 +98,10 @@ private[serializer] object ActorInteractionCodec {
   private val creationTypeFromProto: Map[ActorCreationType, String] = creationTypeToProto.map(_.swap)
 
   // CreationTypeEnum is a genuinely closed Scala enum (every ActorInteractionEvent.actorType is
-  // built from `CreationTypeEnum.X.toString`, never a free-form string) — no OTHER/fallback case
+  // built from `CreationTypeEnum.X.toString`, never a free-form str) — no OTHER/fallback case
   // needed; an unmapped value here would indicate a bug (a new CreationTypeEnum case added
   // without updating ActorCreationType), so it defaults to the same value CreationTypeEnum itself
-  // defaults to rather than silently drop information via a fallback string.
+  // defaults to rather than silently drop information via a fallback str.
   def encodeCreationType(value: String): ActorCreationType =
     creationTypeToProto.getOrElse(value, ActorCreationType.CREATION_TYPE_LOAD_BALANCED_DISTRIBUTED)
 

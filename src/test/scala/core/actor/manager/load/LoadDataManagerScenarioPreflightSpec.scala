@@ -4,7 +4,6 @@ package core.actor.manager.load
 import core.entity.configuration.{ ActorDataSource, DataSource, LoadFilterSimulation }
 import core.entity.event.control.load.{ EagerLoadDataReadyEvent, LoadDataEvent, ScenarioPreflightValidationFailedEvent }
 import core.enumeration.{ CreationTypeEnum, DataSourceTypeEnum, LoadingStrategyEnum, ReportTypeEnum }
-import core.util.JsonUtil
 
 import org.interscity.htc.model.hybrid.entity.state.PersonState
 import org.interscity.htc.model.hybrid.entity.state.plan.{ Activity, AtTick, ConcreteMode, ModeDecisionRequest, PendingDecision, PlanElement }
@@ -12,6 +11,7 @@ import org.interscity.htc.model.hybrid.entity.state.plan.{ Activity, AtTick, Con
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.{ TestKit, TestProbe }
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpecLike
 import org.scalatest.matchers.should.Matchers

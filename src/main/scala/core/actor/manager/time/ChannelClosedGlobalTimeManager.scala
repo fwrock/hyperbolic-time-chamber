@@ -6,7 +6,7 @@ import core.metrics.core.{SimulationMetricSet, SimulationMetrics}
 import core.entity.event.{FinishEvent, SpontaneousEvent}
 import core.entity.event.control.execution.TimeManagerRegisterEvent
 import core.entity.event.control.load.*
-import core.entity.event.control.loadbalance.{ RequestMigrationPauseEvent, MigrationSafeEvent, MigrationCompleteNotifyEvent }
+import core.entity.event.control.loadbalance.{MigrationCompleteNotifyEvent, MigrationSafeEvent, RequestMigrationPauseEvent}
 import core.runtime.EventOrder
 import core.runtime.accounting.*
 import core.runtime.conservative.*
@@ -14,11 +14,14 @@ import core.runtime.conservative.partition.PartitionOwners
 import core.actor.manager.time.partition.NodeLocalTimeManager
 import core.types.Tick
 import core.util.ManagerConstantsUtil.{GLOBAL_TIME_MANAGER_ACTOR_NAME, REPORT_MANAGER_ACTOR_NAME}
+
 import org.apache.pekko.actor.{ActorRef, ExtendedActorSystem, Props, Terminated}
 import org.apache.pekko.cluster.{Cluster, MemberStatus}
 import org.htc.protobuf.core.entity.actor.Identify
 import org.htc.protobuf.core.entity.event.communication.ScheduleEvent
 import org.htc.protobuf.core.entity.event.control.execution.{StartSimulationTimeEvent, StopSimulationEvent}
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
+
 import scala.collection.mutable
 import scala.util.control.NonFatal
 
@@ -99,7 +102,7 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
       require(expectedWorkers > 0, "node-local node count must be positive")
       require(!SimulatorSettingsRegistry.getBoolean("htc.load-balance-manager.enabled", config),
         "node-local-tick requires live load balancing disabled")
-      timeManagersPool = core.util.ActorCreatorUtil.createRouterPool(
+      timeManagersPool = ActorCreatorUtil.createRouterPool(
         context, context.system, localTimeManagerProps(), "node-local-time-managers", expectedWorkers, 1)
       simulationManager ! TimeManagerRegisterEvent(timeManagersPool, runtimeCoordinatorForActors)
     }

@@ -9,7 +9,7 @@ import org.scalatest.matchers.should.Matchers
 
 class ArrivalLogisticsTranslationSpec extends AnyFlatSpec with Matchers {
 
-  "modeOf" should "resolve every concrete mode string" in {
+  "modeOf" should "resolve every concrete mode str" in {
     ArrivalLogisticsTranslation.modeOf("walk") shouldBe Some(ConcreteMode.Walk)
     ArrivalLogisticsTranslation.modeOf("car") shouldBe Some(ConcreteMode.Car)
     ArrivalLogisticsTranslation.modeOf("bicycle") shouldBe Some(ConcreteMode.Bicycle)

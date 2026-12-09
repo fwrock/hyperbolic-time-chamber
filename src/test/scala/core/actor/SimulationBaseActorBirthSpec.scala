@@ -9,7 +9,6 @@ import core.entity.state.BaseState
 import core.enumeration.{CreationTypeEnum, ReportTypeEnum, TimeManagerTypeEnum}
 import core.runtime.{EventOrder, OptimisticExecutionLimits}
 import core.runtime.accounting.*
-import core.util.JsonUtil
 
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
@@ -18,6 +17,7 @@ import org.htc.protobuf.core.entity.event.communication.ScheduleEvent
 import org.htc.protobuf.core.entity.event.control.load.InitializeEntityAckEvent
 import org.interscity.htc.core.entity.event.control.rollback
 import org.interscity.htc.core.entity.event.control.rollback.AntiMessagePayload
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

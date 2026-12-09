@@ -1,9 +1,9 @@
 package org.interscity.htc
 package model.mobility.validation
 
-import core.util.JsonUtil
 import model.mobility.entity.state.model.VehicleInLane
 import model.mobility.micro.strategy.DefaultMicroSimulationStrategy
+import org.interscity.htc.core.util.json.JsonUtil
 
 import java.nio.file.{Files, Path}
 import scala.collection.mutable

@@ -7,7 +7,8 @@ import core.metrics.core.ManagerMetrics
 
 import org.apache.pekko.actor.{ ActorRef, Props }
 import org.interscity.htc.core.entity.actor.properties.Properties
-import org.interscity.htc.core.util.{ ActorCreatorUtil, DistributedUtil }
+import org.interscity.htc.core.util.DistributedUtil
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
 
 import scala.collection.mutable
 

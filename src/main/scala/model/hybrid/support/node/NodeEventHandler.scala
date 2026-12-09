@@ -14,7 +14,7 @@ import org.interscity.htc.model.hybrid.entity.state.enumeration.TrafficSignalPha
 import org.interscity.htc.core.entity.actor.ShardActorId
 import org.interscity.htc.core.entity.event.ActorInteractionEvent
 import org.interscity.htc.core.types.Tick
-import org.interscity.htc.core.util.StringPool
+import org.interscity.htc.core.util.str.StringPool
 import scala.collection.mutable
 
 class NodeEventHandler(

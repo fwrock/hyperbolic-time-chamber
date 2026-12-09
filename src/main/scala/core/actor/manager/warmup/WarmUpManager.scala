@@ -7,8 +7,11 @@ import core.entity.event.control.warmup.{StartWarmUpWorkersEvent, WarmUpAllDoneE
 import core.entity.state.DefaultState
 import core.runtime.accounting.RuntimeFailure
 import core.util.ManagerConstantsUtil.WARM_UP_MANAGER_ACTOR_NAME
+
 import org.apache.pekko.actor.{ActorRef, Props, Terminated}
 import org.htc.protobuf.core.entity.event.control.execution.StopSimulationEvent
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
+
 import scala.collection.mutable
 import scala.util.control.NonFatal
 
@@ -30,7 +33,7 @@ class WarmUpManager(val simulationManager: ActorRef, val expectedWorkers: Int)
   override def onStart(): Unit = {
     require(expectedWorkers > 0, "warm-up needs at least one worker")
     val perNode = SimulatorSettingsRegistry.getInt("htc.warmup.max-workers-per-node", org.interscity.htc.core.api.SimulatorSettingsRegistry.overlay(context.system.settings.config))
-    org.interscity.htc.core.util.ActorCreatorUtil.createRouterPool(
+    ActorCreatorUtil.createRouterPool(
       context, context.system, WarmUpWorker.props(self), "warm-up-worker-pool", expectedWorkers, perNode)
   }
 

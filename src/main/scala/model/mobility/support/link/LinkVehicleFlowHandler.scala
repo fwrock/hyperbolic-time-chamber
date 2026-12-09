@@ -2,20 +2,17 @@ package org.interscity.htc
 package model.mobility.support.link
 
 import core.types.Tick
+
 import org.interscity.htc.core.entity.event.ActorInteractionEvent
 import org.interscity.htc.model.mobility.entity.event.data.link.LinkInfoData
-import org.interscity.htc.model.mobility.entity.event.data.{
-  EnterLinkData,
-  LeaveLinkData,
-  MicroEnterLinkData,
-  MicroLeaveLinkData
-}
+import org.interscity.htc.model.mobility.entity.event.data.{EnterLinkData, LeaveLinkData, MicroEnterLinkData, MicroLeaveLinkData}
 import org.interscity.htc.model.mobility.entity.state.LinkState
-import org.interscity.htc.model.mobility.entity.state.enumeration.{ EventTypeEnum, SimulationModeEnum, microMaxAcceleration, microMaxDeceleration }
-import org.interscity.htc.model.mobility.entity.state.model.{ LinkRegister, PendingEntryReply, VehicleInLane }
+import org.interscity.htc.model.mobility.entity.state.enumeration.{EventTypeEnum, SimulationModeEnum, microMaxAcceleration, microMaxDeceleration}
+import org.interscity.htc.model.mobility.entity.state.model.{LinkRegister, PendingEntryReply, VehicleInLane}
 import org.interscity.htc.core.enumeration.CreationTypeEnum.LoadBalancedDistributed
+import org.interscity.htc.core.util.str.StringPool
 import org.interscity.htc.model.mobility.entity.event.node.LinkAccessData
-import org.interscity.htc.model.mobility.entity.event.data.link.{ PermitReturnData, PermitRevokeData }
+import org.interscity.htc.model.mobility.entity.event.data.link.{PermitReturnData, PermitRevokeData}
 import org.interscity.htc.model.mobility.entity.state.enumeration.LinkCapacityStateEnum
 import org.interscity.htc.model.mobility.entity.state.enumeration.TrafficSignalPhaseStateEnum.Green
 import org.interscity.htc.model.mobility.util.SpeedUtil
@@ -284,7 +281,7 @@ class LinkVehicleFlowHandler(
       require(data.actorType == model.mobility.entity.state.enumeration.ActorTypeEnum.Car,
         "queued MICRO entry currently supports Car only")
       val pending = model.mobility.entity.state.model.PendingMicroEntry(event.actorRefId,
-        core.util.StringPool.intern(event.shardRefId),event.tick,event.seq,data)
+        StringPool.intern(event.shardRefId),event.tick,event.seq,data)
       // The list is kept sorted, so insert at the ordered position instead of re-sorting it.
       def key(p: model.mobility.entity.state.model.PendingMicroEntry) = (p.requestedTick,p.actorId,p.requestSeq)
       val (before,after) = requestedState.pendingMicroEntries.filterNot(_.actorId == pending.actorId)

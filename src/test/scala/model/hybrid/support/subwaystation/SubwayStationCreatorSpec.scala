@@ -3,8 +3,9 @@ package model.hybrid.support.subwaystation
 
 import core.entity.actor.ShardActorId
 import model.hybrid.entity.state.SubwayStationState
-import model.hybrid.entity.state.model.{ SubwayInformation, SubwayLineInformation, SubwayRouteEntry, SubwayStationNode }
+import model.hybrid.entity.state.model.{SubwayInformation, SubwayLineInformation, SubwayRouteEntry, SubwayStationNode}
 
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -156,7 +157,7 @@ class SubwayStationCreatorSpec extends AnyFlatSpec with Matchers {
       SubwayRouteEntry(SubwayStationNode(1L, 20L), 1001L))
     val creator = newCreator(state, mutable.ListBuffer.empty)
     val json = creator.prepareSubway(subwayInfo(), "line-1", startTick = 200L)
-    core.util.JsonUtil.convertValue[model.hybrid.entity.state.SubwayState](json).destination shouldBe 20L
+    JsonUtil.convertValue[model.hybrid.entity.state.SubwayState](json).destination shouldBe 20L
   }
   it should "prepare simultaneous lines in stable order across map representations" in {
     val a = stateWithRoute("line-a")

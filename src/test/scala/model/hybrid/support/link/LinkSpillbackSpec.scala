@@ -3,7 +3,6 @@ package model.hybrid.support.link
 
 import core.entity.event.ActorInteractionEvent
 import core.enumeration.CreationTypeEnum.LoadBalancedDistributed
-import core.util.JsonUtil
 import model.hybrid.entity.event.data.*
 import model.hybrid.entity.event.data.link.*
 import model.hybrid.entity.event.data.vehicle.*
@@ -14,6 +13,7 @@ import model.hybrid.entity.state.model.*
 import model.hybrid.micro.strategy.DefaultMicroSimulationStrategy
 import model.hybrid.support.car.{CarJourneyReporter, CarSignalHandler}
 import model.hybrid.support.node.NodeEventHandler
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

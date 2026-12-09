@@ -6,6 +6,8 @@ import core.entity.configuration.Simulation
 import core.types.Tick
 import core.modelbinding.ModelBindings
 
+import org.interscity.htc.core.util.str.StringUtil
+
 final case class SimulationClock(secondsPerTick: Double = 1.0) {
   require(secondsPerTick.isFinite && secondsPerTick > 0.0 && secondsPerTick <= 1.0,
     "tickDuration must be finite seconds in (0, 1]")

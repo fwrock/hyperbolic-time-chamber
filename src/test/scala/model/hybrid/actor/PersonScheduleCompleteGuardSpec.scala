@@ -4,11 +4,11 @@ package model.hybrid.actor
 import core.actor.manager.loadbalance.migration.MigrationSnapshot
 import core.entity.actor.properties.Properties
 import core.enumeration.CreationTypeEnum
-import core.util.JsonUtil
 import model.hybrid.entity.state.PersonState
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.{ TestActorRef, TestProbe }
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

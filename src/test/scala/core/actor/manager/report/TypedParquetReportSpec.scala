@@ -3,6 +3,7 @@ package core.actor.manager.report
 
 import core.entity.event.control.report.ReportEvent
 import core.runtime.accounting.*
+
 import com.typesafe.config.ConfigFactory
 import org.apache.avro.generic.GenericRecord
 import org.apache.hadoop.fs.Path as HadoopPath
@@ -11,11 +12,13 @@ import org.apache.parquet.hadoop.ParquetFileReader
 import org.apache.parquet.hadoop.metadata.CompressionCodecName
 import org.apache.parquet.hadoop.util.HadoopInputFile
 import org.apache.hadoop.conf.Configuration
-import org.apache.pekko.actor.{ ActorSystem, Props }
+import org.apache.pekko.actor.{ActorSystem, Props}
 import org.apache.pekko.testkit.TestProbe
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import java.nio.file.Files
 import java.time.LocalDateTime
 import scala.concurrent.duration.*
@@ -128,7 +131,7 @@ class TypedParquetReportSpec extends AnyFlatSpec with Matchers with BeforeAndAft
         row.get("lamport_tick").asInstanceOf[Long] shouldBe event.lamportTick
         Option(row.get("event_type")).map(_.toString) shouldBe Option(event.label)
         row.get("capacity_data_v1") shouldBe null
-        row.get("data").toString shouldBe core.util.JsonUtil.toReportJson(event.data)
+        row.get("data").toString shouldBe JsonUtil.toReportJson(event.data)
       }
       reader.read() shouldBe null
     } finally reader.close()

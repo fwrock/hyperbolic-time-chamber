@@ -2,7 +2,6 @@ package org.interscity.htc
 package model.mobility.actor
 
 import core.actor.SimulationBaseActor
-import core.util.StringPool
 import org.interscity.htc.model.mobility.entity.state.*
 
 import core.entity.event.{ ActorInteractionEvent, SpontaneousEvent }
@@ -26,6 +25,7 @@ import org.interscity.htc.model.mobility.entity.state.enumeration.TrafficSignalP
 import org.interscity.htc.model.mobility.support.node.NodeEventHandler
 import org.interscity.htc.model.mobility.util.CityMapUtil
 import org.interscity.htc.core.entity.actor.ShardActorId
+import org.interscity.htc.core.util.str.StringPool
 
 class Node(
   private val properties: Properties

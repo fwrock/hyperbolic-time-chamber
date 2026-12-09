@@ -1,9 +1,9 @@
 package org.interscity.htc
 package model.hybrid.entity.state.model
 
-import core.util.JsonUtil
 import model.hybrid.entity.state.enumeration.SimulationModeEnum
 import model.hybrid.entity.state.{LinkState, NodeState}
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

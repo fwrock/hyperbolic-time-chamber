@@ -1,6 +1,6 @@
 package org.interscity.htc.model.civil
 
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.civil.behavior.epstein.*
 import org.interscity.htc.model.civil.entity.state.*
 import org.scalatest.flatspec.AnyFlatSpec

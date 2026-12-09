@@ -3,7 +3,6 @@ package model.mobility.support.link
 
 import core.entity.event.ActorInteractionEvent
 import core.enumeration.CreationTypeEnum.LoadBalancedDistributed
-import core.util.JsonUtil
 import model.mobility.entity.event.data.*
 import model.mobility.entity.event.data.link.*
 import model.mobility.entity.event.data.vehicle.*
@@ -14,6 +13,7 @@ import model.mobility.entity.state.model.*
 import model.mobility.micro.strategy.DefaultMicroSimulationStrategy
 import model.mobility.support.car.{CarJourneyReporter, CarSignalHandler}
 import model.mobility.support.node.NodeEventHandler
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

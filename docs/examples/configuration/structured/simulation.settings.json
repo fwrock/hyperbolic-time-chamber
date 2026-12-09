@@ -1,0 +1,29 @@
+{
+  "$schema": "schemas/simulation.settings.schema.json",
+  "format": "htc.simulation-settings.v1",
+  "synchronization": {
+    "timeManagerType": "discrete-event",
+    "parameters": {
+      "htc.time-manager.total-instances": 2,
+      "htc.time-manager.max-instances-per-node": 2,
+      "htc.time-manager.node-local.workers-per-node": 2,
+      "htc.time-manager.conservative-transport": "channel-closed"
+    }
+  },
+  "reporters": {
+    "parameters": {
+      "htc.report-manager.json.number-of-instances": 1,
+      "htc.report-manager.json.number-of-instances-per-node": 1
+    }
+  },
+  "allocation": {
+    "parameters": {
+      "htc.load-balance-manager.enabled": false
+    }
+  },
+  "execution": {
+    "warmupTargets": [
+      "org.interscity.htc.model.hybrid.util.CityMapUtil#warmUp"
+    ]
+  }
+}

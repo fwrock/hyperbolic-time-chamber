@@ -2,13 +2,13 @@ package org.interscity.htc
 package model.mobility.support.link
 
 import com.typesafe.config.ConfigFactory
-import core.util.JsonUtil
 import model.mobility.entity.event.data.link.MicroBoundaryUpdateData
 import model.mobility.entity.state.LinkState
 import model.mobility.entity.state.enumeration.SimulationModeEnum
 import model.mobility.entity.state.model.*
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.serialization.{ SerializationExtension, Serializers }
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

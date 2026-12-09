@@ -1,12 +1,12 @@
 package org.interscity.htc
 package model.hybrid.support.person
 
-import core.util.JsonUtil
 import model.disruption.*
 import model.hybrid.entity.state.{PersonState, TripExecutionState}
 import model.hybrid.entity.state.plan.*
 import model.hybrid.entity.event.data.person.{StartTripData, TripCompletedData}
 import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 import scala.collection.mutable

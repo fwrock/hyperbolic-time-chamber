@@ -4,27 +4,30 @@ package model.test
 import core.actor.manager.loadbalance.LoadBalanceTestIsolation
 import core.actor.SimulationBaseActor
 import core.actor.manager.SnapshotManager
-import core.actor.manager.loadbalance.allocation.{ LoadBalanceShardAllocator, ShardAllocatorRegistry }
-import core.actor.manager.loadbalance.migration.{ MigrationSnapshot, MigrationStateStoreRegistry }
+import core.actor.manager.loadbalance.allocation.{LoadBalanceShardAllocator, ShardAllocatorRegistry}
+import core.actor.manager.loadbalance.migration.{MigrationSnapshot, MigrationStateStoreRegistry}
 import core.entity.actor.properties.Properties
 import core.entity.event.EntityEnvelopeEvent
 import core.entity.event.control.migration.*
 import core.entity.event.control.loadbalance.PrepareForMigrationEvent
 import core.entity.state.DefaultState
-import core.enumeration.{ CreationTypeEnum, ReportTypeEnum }
+import core.enumeration.{CreationTypeEnum, ReportTypeEnum}
 import core.types.Tick
-import core.util.ActorCreatorUtil
 import core.metrics.core.ActorMetrics
-import model.hybrid.actor.{ Car, Person }
+import model.hybrid.actor.{Car, Person}
 import model.hybrid.entity.event.data.bus.BusUnloadPassengerData
 import model.hybrid.entity.event.data.person.TripCompletedData
-import model.hybrid.entity.state.{ CarState, PersonState }
+import model.hybrid.entity.state.{CarState, PersonState}
 import model.hybrid.entity.state.enumeration.MovableStatusEnum.Moving
+
 import com.typesafe.config.ConfigFactory
-import org.apache.pekko.actor.{ ActorRef, ActorSystem }
-import org.apache.pekko.cluster.{ Cluster, MemberStatus }
+import org.apache.pekko.actor.{ActorRef, ActorSystem}
+import org.apache.pekko.cluster.{Cluster, MemberStatus}
 import org.apache.pekko.testkit.TestProbe
 import org.htc.protobuf.core.entity.event.control.execution.DestructEvent
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -239,7 +242,7 @@ class ShardHandoffLifecycleSpec extends AnyFlatSpec with Matchers with BeforeAnd
     allocator.forType(classOf[HandoffCounterActor].getName).requestRebalance(preparation.shardId, region)
     control.expectMsg(HandoffCounter(original.ref, 1L))
     val finalSave = saves.expectMsgType[SaveFinalMigrationSnapshotEvent](10.seconds)
-    core.util.JsonUtil.fromJson[DefaultState](finalSave.snapshot.stateJson).eventsAmount shouldBe 1L
+    JsonUtil.fromJson[DefaultState](finalSave.snapshot.stateJson).eventsAmount shouldBe 1L
     watcher.expectNoMessage(100.millis)
     saves.reply(FinalMigrationSnapshotSavedEvent(id, "old-batch", finalSave.revision))
     watcher.expectNoMessage(100.millis)
@@ -251,7 +254,7 @@ class ShardHandoffLifecycleSpec extends AnyFlatSpec with Matchers with BeforeAnd
     control.expectMsg(HandoffCounter(original.ref, 2L))
     val nextFinal = saves.expectMsgType[SaveFinalMigrationSnapshotEvent]
     nextFinal.revision shouldBe 2L
-    core.util.JsonUtil.fromJson[DefaultState](nextFinal.snapshot.stateJson).eventsAmount shouldBe 2L
+    json.JsonUtil.fromJson[DefaultState](nextFinal.snapshot.stateJson).eventsAmount shouldBe 2L
     saves.reply(FinalMigrationSnapshotSavedEvent(id, finalSave.batchId, finalSave.revision))
     watcher.expectNoMessage(100.millis)
     saves.reply(FinalMigrationSnapshotSavedEvent(id, nextFinal.batchId, nextFinal.revision))

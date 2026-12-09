@@ -1,10 +1,13 @@
 package org.interscity.htc
-package core.util
+package core.util.scenario
+
+import core.api.SimulatorSettingsRegistry
+import core.util.SimulationUtil
 
 import com.typesafe.config.Config
-import core.api.SimulatorSettingsRegistry
+import org.interscity.htc.core.util.json.JsonUtil
 
-import java.nio.file.{ Files, Path }
+import java.nio.file.{Files, Path}
 import scala.jdk.CollectionConverters.*
 
 /** Offline configuration manifest writer; never starts actors or runs a simulation. */

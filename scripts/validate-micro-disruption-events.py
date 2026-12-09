@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Exercise spatial MICRO disruptions in both namespaces using a real engine jar."""
+
+import sys as _contract_sys
+from pathlib import Path as _ContractPath
+_contract_sys.path.insert(0, str(_ContractPath(__file__).resolve().parent))
+from scenario_contracts import is_simulation, read_simulation, write_scenario
+
+
 import argparse
 import copy
 import hashlib
@@ -11,10 +18,13 @@ import sys
 
 
 def read(p):
-    return json.loads(p.read_text())
+    value = json.loads(p.read_text())
+    return read_simulation(p) if is_simulation(value) else value
 
 
 def write(p, data):
+    if is_simulation(data):
+        return write_scenario(p, data)
     p.write_text(json.dumps(data, indent=2) + '\n')
 
 
@@ -84,9 +94,9 @@ def prepare(generator, root, ns, mode):
                 precomputedRoute=[{'linkId': first['id'], 'nodeId': mid}, {'linkId': second['id'], 'nodeId': 4}])
             cars.append(c)
         write(root / 'data/cars_0.json', cars)
-    sim = read(root / 'simulation.json')
+    sim = read_simulation(root / 'simulation.json')
     sim.update(endTick=240, duration=240, timeManagerType='discrete-event')
-    write(root / 'simulation.json', sim)
+    write_scenario(root / 'simulation.json', sim)
     return root / 'simulation.json', first['id'], ids
 
 

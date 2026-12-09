@@ -219,7 +219,7 @@ class EntityEnvelopeSerializerSpec extends AnyFlatSpec with Matchers with Before
     // Pre-compaction shape: same logical message, but with the redundant shardRefId populated and
     // the full "htcaid_<type>_" prefix left on entityId — i.e. what recommendations 9/10
     // eliminated (actorRefId's own former prefix-stripping, recommendation 10's other half, is
-    // moot now that actorRefId is a plain int64 with no string prefix to strip in the first
+    // moot now that actorRefId is a plain int64 with no str prefix to strip in the first
     // place). Built directly against the proto to bypass the new serializer logic.
     val (actorClassTypeProto, _) = ActorInteractionCodec.encodeActorClassType("Car")
     val (eventTypeProto, _) = ActorInteractionCodec.encodeEventType("enter")

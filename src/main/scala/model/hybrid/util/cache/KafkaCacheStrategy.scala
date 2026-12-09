@@ -1,10 +1,10 @@
 package org.interscity.htc.model.hybrid.util.cache
 
 import org.apache.kafka.clients.consumer.{ ConsumerConfig, KafkaConsumer }
-import org.apache.kafka.common.serialization.{ StringDeserializer }
-import org.interscity.htc.core.util.JsonUtil
+import org.apache.kafka.common.serialization.StringDeserializer
 import org.interscity.htc.core.kafka.KafkaTopicNaming
 import org.interscity.htc.core.kafka.BestEffortKafkaPublisher
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.hybrid.entity.state.model.DynamicLinkCost
 
 import java.util

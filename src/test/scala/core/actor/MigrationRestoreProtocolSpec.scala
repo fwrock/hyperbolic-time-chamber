@@ -6,12 +6,15 @@ import core.entity.actor.properties.Properties
 import core.entity.event.control.migration.*
 import core.entity.state.DefaultState
 import core.enumeration.CreationTypeEnum
+
 import com.typesafe.config.ConfigFactory
-import org.apache.pekko.actor.{ ActorRef, ActorSystem, Props }
+import org.apache.pekko.actor.{ActorRef, ActorSystem, Props}
 import org.apache.pekko.testkit.TestProbe
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.concurrent.duration.*
 
 class MigrationRestoreProtocolSpec extends AnyFlatSpec with Matchers with BeforeAndAfterAll {
@@ -21,7 +24,7 @@ class MigrationRestoreProtocolSpec extends AnyFlatSpec with Matchers with Before
   override def afterAll(): Unit = { system.terminate(); () }
   override def beforeAll(): Unit = {
     // Actor-exchange deadlines must not include first-use Jackson class loading under parallel suites.
-    core.util.JsonUtil.fromJson[DefaultState]("{\"startTick\":0}")
+    JsonUtil.fromJson[DefaultState]("{\"startTick\":0}")
     ()
   }
 

@@ -3,7 +3,7 @@ package core.actor.manager.load
 
 import core.entity.configuration.{ ActorDataSource, DataSource }
 import core.enumeration.{ CreationTypeEnum, DataSourceTypeEnum, LoadingStrategyEnum }
-import core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 
 import org.interscity.htc.model.hybrid.decision.ScenarioValidationContext
 import org.interscity.htc.model.hybrid.entity.state.PersonState

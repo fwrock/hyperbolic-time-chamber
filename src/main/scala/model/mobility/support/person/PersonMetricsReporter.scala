@@ -26,7 +26,7 @@ class PersonMetricsReporter(
   private var modeChoiceDecisionCount: Long = 0L
   private var activityWaitLogCount: Long = 0L
 
-  /** Normalize mode string for consistent metrics.
+  /** Normalize mode str for consistent metrics.
     */
   def normalizeMode(mode: String): String =
     Option(mode).map(_.trim.toLowerCase).filter(_.nonEmpty).getOrElse("unknown")

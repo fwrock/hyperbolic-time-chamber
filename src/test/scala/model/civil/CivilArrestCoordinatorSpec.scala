@@ -2,7 +2,7 @@ package org.interscity.htc.model.civil
 
 import org.interscity.htc.core.entity.event.ActorInteractionEvent
 import org.interscity.htc.core.enumeration.CreationTypeEnum
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.civil.entity.event.*
 import org.interscity.htc.model.civil.entity.state.*
 import org.interscity.htc.model.civil.support.CivilArrestCoordinator

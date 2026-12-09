@@ -3,10 +3,10 @@ package model.hybrid.entity.state
 
 import core.entity.state.BaseState
 import core.types.Tick
-import core.util.StringPool
 import enumeration.TravelMode
 import org.interscity.htc.model.hybrid.entity.state.plan.{ Activity as PlanActivity, ExecutedElement, PendingDecision, PlanCursor, PlanElement, PrivateVehicleLeg, RemainingQueue, TransitLeg, WalkLeg }
 import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.str.StringPool
 
 /** Weights for the utility function used in dynamic mode choice.
   *
@@ -53,8 +53,7 @@ import org.htc.protobuf.core.entity.actor.Identify
   * The [[model.hybrid.util.strategy.TravelTimeModeChoiceStrategy]] uses the following additional
   * fields to convert route cost into seconds of travel time. All other utility weights above still
   * apply (modePref, betaMode).
-  *
-  * @param betaTravelTime
+ * @param betaTravelTime
   *   Per-second penalty applied to estimated travel time. Replaces `betaAccess`/`betaEgress` for
   *   PT and `betaPrivateVehicle` for car/bicycle/motorcycle when the travel-time strategy is used.
   *   Defaults to `0.0025` (1 util point lost per 400 seconds of travel).
@@ -205,7 +204,7 @@ case class PersonState(
         cursor.executed.reverseIterator.collectFirst { case a: PlanActivity => a.nodeId }
     }
 
-  /** Returns a copy with all high-duplication string fields replaced by shared StringPool
+  /** Returns a copy with all high-duplication str fields replaced by shared StringPool
     * instances. Call once per actor at initialization time to deduplicate activity-type strings
     * ("home", "work"), node IDs, line names, and PT stop IDs that are identical across many Person
     * actors at city scale.
@@ -326,7 +325,7 @@ case class ArrivalLogistics(
   /** Type-safe view of [[mode]]. Use this for match expressions instead of raw strings. */
   def travelMode: TravelMode = TravelMode.fromString(mode)
 
-  /** Returns a copy with high-duplication string fields replaced by shared pool instances. */
+  /** Returns a copy with high-duplication str fields replaced by shared pool instances. */
   def interned: ArrivalLogistics = copy(
     mode                  = StringPool.intern(mode),
     line                  = StringPool.internOpt(line),

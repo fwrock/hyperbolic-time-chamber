@@ -4,7 +4,8 @@ import com.typesafe.config.ConfigFactory
 import org.interscity.htc.core.entity.configuration.ActorDataSource
 import org.interscity.htc.core.enumeration.CreationTypeEnum
 import org.interscity.htc.core.modelbinding.ModelBindings
-import org.interscity.htc.core.util.{ JsonUtil, StringUtil }
+import org.interscity.htc.core.util.json.JsonUtil
+import org.interscity.htc.core.util.str.StringUtil
 import org.interscity.htc.model.civil.entity.state.*
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

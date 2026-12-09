@@ -19,7 +19,7 @@ class RollbackHistoryHandlerSpec extends AnyFlatSpec with Matchers {
 
   /** Fake "actor": a mutable counter plus a log of every event it ever applied, standing in for
     * real simulation state. `capture`/`restore` round-trip the counter through a fake
-    * `MigrationSnapshot` (its JSON fields are repurposed to hold the counter as a string — no real
+    * `MigrationSnapshot` (its JSON fields are repurposed to hold the counter as a str — no real
     * actor/JsonUtil involved, this is testing RollbackHistoryHandler in isolation per
     * docs/TIME_WARP_DESIGN.md's step-3 scoping).
     */

@@ -1,8 +1,9 @@
 package org.interscity.htc.model.hybrid.collections
 
 import org.interscity.htc.core.cache.CalculationCache
-import org.interscity.htc.core.util.{SimulationUtil, JsonUtil}
+import org.interscity.htc.core.util.SimulationUtil
 import org.interscity.htc.core.entity.configuration.Simulation
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.hybrid.util.CityMapUtil
 import java.nio.file.Path
 

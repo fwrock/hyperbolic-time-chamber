@@ -21,8 +21,8 @@ import org.interscity.htc.model.hybrid.entity.event.data._
 import org.interscity.htc.core.metrics.model.hybrid.{ BusMetrics, MovableMetrics }
 import org.htc.protobuf.core.entity.event.control.execution.DestructEvent
 import core.actor.trace.ActorTrace
-import core.util.StringPool
 import model.hybrid.support.bus.{BusJourneyReporter, BusLinkHandler, BusMicroHandler, BusSignalHandler, BusStopHandler}
+import org.interscity.htc.core.util.str.StringPool
 
 /** Bus actor supporting both MESO and MICRO simulation modes.
   *

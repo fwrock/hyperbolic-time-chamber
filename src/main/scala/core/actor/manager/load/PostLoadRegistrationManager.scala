@@ -15,10 +15,10 @@ import core.util.ManagerConstantsUtil.POST_LOAD_REGISTRATION_MANAGER_ACTOR_NAME
 import org.apache.pekko.actor.{ActorRef, Cancellable, Props}
 import org.htc.protobuf.core.entity.event.control.execution.StopSimulationEvent
 import org.interscity.htc.core.entity.event.EntityEnvelopeEvent
-import org.interscity.htc.core.util.StringUtil
 
 import scala.collection.mutable
 import core.runtime.accounting.RuntimeFailure
+import org.interscity.htc.core.util.str.StringUtil
 import scala.concurrent.duration.*
 
 /** Dedicated manager for post-load registration orchestration.

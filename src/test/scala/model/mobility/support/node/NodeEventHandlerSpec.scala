@@ -3,16 +3,18 @@ package model.mobility.support.node
 
 import core.entity.actor.ShardActorId
 import core.entity.event.ActorInteractionEvent
-import model.mobility.entity.event.data.link.{ LinkCapacityFreedData, PermitReturnData, PermitRevokeData, RegisterLinkCapacityData }
+import model.mobility.entity.event.data.link.{LinkCapacityFreedData, PermitReturnData, PermitRevokeData, RegisterLinkCapacityData}
 import model.mobility.entity.event.data.signal.TrafficSignalChangeStatusData
-import model.mobility.entity.event.data.vehicle.{ CancelLinkAccessRequestData, RequestLinkAccessData }
+import model.mobility.entity.event.data.vehicle.{CancelLinkAccessRequestData, RequestLinkAccessData}
 import model.mobility.entity.event.node.LinkAccessData
 import model.mobility.entity.state.NodeState
-import model.mobility.entity.state.enumeration.LinkCapacityStateEnum.{ Available, Full }
-import model.mobility.entity.state.enumeration.TrafficSignalPhaseStateEnum.{ Green, Red }
-import model.mobility.entity.state.model.{ PendingLinkAccessRequest, SignalState }
+import model.mobility.entity.state.enumeration.LinkCapacityStateEnum.{Available, Full}
+import model.mobility.entity.state.enumeration.TrafficSignalPhaseStateEnum.{Green, Red}
+import model.mobility.entity.state.model.{PendingLinkAccessRequest, SignalState}
 
 import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -93,7 +95,7 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
     for (mode <- List(MICRO, MESO)) {
       var state = newState(junctionMovements=List(model.mobility.entity.state.model.JunctionMovement(50,100,700)))
         .copy(simulationMode=Some(mode))
-      state = core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(state))
+      state = JsonUtil.fromJson[NodeState](json.JsonUtil.toJson(state))
       state.simulationMode shouldBe Some(mode)
       val (handler, sent) = newHandler(state)
       val other = if (mode == MICRO) MESO else MICRO
@@ -117,7 +119,7 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
     import model.mobility.entity.state.enumeration.SimulationModeEnum.{MICRO, MESO}
     intercept[IllegalArgumentException](newState().copy(simulationMode=Some(MICRO)))
     newState().copy(simulationMode=Some(MESO)).simulationMode shouldBe Some(MESO)
-    val legacy = core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(newState()))
+    val legacy = json.JsonUtil.fromJson[NodeState](json.JsonUtil.toJson(newState()))
     legacy.simulationMode shouldBe None
     val (handler, _) = newHandler(legacy)
     handler.handleRegisterLinkCapacity(RegisterLinkCapacityData(100,10,Some(MESO),capacityManagedByLink=true))
@@ -222,7 +224,7 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
     val initial=newState(availableCapacity=mutable.Map(700L -> 0,701L -> 1),junctionMovements=List(
       JunctionMovement(5,7,700,Some(0),Some(0),onward),
       JunctionMovement(5,7,701,Some(0),Some(1),onward))).copy(routeAwareJunctionLanes=true)
-    val state=core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(initial))
+    val state=json.JsonUtil.fromJson[NodeState](json.JsonUtil.toJson(initial))
     state.junctionMovements.head.continuationLanes.head.fromLane shouldBe 0
     val (handler,sent)=newHandler(state)
     val req=RequestLinkAccessData(7,approachLinkId=5,approachLane=Some(0),followingLinkId=9)
@@ -230,7 +232,7 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
     sent.last._3.asInstanceOf[LinkAccessData].outgoingLane shouldBe Some(1)
     handler.handleRequestLinkAccess(requestEvent(2).copy(seq=88),req)
     sent.last._3.asInstanceOf[LinkAccessData].capacityState shouldBe Full
-    val restored=core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(state))
+    val restored=json.JsonUtil.fromJson[NodeState](json.JsonUtil.toJson(state))
     val (resumed,grants)=newHandler(restored)
     resumed.handleLinkCapacityFreed(LinkCapacityFreedData(700,1))
     val grant=grants.last._3.asInstanceOf[LinkAccessData]
@@ -258,7 +260,7 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
       RequestLinkAccessData(100, signalAlreadyCleared = true, approachLinkId = 50))
     sent.head._3 shouldBe LinkAccessData(Green, 100, capacityState = Full, requestSeq = 77)
     state.capacityWaitQueue(700L).head.targetLinkId shouldBe 100L
-    val restored = core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(state))
+    val restored = json.JsonUtil.fromJson[NodeState](json.JsonUtil.toJson(state))
     val (afterRestore, granted) = newHandler(restored)
     afterRestore.handleLinkCapacityFreed(LinkCapacityFreedData(700, 1))
     granted.head._3 shouldBe LinkAccessData(Green, 100, requestSeq = 77,
@@ -295,7 +297,7 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
     val (handler, sent) = newHandler(state)
     handler.handleRequestLinkAccess(requestEvent().copy(seq = 77L), RequestLinkAccessData(100L, signalAlreadyCleared = true))
     sent.head._3 shouldBe LinkAccessData(phase = Green, nextTick = 100L, capacityState = Full, requestSeq = 77L)
-    val restored = core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(state))
+    val restored = json.JsonUtil.fromJson[NodeState](json.JsonUtil.toJson(state))
     restored.capacityWaitQueue(100L).head.signalAlreadyCleared shouldBe true
     val (afterRestore, granted) = newHandler(restored)
     afterRestore.handleLinkCapacityFreed(LinkCapacityFreedData(100L, 1))
@@ -809,7 +811,7 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
     sent.last._3.asInstanceOf[LinkAccessData].phase shouldBe Red
     handler.handleRequestLinkAccess(requestEvent(2),RequestLinkAccessData(7,approachLinkId=5,approachLane=Some(1)))
     sent.last._3.asInstanceOf[LinkAccessData].capacityState shouldBe Full
-    val restored = core.util.JsonUtil.fromJson[NodeState](core.util.JsonUtil.toJson(state))
+    val restored = json.JsonUtil.fromJson[NodeState](json.JsonUtil.toJson(state))
     restored.movementSignals.head.laneIds.head shouldBe 0
     restored.capacityWaitQueue(701).head.approachLane shouldBe Some(1)
     val (resumed,grants) = newHandler(restored)

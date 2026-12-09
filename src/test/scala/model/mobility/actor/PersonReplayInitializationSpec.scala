@@ -3,23 +3,25 @@ package model.mobility.actor
 
 import core.actor.manager.loadbalance.migration.MigrationSnapshot
 import core.entity.actor.properties.Properties
-import core.entity.event.{ ActorInteractionEvent, FinishEvent, SpontaneousEvent }
+import core.entity.event.{ActorInteractionEvent, FinishEvent, SpontaneousEvent}
 import core.entity.event.control.load.InitializeEvent
 import core.entity.event.data.InitializeData
-import core.enumeration.{ CreationTypeEnum, TimeManagerTypeEnum }
+import core.enumeration.{CreationTypeEnum, TimeManagerTypeEnum}
 import core.types.Tick
 import model.mobility.decision.*
 import model.mobility.entity.event.data.person.TripCompletedData
 import model.mobility.entity.state.PersonState
 import model.mobility.entity.state.plan.*
+
 import org.htc.protobuf.core.entity.actor.Identify
 import org.htc.protobuf.core.entity.event.control.execution.RegisterActorEvent
 import org.htc.protobuf.core.entity.event.control.load.InitializeEntityAckEvent
-
 import com.typesafe.config.ConfigFactory
-import org.apache.pekko.actor.{ Actor, ActorSystem, Props }
-import org.apache.pekko.testkit.{ TestActorRef, TestProbe }
+import org.apache.pekko.actor.{Actor, ActorSystem, Props}
+import org.apache.pekko.testkit.{TestActorRef, TestProbe}
 import org.interscity.htc.core.entity.event.control.rollback.EventReadJournal
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -116,7 +118,7 @@ class PersonReplayInitializationSpec extends AnyFlatSpec with Matchers with Befo
 
   "A Person initialized from scenario data" should "restore its seeded plan before the first event" in {
     val rig = newRig()
-    val initialized = core.util.JsonUtil.fromJson[PersonState](core.util.JsonUtil.toJson(rig.person.underlyingActor.testState))
+    val initialized = JsonUtil.fromJson[PersonState](json.JsonUtil.toJson(rig.person.underlyingActor.testState))
     initialized.cursor.remaining shouldBe RemainingQueue(initialized.originalPlan)
     wake(rig, 0L)
 
@@ -163,7 +165,7 @@ class PersonReplayInitializationSpec extends AnyFlatSpec with Matchers with Befo
 
     rig.person.underlyingActor.testRollback(20L)
 
-    rig.person.underlyingActor.testState shouldBe core.util.JsonUtil.fromJson[PersonState](afterDeparture.stateJson)
+    rig.person.underlyingActor.testState shouldBe json.JsonUtil.fromJson[PersonState](afterDeparture.stateJson)
     rig.person.underlyingActor.testSnapshot.awaitedReplies shouldBe afterDeparture.awaitedReplies
     rig.engine.liveReads shouldBe 1
     rig.vehicle.expectNoMessage(100.millis)
@@ -188,7 +190,7 @@ class PersonReplayInitializationSpec extends AnyFlatSpec with Matchers with Befo
     rig.person ! completed.copy(isAntiMessage = true)
 
     rig.tm.expectMsgType[core.entity.event.control.execution.ReplaceScheduleEvent].awaitingReply shouldBe true
-    rig.person.underlyingActor.testState shouldBe core.util.JsonUtil.fromJson[PersonState](afterDeparture.stateJson)
+    rig.person.underlyingActor.testState shouldBe json.JsonUtil.fromJson[PersonState](afterDeparture.stateJson)
     rig.person.underlyingActor.testSnapshot.awaitedReplies shouldBe afterDeparture.awaitedReplies
     rig.engine.liveReads shouldBe 1
     rig.vehicle.expectNoMessage(100.millis)

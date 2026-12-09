@@ -1,6 +1,7 @@
 package org.interscity.htc
 package core.util
 
+import org.interscity.htc.core.util.json.{JsonUtil, ReportJson}
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -43,7 +44,7 @@ class ReportJsonSpec extends AnyFlatSpec with Matchers {
     same(Map("big" -> BigDecimal("1.50"), "bi" -> BigInt(12)))
     same(Map(1 -> "int key"))
     same(List(1, 2))
-    same("plain string")
+    same("plain str")
     same(null)
     ReportJson.flatMapToJson(Map("nested" -> Map("a" -> 1))) shouldBe null
     ReportJson.flatMapToJson(Map("opt" -> Some(1))) shouldBe null

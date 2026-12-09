@@ -17,8 +17,8 @@ import org.interscity.htc.model.mobility.entity.state.model.{ BusInformation, Su
 import org.interscity.htc.core.metrics.model.hybrid.BusStationMetrics
 import org.interscity.htc.model.mobility.support.busstation.{ BusStationBusCreator, BusStationRouteCalculator }
 import org.interscity.htc.core.enumeration.TimeManagerTypeEnum
+import org.interscity.htc.core.util.str.StringPool
 import scala.collection.mutable
-import core.util.StringPool
 
 class BusStation(
   protected val properties: Properties

@@ -14,7 +14,6 @@ import core.entity.event.control.loadbalance.*
 import core.entity.event.control.migration.*
 import core.entity.state.DefaultState
 import core.enumeration.{ LoadBalanceStrategyEnum, ReportTypeEnum }
-import core.util.ActorCreatorUtil
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.{ ActorRef, ActorSystem, Props }
 import org.apache.pekko.cluster.{ Cluster, MemberStatus }
@@ -23,6 +22,7 @@ import org.apache.pekko.cluster.pubsub.DistributedPubSubMediator.{ Subscribe, Su
 import org.apache.pekko.cluster.sharding.ShardRegion
 import org.apache.pekko.testkit.{ TestKit, TestProbe }
 import org.htc.protobuf.core.entity.event.control.execution.StopSimulationEvent
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

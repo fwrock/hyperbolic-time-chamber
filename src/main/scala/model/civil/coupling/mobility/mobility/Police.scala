@@ -4,7 +4,7 @@ import com.typesafe.config.ConfigFactory
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.entity.event.ActorInteractionEvent
 import org.interscity.htc.core.types.Tick
-import org.interscity.htc.core.util.StringUtil
+import org.interscity.htc.core.util.str.StringUtil
 import org.interscity.htc.model.mobility.entity.state.{ PersonState, TripExecutionState }
 import org.interscity.htc.model.mobility.entity.state.plan.*
 import org.interscity.htc.model.civil.CivilActorClasses
@@ -16,7 +16,7 @@ import org.interscity.htc.model.civil.support.PoliceHandler
 class Police(properties: Properties) extends org.interscity.htc.model.mobility.actor.Person(properties) {
   override protected def internStateStrings(s: PersonState): PersonState = {
     val initialized = super.internStateStrings(s)
-    initialized.copy(civilPolice = Some(initialized.civilPolice.getOrElse(PoliceState(PoliceConfig.fromConfig(ConfigFactory.load())))))
+    initialized.copy(civilPolice = Some(initialized.civilPolice.getOrElse(PoliceState(PoliceConfig.fromConfig(org.interscity.htc.core.api.SimulatorSettingsRegistry.effective)))))
   }
   private val actionKey = "civil-police-action"
   private val actionKind = CivilEventType.CivilArrestResult.toString

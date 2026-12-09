@@ -61,7 +61,7 @@ case class Simulation(
   warmupTargets: List[String] = List.empty,
   calculationCache: Option[CalculationCacheConfig] = None,
   /** Plugin configuration map — keys are model names (e.g. "emission", "carFollowing"),
-    * values are free-form string params consumed by each model's factory.
+    * values are free-form str params consumed by each model's factory.
     * Example: {"emission": {"model": "vt_micro", "co2_per_ml": "2.35"}}
     */
   modelPlugins: Map[String, Map[String, String]] = Map.empty,
@@ -74,5 +74,9 @@ case class Simulation(
     * Omitted settings retain application.conf/environment defaults. Installed on every JVM
     * before startup consumers; API overrides take priority. Actor state remains in its sources.
     */
-  settings: Map[String, Any] = Map.empty
+  settings: Map[String, Any] = Map.empty,
+  /** Normalized structured inputs retain ownership when transmitted to another JVM. */
+  configurationFormat: Option[String] = None,
+  executionSettings: Map[String, Any] = Map.empty,
+  requiredModelNamespace: Option[String] = None
 )

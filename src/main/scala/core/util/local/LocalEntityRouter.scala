@@ -1,8 +1,8 @@
 package org.interscity.htc
-package core.util
+package core.util.local
 
 import io.prometheus.client.Counter
-import org.apache.pekko.actor.{ ActorRef, ActorSystem }
+import org.apache.pekko.actor.{ActorRef, ActorSystem}
 
 import java.util.concurrent.ConcurrentHashMap
 
@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
   * Owned by one actor and used only from its thread.
   */
 final class LocalEntityRouter(system: ActorSystem) {
-  import LocalEntityRouter.{ Direct, RegionNew, RegionPinned }
+  import LocalEntityRouter.{Direct, RegionNew, RegionPinned}
 
   private val enabled = LocalRegions.enabled(system)
   private val counters = new java.util.HashMap[String, Array[Counter.Child]]()

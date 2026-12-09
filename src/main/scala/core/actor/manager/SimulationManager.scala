@@ -11,7 +11,7 @@ import core.util.SimulationUtil.loadSimulationConfig
 import scala.concurrent.duration.*
 import scala.concurrent.Future
 import scala.util.{Failure, Success, Try}
-import org.htc.protobuf.core.entity.event.control.execution.{DestructEvent, PrepareSimulationEvent, StartSimulationTimeEvent, StopSimulationEvent}
+import org.htc.protobuf.core.entity.event.control.execution.{ PrepareSimulationEvent, StartSimulationTimeEvent, StopSimulationEvent}
 import org.htc.protobuf.core.entity.event.control.execution.data.StartSimulationTimeData
 import org.interscity.htc.core.actor.manager.load.{LoadDataManager, ProgressiveLoadDataManager}
 import org.interscity.htc.core.actor.manager.load.PostLoadRegistrationManager
@@ -26,8 +26,6 @@ import org.interscity.htc.core.entity.event.control.load.{EagerLoadDataReadyEven
 import org.interscity.htc.core.entity.event.control.report.RegisterReportersEvent
 import org.interscity.htc.core.entity.event.control.loadbalance.LoadBalanceReadyEvent
 import org.interscity.htc.core.actor.manager.loadbalance.LoadBalanceManager
-import org.interscity.htc.core.entity.control.loadbalance.SpatialBounds
-import org.interscity.htc.core.enumeration.LoadBalanceStrategyEnum
 import org.interscity.htc.core.metrics.core.PhaseMetrics
 import org.interscity.htc.core.util.ManagerConstantsUtil
 import org.interscity.htc.core.util.ManagerConstantsUtil.{GLOBAL_TIME_MANAGER_ACTOR_NAME, LOAD_BALANCE_MANAGER_ACTOR_NAME, LOAD_MANAGER_ACTOR_NAME, POST_LOAD_REGISTRATION_MANAGER_ACTOR_NAME, PROGRESSIVE_LOAD_MANAGER_ACTOR_NAME, REPORT_MANAGER_ACTOR_NAME, SIMULATION_MANAGER_ACTOR_NAME, SNAPSHOT_MANAGER_ACTOR_NAME, WARM_UP_MANAGER_ACTOR_NAME}

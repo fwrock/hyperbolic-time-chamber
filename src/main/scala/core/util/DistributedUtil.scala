@@ -1,9 +1,10 @@
 package org.interscity.htc
 package core.util
 
-import org.apache.pekko.actor.{ ActorRef, ActorRefFactory, ActorSystem }
+import org.apache.pekko.actor.{ActorRef, ActorRefFactory, ActorSystem}
 import org.apache.pekko.cluster.sharding.ClusterSharding
-import org.apache.pekko.cluster.singleton.{ ClusterSingletonProxy, ClusterSingletonProxySettings }
+import org.apache.pekko.cluster.singleton.{ClusterSingletonProxy, ClusterSingletonProxySettings}
+import org.interscity.htc.core.util.local.{LocalRegions, LocalSingletons}
 
 object DistributedUtil {
 

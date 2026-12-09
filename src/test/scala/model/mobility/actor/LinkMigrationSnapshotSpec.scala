@@ -9,6 +9,8 @@ import model.mobility.entity.state.LinkState
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.TestActorRef
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -84,7 +86,7 @@ class LinkMigrationSnapshotSpec extends AnyFlatSpec with Matchers with BeforeAnd
     val restored=newTestLink("meso-restored")
     val snapshot=source.testBuildMigrationSnapshot()
     restored.testApplyMigrationSnapshot(snapshot)
-    val state=core.util.JsonUtil.fromJson[LinkState](restored.testBuildMigrationSnapshot().stateJson)
+    val state=JsonUtil.fromJson[LinkState](restored.testBuildMigrationSnapshot().stateJson)
     state.mesoCapacityState.credit shouldBe -0.5
     state.mesoCapacityState.wakeTick shouldBe Some(12)
     state.mesoCapacityState.destinationVehicles shouldBe List(42L)
@@ -141,8 +143,8 @@ class LinkMigrationSnapshotSpec extends AnyFlatSpec with Matchers with BeforeAnd
       "hybrid.link.v2.signalAtExitSinceTick" -> "30",
       "hybrid.link.v1.emptyGraceTick" -> "4"
     )
-    val encoded = core.util.JsonUtil.toJson(original.copy(modelSnapshot = controls))
-    link.testApplyMigrationSnapshot(core.util.JsonUtil.fromJson[MigrationSnapshot](encoded))
+    val encoded = json.JsonUtil.toJson(original.copy(modelSnapshot = controls))
+    link.testApplyMigrationSnapshot(json.JsonUtil.fromJson[MigrationSnapshot](encoded))
     link.testBuildMigrationSnapshot().modelSnapshot shouldBe controls
     link.testSignalAt(30L).map(_.toString) shouldBe Some("Green")
     link.testSignalAt(31L).map(_.toString) shouldBe Some("Red")

@@ -1,7 +1,9 @@
 package org.interscity.htc.core.cache
 
 import org.interscity.htc.core.entity.configuration.CalculationCacheConfig
-import java.io.{ DataInputStream, DataOutputStream }
+import org.interscity.htc.core.util.json.JsonUtil
+
+import java.io.{DataInputStream, DataOutputStream}
 import java.nio.file.Files
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -14,7 +16,7 @@ class CalculationCacheSpec extends AnyFlatSpec with Matchers {
   private def key(value: Int): String = CalculationCache.fingerprint(_.writeInt(value))
 
   "scenario cache configuration" should "survive engine JSON decoding and reject unsafe identifiers" in {
-    val config = org.interscity.htc.core.util.JsonUtil.fromJson[CalculationCacheConfig](
+    val config = JsonUtil.fromJson[CalculationCacheConfig](
       """{"directory":"/tmp/cache","entries":["routing.alt.vehicle"],"refresh":true}"""
     )
     config shouldBe CalculationCacheConfig("/tmp/cache", List("routing.alt.vehicle"), true)

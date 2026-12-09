@@ -4,12 +4,12 @@ package model.hybrid.actor
 import com.typesafe.config.ConfigFactory
 import core.entity.actor.properties.Properties
 import core.enumeration.TimeManagerTypeEnum
-import core.util.JsonUtil
 import model.hybrid.entity.state.CarState
 import model.hybrid.entity.state.enumeration.ActorTypeEnum
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.serialization.{ SerializationExtension, Serializers }
 import org.apache.pekko.testkit.{ TestActorRef, TestProbe }
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

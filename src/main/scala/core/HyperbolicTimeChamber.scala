@@ -3,7 +3,7 @@ package core
 
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.Props
-import org.apache.pekko.actor.{ Actor, ActorSystem, DeadLetter }
+import org.apache.pekko.actor.{ActorSystem, DeadLetter}
 import org.apache.pekko.cluster.Cluster
 import org.apache.pekko.cluster.sharding.ClusterSharding
 import org.htc.protobuf.core.entity.event.control.execution.StopSimulationEvent
@@ -11,43 +11,18 @@ import org.apache.pekko.management.scaladsl.PekkoManagement
 import org.apache.pekko.management.cluster.bootstrap.ClusterBootstrap
 import org.interscity.htc.core.actor.manager.SimulationManager
 import org.interscity.htc.core.api.ConfigApiServer
+import org.interscity.htc.core.listener.DeadLetterListener
 import org.interscity.htc.core.metrics.MetricsServer
-import org.interscity.htc.core.metrics.system.InfrastructureMetrics
+import org.interscity.htc.core.util.actor.ActorCreatorUtil.createSingletonManager
 import org.interscity.htc.core.util.ManagerConstantsUtil.SIMULATION_MANAGER_ACTOR_NAME
-import org.interscity.htc.core.util.{ ManagerConstantsUtil, RuntimeMode, SimulationUtil }
+import org.interscity.htc.core.util.{ManagerConstantsUtil, RuntimeMode, SimulationUtil}
 
 import scala.concurrent.Await
 import scala.concurrent.duration.Duration
 
-/** Subscribes to the Pekko DeadLetter stream and increments the Prometheus counter. Also logs
-  * message type for diagnostics when dead letters are persistent.
-  */
-private class DeadLetterListener extends Actor {
-  import org.slf4j.LoggerFactory
-  private val log = LoggerFactory.getLogger(classOf[DeadLetterListener])
-
-  override def receive: Receive = {
-    case dl: DeadLetter =>
-      val path = dl.recipient.path
-      val recipientType = path.elements.toList match {
-        case _ :: "sharding" :: shardRegion :: _ => shardRegion
-        case elems                               => elems.lastOption.getOrElse("unknown")
-      }
-      val messageType = dl.message.getClass.getSimpleName
-      InfrastructureMetrics.deadLetters.labels(recipientType, messageType).inc()
-      log.debug(
-        "Dead letter: msg={} from={} to={}",
-        messageType,
-        dl.sender.path,
-        path
-      )
-  }
-}
-
 object HyperbolicTimeChamber {
 
   def start(): Unit = {
-    // Install file-owned settings before any process-wide resource or ActorSystem is created.
     val bootstrap = core.api.SimulatorSettingsRegistry.effective
     if (bootstrap.hasPath("htc.simulation.config-file") &&
         bootstrap.getString("htc.simulation.config-file").nonEmpty)
@@ -61,8 +36,7 @@ object HyperbolicTimeChamber {
       runtimeMode == RuntimeMode.Cluster || !baseConfig.getBoolean("htc.load-balance-manager.enabled"),
       "htc.runtime.mode=single-node has no second node to balance to; set htc.load-balance-manager.enabled=false"
     )
-    // A single-node run is a one-member cluster that joins itself; the Cluster extension stays
-    // so existing membership readers keep working, but no peer or seed node is ever contacted.
+
     val system = runtimeMode match {
       case RuntimeMode.Cluster => ActorSystem("hyperbolic-time-chamber")
       case RuntimeMode.SingleNode =>
@@ -102,7 +76,6 @@ object HyperbolicTimeChamber {
     val cluster = Cluster(system)
     if (runtimeMode == RuntimeMode.SingleNode) cluster.join(cluster.selfAddress)
 
-    // Who am I in this distributed run (rank + label); stamped on every outgoing message, see NodeIdentity.
     core.cluster.NodeIdentity.start(system)
     core.metrics.ExecutionTimingCollector(system)
 
@@ -128,19 +101,13 @@ object HyperbolicTimeChamber {
     if (runtimeMode == RuntimeMode.Cluster)
       actor.manager.loadbalance.migration.MigrationWindowSubscriber.startOnNode(system)
 
-    val simulation = util.ActorCreatorUtil.createSingletonManager(
+    val simulation = createSingletonManager(
       system = system,
       manager = Props(SimulationManager()),
       name = SIMULATION_MANAGER_ACTOR_NAME,
       terminateMessage = StopSimulationEvent()
     )
 
-    // Everything above is async actor-system setup — start() otherwise returns immediately,
-    // and main()'s thread finishing would exit the JVM right after startup under `sbt run`/
-    // `runMain` (confirmed directly: a single-node cluster formed, then the JVM exited before
-    // the simulation ever ran). The assembled-jar/`java -jar` path has stayed alive incidentally
-    // via Pekko's non-daemon dispatcher threads; blocking here makes that explicit instead of
-    // relying on it.
     Await.ready(system.whenTerminated, Duration.Inf)
   }
 }

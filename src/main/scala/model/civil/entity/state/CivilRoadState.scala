@@ -3,7 +3,7 @@ package org.interscity.htc.model.civil.entity.state
 import com.typesafe.config.Config
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import org.interscity.htc.core.enumeration.CreationTypeEnum
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.disruption.*
 
 enum CivilOccupancyCount:

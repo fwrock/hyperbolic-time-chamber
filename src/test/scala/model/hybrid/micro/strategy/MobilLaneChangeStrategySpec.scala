@@ -2,9 +2,13 @@ package org.interscity.htc
 package model.hybrid.micro.strategy
 
 import model.hybrid.entity.state.model.*
-import model.hybrid.entity.state.enumeration.TrafficSignalPhaseStateEnum.{Green,Red}
+import model.hybrid.entity.state.enumeration.TrafficSignalPhaseStateEnum.{Green, Red}
+
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 
 class MobilLaneChangeStrategySpec extends AnyFlatSpec with Matchers {
@@ -160,9 +164,9 @@ class MobilLaneChangeStrategySpec extends AnyFlatSpec with Matchers {
       "laneConnections":[{"outgoingLinkId":9,"fromLane":1,"toLane":0}],
       "signalControls":[{"targetLinkId":9,"laneIds":[1]}],
       "detectors":[{"id":501,"controllerId":40,"laneId":1,"positionMeters":180}]}"""
-    val state = core.util.JsonUtil.fromJson[model.hybrid.entity.state.LinkState](source).initializeMicroLanes()
+    val state = JsonUtil.fromJson[model.hybrid.entity.state.LinkState](source).initializeMicroLanes()
     state.vehiclesByLane(1).enqueue(car(1,100).copy(lastLaneChangeSeconds=Some(3)))
-    val restored = core.util.JsonUtil.fromJson[model.hybrid.entity.state.LinkState](core.util.JsonUtil.toJson(state))
+    val restored = json.JsonUtil.fromJson[model.hybrid.entity.state.LinkState](json.JsonUtil.toJson(state))
     restored.laneChanging.politeness shouldBe 0.3
     restored.laneChanging.strategicCooldownSeconds shouldBe 0.1
     restored.laneChanging.cooperativeStrategicChanges shouldBe false
@@ -171,7 +175,7 @@ class MobilLaneChangeStrategySpec extends AnyFlatSpec with Matchers {
     restored.detectors shouldBe state.detectors
     restored.vehiclesByLane(1).head.lastLaneChangeSeconds shouldBe Some(3)
     val journey=model.hybrid.entity.state.CarJourneyState(lastMicroLane=Some(3),pendingRoadLane=Some(2))
-    val restoredJourney=core.util.JsonUtil.fromJson[model.hybrid.entity.state.CarJourneyState](core.util.JsonUtil.toJson(journey))
+    val restoredJourney=json.JsonUtil.fromJson[model.hybrid.entity.state.CarJourneyState](json.JsonUtil.toJson(journey))
     restoredJourney.lastMicroLane.get + 1 shouldBe 4
     restoredJourney.pendingRoadLane.get + 1 shouldBe 3
   }

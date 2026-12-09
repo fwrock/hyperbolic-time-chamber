@@ -1,7 +1,7 @@
 package org.interscity.htc
 package model.hybrid.entity.state
 
-import core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.interscity.htc.model.hybrid.entity.state.model.SidewalkConfig
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers

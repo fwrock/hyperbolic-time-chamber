@@ -1,0 +1,83 @@
+{
+  "$schema": "schemas/simulation.schema.json",
+  "format": "htc.simulation.v2",
+  "scenario": {
+    "id": "structured-configuration",
+    "name": "structured-configuration",
+    "description": "Bounded 420 m road-junction-road example of separate model and execution inputs."
+  },
+  "clock": {
+    "startTick": 0,
+    "duration": 160,
+    "startRealTime": "2025-01-01T00:00:00.000",
+    "timeUnit": "seconds",
+    "timeStep": 1.0,
+    "tickDuration": 1.0
+  },
+  "random": {
+    "seed": 42
+  },
+  "resources": {
+    "cityMapFile": "data/city_map.json",
+    "actorsDataSources": [
+      {
+        "id": "links_0",
+        "classType": "hybrid.actor.Link",
+        "creationType": "LoadBalancedDistributed",
+        "loadingStrategy": "EAGER",
+        "entityLifecycle": "STATIC",
+        "dataSource": {
+          "sourceType": "json",
+          "info": {
+            "path": "data/links_0.json"
+          }
+        }
+      },
+      {
+        "id": "nodes_0",
+        "classType": "hybrid.actor.Node",
+        "creationType": "LoadBalancedDistributed",
+        "loadingStrategy": "EAGER",
+        "entityLifecycle": "STATIC",
+        "dataSource": {
+          "sourceType": "json",
+          "info": {
+            "path": "data/nodes_0.json"
+          }
+        }
+      },
+      {
+        "id": "cars_0",
+        "classType": "hybrid.actor.Car",
+        "creationType": "LoadBalancedDistributed",
+        "loadingStrategy": "PROGRESSIVE",
+        "entityLifecycle": "DYNAMIC",
+        "dataSource": {
+          "sourceType": "json",
+          "info": {
+            "path": "data/cars_0.json"
+          }
+        }
+      }
+    ]
+  },
+  "population": {},
+  "models": {
+    "namespace": "hybrid",
+    "modeChoice": {
+      "enabled": false
+    },
+    "parameters": {
+      "htc.mobility.meso.entry-density": "existing-vehicles",
+      "htc.routing.cache-strategy": "disabled",
+      "htc.meso.immediate-node-transfer": true,
+      "htc.meso.carry-rounding": true
+    }
+  },
+  "observations": {
+    "parameters": {
+      "htc.report-manager.kafka.micro-update-report-every": 1
+    }
+  },
+  "executionSettingsFile": "simulation.settings.json"
+}

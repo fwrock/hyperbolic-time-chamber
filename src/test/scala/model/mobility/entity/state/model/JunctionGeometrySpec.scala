@@ -1,9 +1,9 @@
 package org.interscity.htc
 package model.mobility.entity.state.model
 
-import core.util.JsonUtil
 import model.mobility.entity.state.{ CarState, LinkState, NodeState }
 import model.mobility.entity.state.enumeration.ActorTypeEnum
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 import scala.collection.mutable

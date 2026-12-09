@@ -3,9 +3,11 @@ package model.hybrid.support.car
 
 import core.types.Tick
 import model.hybrid.entity.event.data.MicroEnterLinkData
-import model.hybrid.entity.state.enumeration.{ ActorTypeEnum, SimulationModeEnum }
-import model.hybrid.entity.state.{ CarState, DriverAttributes }
+import model.hybrid.entity.state.enumeration.{ActorTypeEnum, SimulationModeEnum}
+import model.hybrid.entity.state.{CarState, DriverAttributes}
 
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -124,7 +126,7 @@ class CarMicroHandlerSpec extends AnyFlatSpec with Matchers {
     )
 
     state.movableLinkExitReported shouldBe true
-    core.util.JsonUtil.fromJson[CarState](core.util.JsonUtil.toJson(state)).movableLinkExitReported shouldBe true
+    JsonUtil.fromJson[CarState](json.JsonUtil.toJson(state)).movableLinkExitReported shouldBe true
 
     handler.handleMicroEnterLink(enterLinkData(102L), state)
 
@@ -145,7 +147,7 @@ class CarMicroHandlerSpec extends AnyFlatSpec with Matchers {
     state.microState.get.minGap shouldBe 3.5
     state.microState.get.reactionTime shouldBe 1.7
     state.microState.get.desiredVelocity shouldBe 6.0
-    val restored = core.util.JsonUtil.fromJson[CarState](core.util.JsonUtil.toJson(state))
+    val restored = json.JsonUtil.fromJson[CarState](json.JsonUtil.toJson(state))
     restored.microMinGap shouldBe Some(3.5)
     restored.microReactionTime shouldBe Some(1.7)
     restored.microMaxSpeed shouldBe Some(7.0)

@@ -5,20 +5,23 @@ import core.actor.manager.BaseManager
 import core.runtime.accounting.*
 import core.metrics.ExecutionTimingCollector
 import core.entity.event.control.report.ReportEvent
+
 import org.apache.pekko.Done
 import org.apache.pekko.actor.{CoordinatedShutdown, RootActorPath}
 import org.apache.pekko.cluster.{Cluster, MemberStatus}
 import org.apache.pekko.cluster.ClusterEvent.{CurrentClusterState, MemberRemoved, UnreachableMember}
-import org.apache.pekko.routing.{GetRoutees, Routees, ActorRefRoutee}
+import org.apache.pekko.routing.{ActorRefRoutee, GetRoutees, Routees}
+
 import scala.concurrent.Promise
 import core.entity.event.control.report.RegisterReportersEvent
 import core.entity.state.DefaultState
 import core.enumeration.ReportTypeEnum
 import core.util.ManagerConstantsUtil
-import core.util.ManagerConstantsUtil.{ POOL_REPORT_DATA_ACTOR_NAME_PREFIX, REPORT_MANAGER_ACTOR_NAME }
+import core.util.ManagerConstantsUtil.{POOL_REPORT_DATA_ACTOR_NAME_PREFIX, REPORT_MANAGER_ACTOR_NAME}
 
-import org.apache.pekko.actor.{ ActorRef, Props }
-import org.htc.protobuf.core.entity.event.control.execution.{ DestructEvent, StopSimulationEvent }
+import org.apache.pekko.actor.{ActorRef, Props}
+import org.htc.protobuf.core.entity.event.control.execution.{DestructEvent, StopSimulationEvent}
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
 
 import java.time.LocalDateTime
 import scala.collection.mutable
@@ -161,7 +164,7 @@ class ReportManager(
     val reporterProps = Props(reportType.clazz, getSelfProxy, startRealTime, reportRun.simulationId, reportRun.scenarioId)
       .withDispatcher("pekko.actor.io-dispatcher")
 
-    core.util.ActorCreatorUtil.createRouterPool(
+    ActorCreatorUtil.createRouterPool(
       context, context.system, reporterProps,
       s"$POOL_REPORT_DATA_ACTOR_NAME_PREFIX-$reportType", totalInstances, maxInstancesPerNode
     )

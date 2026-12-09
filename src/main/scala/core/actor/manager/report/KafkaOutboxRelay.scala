@@ -2,9 +2,9 @@ package org.interscity.htc
 package core.actor.manager.report
 
 import com.typesafe.config.ConfigFactory
-import core.util.JsonUtil
 import org.apache.kafka.clients.producer.{ KafkaProducer, ProducerRecord }
 import org.apache.kafka.common.serialization.{ ByteArraySerializer, StringSerializer }
+import org.interscity.htc.core.util.json.JsonUtil
 import java.nio.channels.FileChannel
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.{ Files, Path, StandardCopyOption, StandardOpenOption }

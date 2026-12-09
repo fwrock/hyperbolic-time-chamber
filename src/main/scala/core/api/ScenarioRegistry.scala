@@ -2,7 +2,8 @@ package org.interscity.htc
 package core.api
 
 import org.interscity.htc.core.entity.configuration.Simulation
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
+import org.interscity.htc.core.util.scenario.ScenarioConfiguration
 import org.slf4j.LoggerFactory
 
 import java.io.File
@@ -146,8 +147,7 @@ object ScenarioRegistry {
 
   private def loadSimulation(file: File): Option[Simulation] =
     Try {
-      val content = Source.fromFile(file).mkString
-      JsonUtil.fromJson[Simulation](content)
+      ScenarioConfiguration.read(file.toPath)
     }.recover {
       case e =>
         logger.warn(s"ScenarioRegistry: failed to parse ${file.getAbsolutePath}: ${e.getMessage}")

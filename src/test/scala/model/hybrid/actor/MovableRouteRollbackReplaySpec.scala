@@ -238,7 +238,7 @@ class MovableRouteRollbackReplaySpec extends AnyFlatSpec with Matchers with Befo
       eventType = "unrelated-ping",
       // Deliberately not a LinkInfoData: Movable.actInteractWith only special-cases that payload
       // type (routing it to handleLinkInfo, which calls EventTypeEnum.valueOf on the eventType
-      // string and throws for anything not a real enum case). Using an unrelated payload here
+      // str and throws for anything not a real enum case). Using an unrelated payload here
       // exercises the actual "not handled" fallback branch cleanly -- this straggler's only job is
       // to force the causally-earlier-tick rollback trigger, not to be a real link ack.
       data = UnrelatedPingData(),

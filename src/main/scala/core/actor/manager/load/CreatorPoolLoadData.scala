@@ -4,9 +4,9 @@ package core.actor.manager.load
 import core.actor.BaseActor
 
 import org.apache.pekko.actor.{ ActorRef, Props }
-import core.util.{ ActorCreatorUtil, IdUtil }
+import core.util.IdUtil
 import core.entity.state.DefaultState
-import core.util.ActorCreatorUtil.createPoolActor
+import org.interscity.htc.core.util.actor.ActorCreatorUtil.createPoolActor
 
 import org.htc.protobuf.core.entity.event.control.load.{ StartCreationEvent, StartEntityAckEvent }
 import org.interscity.htc.core.entity.actor.properties.{ CreatorProperties, Properties }
@@ -14,6 +14,7 @@ import org.interscity.htc.core.entity.actor.{ ActorSimulationCreation, Initializ
 import org.interscity.htc.core.entity.event.control.load.{ CreateActorsEvent, FinishCreationEvent, ProcessNextCreateChunk }
 import org.interscity.htc.core.enumeration.CreationTypeEnum
 import org.interscity.htc.core.enumeration.CreationTypeEnum.PoolDistributed
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
 
 import scala.collection.mutable
 import scala.concurrent.duration.*
@@ -36,7 +37,6 @@ class CreatorPoolLoadData(
 
   private val actorsBuffer: mutable.ListBuffer[ActorSimulationCreation] = mutable.ListBuffer()
   private val initializeData = mutable.Map[String, Initialization]()
-  // Set, not Seq: `:+` copied and `filter(_ != id)` rebuilt the whole batch per entity (O(n^2) per batch).
   private val startedAcknowledges = mutable.Map[String, mutable.Set[String]]()
   private var amountActors = 0
   private var finishEventSent: Boolean = false

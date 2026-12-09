@@ -1,10 +1,11 @@
 package org.interscity.htc
 package core.util
 
-import model.hybrid.entity.state.{ BusState, SubwayState }
+import model.hybrid.entity.state.{BusState, SubwayState}
 import model.hybrid.entity.state.enumeration.ActorTypeEnum
 
 import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

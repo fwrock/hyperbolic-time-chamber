@@ -4,7 +4,9 @@ package core.util
 import core.entity.actor.ActorSimulation
 import core.types.Tick
 
-import java.io.{ BufferedInputStream, FileInputStream }
+import org.interscity.htc.core.util.json.JsonStreamingUtil
+
+import java.io.{BufferedInputStream, FileInputStream}
 import scala.collection.mutable
 import scala.util.Using
 

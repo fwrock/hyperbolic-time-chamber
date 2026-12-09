@@ -2,7 +2,7 @@ package org.interscity.htc
 package core.actor.manager.load.strategy
 
 import org.apache.pekko.actor.ActorRef
-import core.util.{ IdUtil, JsonStreamingUtil }
+import core.util.IdUtil
 
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.modifications.ScenarioModifications
@@ -12,6 +12,7 @@ import org.interscity.htc.core.entity.configuration.ActorDataSource
 import org.interscity.htc.core.entity.event.control.load.*
 import org.interscity.htc.core.enumeration.CreationTypeEnum.PoolDistributed
 import com.fasterxml.jackson.core.JsonParser
+import org.interscity.htc.core.util.json.JsonStreamingUtil
 
 import java.io.{ BufferedInputStream, File, FileInputStream, InputStream }
 import java.util.UUID

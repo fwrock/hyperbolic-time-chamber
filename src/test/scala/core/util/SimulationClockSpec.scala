@@ -2,8 +2,11 @@ package org.interscity.htc
 package core.util
 
 import core.entity.configuration.{ActorDataSource, Simulation}
+
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import java.time.LocalDateTime
 
 class SimulationClockSpec extends AnyFlatSpec with Matchers {

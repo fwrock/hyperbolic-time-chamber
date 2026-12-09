@@ -148,7 +148,6 @@ class AllocationAuthority extends Actor with ActorLogging {
             rows.exists(r => r.region == t.source && r.shards.contains(intent.shardId)) &&
             rows.exists(r => r.region == t.target && up(r.address)))
         }.map(_.shardId).toSet
-        // A reply can be lost; observation and correlated retirement, not RPC delivery, consume intent.
         sender() ! RebalanceShardsReply(e.requestId, epoch, moves)
       } catch { case scala.util.control.NonFatal(error) => reject(e.requestId, error.getMessage, error.isInstanceOf[IllegalStateException]) }
 

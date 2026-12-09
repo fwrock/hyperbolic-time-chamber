@@ -234,7 +234,7 @@ final class CompactGraph private (
       maxExpansions.toLong * 32L, excludedLinks, costFn).map(_._2)
   }
 
-  /** Node index for a given node ID string, or -1 if not found. */
+  /** Node index for a given node ID str, or -1 if not found. */
   def indexOf(nodeId: Long): Int = nodeIndex.getOrDefault(nodeId, -1)
 }
 

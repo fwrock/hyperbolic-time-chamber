@@ -25,7 +25,7 @@ object TimeManagerTypeEnum {
     * localTimeManagerProps`, `SimulationManager.createSingletonTimeManager`,
     * `SimulationBaseActor.onInitialize`'s `currentTimeManagerType` assignment all still hardcode
     * `DISCRETE_EVENT`/`ConservativeGlobalTimeManager`) — added here so `OptimisticLocalTimeManager`/
-    * `OptimisticGlobalTimeManager` have a type string to report themselves under.
+    * `OptimisticGlobalTimeManager` have a type str to report themselves under.
     */
   val TIME_WARP = "time-warp"
 

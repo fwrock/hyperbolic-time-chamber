@@ -2,7 +2,7 @@ package org.interscity.htc.model.civil.support
 
 import org.interscity.htc.core.entity.event.ActorInteractionEvent
 import org.interscity.htc.core.enumeration.CreationTypeEnum
-import org.interscity.htc.core.util.StringUtil
+import org.interscity.htc.core.util.str.StringUtil
 import org.interscity.htc.model.civil.entity.event.*
 import org.interscity.htc.model.civil.entity.state.*
 

@@ -104,7 +104,7 @@ class SimulationBaseActorStragglerTriggerSpec extends AnyFlatSpec with Matchers 
     )
     // LoadBalancedDistributed actors (the default actorType) have preStart() overwrite entityId
     // with self.path.name -- so the actor must be given an explicit numeric TestActorRef name
-    // matching production's real convention (Pekko-assigned entityId is always a Long's string
+    // matching production's real convention (Pekko-assigned entityId is always a Long's str
     // form), not Pekko's default auto-generated ("$a"-style) name, which onFinishSpontaneous's
     // Identify(id = getEntityId.toLong, ...) can't parse.
     val ref = TestActorRef(new RelayActor(properties, peerEntityId), ownEntityId.toString)

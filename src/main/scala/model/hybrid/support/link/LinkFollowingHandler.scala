@@ -2,11 +2,11 @@ package org.interscity.htc
 package model.hybrid.support.link
 
 import core.types.Tick
-import core.util.{StringPool, StringUtil}
 import model.hybrid.entity.event.data.link.{MicroBoundaryUpdateData, SubscribeMicroBoundaryData}
 import model.hybrid.entity.state.LinkState
 import model.hybrid.entity.state.model.{MicroBoundaryHistory, MicroBoundarySnapshot, MicroBoundaryVehicle, MicroBoundarySubscriber, MicroLaneBoundary, VehicleInLane}
 import model.hybrid.entity.state.enumeration.EventTypeEnum
+import org.interscity.htc.core.util.str.{StringPool, StringUtil}
 
 class LinkFollowingHandler(
   stateFn: () => LinkState,

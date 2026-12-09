@@ -3,8 +3,12 @@ package model.hybrid.micro.model
 
 import model.hybrid.entity.state.model.VehicleInLane
 import model.hybrid.micro.strategy.DefaultMicroSimulationStrategy
+
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 
 class DriverRandomnessSpec extends AnyFlatSpec with Matchers {
@@ -44,7 +48,7 @@ class DriverRandomnessSpec extends AnyFlatSpec with Matchers {
     val strategy=DefaultMicroSimulationStrategy()
     (1 to 100).map { tick =>
       if (restoreAt.contains(tick)) {
-        val restored=core.util.JsonUtil.fromJson[VehicleInLane](core.util.JsonUtil.toJson(lane.head))
+        val restored=JsonUtil.fromJson[VehicleInLane](json.JsonUtil.toJson(lane.head))
         lane=mutable.Queue(restored)
       }
       strategy.executeSubTick(mutable.Map(0->lane),0,tick,1000,50,.1,1,mutable.Map.empty)

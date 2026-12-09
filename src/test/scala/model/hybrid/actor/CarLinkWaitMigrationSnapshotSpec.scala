@@ -5,11 +5,13 @@ import core.actor.manager.loadbalance.migration.MigrationSnapshot
 import core.entity.actor.properties.Properties
 import core.types.Tick
 import model.hybrid.entity.state.CarState
-import model.hybrid.entity.state.enumeration.{ ActorTypeEnum, MovableStatusEnum }
+import model.hybrid.entity.state.enumeration.{ActorTypeEnum, MovableStatusEnum}
 
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.TestActorRef
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -193,7 +195,7 @@ class CarLinkWaitMigrationSnapshotSpec extends AnyFlatSpec with Matchers with Be
     rehydratedCar.testSignalWaitUntilTick shouldBe None
     rehydratedCar.testSignalWaitNeedsReverify shouldBe false
   }
-  "Disruption recovery" should "survive checkpoint restoration and string interning" in {
+  "Disruption recovery" should "survive checkpoint restoration and str interning" in {
     val actor = newTestCar("disruption-car")
     val saved = freshState()
     val observation = org.interscity.htc.model.disruption.DisruptionObservation(42, 10, true, 0.5, List("flood"))
@@ -208,7 +210,7 @@ class CarLinkWaitMigrationSnapshotSpec extends AnyFlatSpec with Matchers with Be
     saved.disruptionAvoidLinks = Set(42L)
     saved.journey.reservedAdmissionLink = Some(42L)
     saved.journey.recoveryEntryNeedsAccess = true
-    val restored = core.util.JsonUtil.fromJson[CarState](core.util.JsonUtil.toJson(saved))
+    val restored = JsonUtil.fromJson[CarState](json.JsonUtil.toJson(saved))
     val interned = actor.testIntern(restored)
     interned.pendingEntryOffer shouldBe saved.pendingEntryOffer
     interned.entryOfferConsent shouldBe saved.entryOfferConsent

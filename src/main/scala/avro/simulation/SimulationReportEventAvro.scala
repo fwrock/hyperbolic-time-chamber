@@ -1,7 +1,7 @@
 package org.interscity.htc.avro.simulation
 
 import org.interscity.htc.core.entity.event.control.report.ReportEvent
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 
 import scala.util.Try
 

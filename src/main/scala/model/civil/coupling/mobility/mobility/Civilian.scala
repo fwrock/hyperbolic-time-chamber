@@ -4,7 +4,7 @@ import com.typesafe.config.ConfigFactory
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.types.Tick
 import org.interscity.htc.core.entity.event.ActorInteractionEvent
-import org.interscity.htc.core.util.StringUtil
+import org.interscity.htc.core.util.str.StringUtil
 import org.interscity.htc.model.civil.CivilActorClasses
 import org.interscity.htc.model.civil.entity.event.*
 import org.interscity.htc.model.mobility.entity.state.{ CivilPlanContinuation, PersonState, TripExecutionState }
@@ -16,7 +16,7 @@ import org.interscity.htc.model.civil.support.CivilianHandler
 class Civilian(properties: Properties) extends org.interscity.htc.model.mobility.actor.Person(properties) {
   override protected def internStateStrings(s: PersonState): PersonState = {
     val initialized = super.internStateStrings(s)
-    val civil = initialized.civil.getOrElse(CivilState(CivilConfig.fromConfig(ConfigFactory.load())))
+    val civil = initialized.civil.getOrElse(CivilState(CivilConfig.fromConfig(org.interscity.htc.core.api.SimulatorSettingsRegistry.effective)))
     civil.config.validatePlan(initialized.originalPlan.exists(_.isInstanceOf[PrivateVehicleLeg]))
     initialized.copy(civil = Some(civil.initialized(getEntityId.toLong)))
   }

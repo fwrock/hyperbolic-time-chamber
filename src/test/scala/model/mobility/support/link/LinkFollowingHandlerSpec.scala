@@ -1,11 +1,11 @@
 package org.interscity.htc
 package model.mobility.support.link
 
-import core.util.JsonUtil
 import model.mobility.entity.state.LinkState
 import model.mobility.entity.state.enumeration.SimulationModeEnum
 import model.mobility.entity.state.model.*
 import model.mobility.entity.event.data.link.*
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 import scala.collection.mutable

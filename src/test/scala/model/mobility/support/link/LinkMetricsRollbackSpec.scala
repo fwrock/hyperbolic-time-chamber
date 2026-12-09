@@ -1,8 +1,8 @@
 package org.interscity.htc
 package model.mobility.support.link
 
-import core.util.JsonUtil
 import model.mobility.entity.state.LinkState
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

@@ -21,7 +21,7 @@ import org.interscity.htc.model.mobility.entity.event.data._
 import org.interscity.htc.core.enumeration.CreationTypeEnum
 import org.interscity.htc.core.metrics.model.hybrid.{ GPSMetrics, MovableMetrics }
 import org.htc.protobuf.core.entity.event.control.execution.DestructEvent
-import core.util.StringPool
+import org.interscity.htc.core.util.str.StringPool
 
 /** Motorcycle actor - NEW vehicle type for hybrid simulator.
   *

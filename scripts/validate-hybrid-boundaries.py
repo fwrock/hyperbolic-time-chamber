@@ -4,6 +4,13 @@
 Fresh single-node JVMs; no broker or shared stack. Needs sibling htc-scenarios and
 canonical tools/scenario-db-converter, like the other validation scripts.
 """
+
+import sys as _contract_sys
+from pathlib import Path as _ContractPath
+_contract_sys.path.insert(0, str(_ContractPath(__file__).resolve().parent))
+from scenario_contracts import is_simulation, write_scenario
+
+
 import argparse
 import hashlib
 import json
@@ -21,6 +28,8 @@ CASES = {
 
 
 def write(path, value):
+    if is_simulation(value):
+        return write_scenario(path, value)
     path.write_text(json.dumps(value, indent=2) + '\n')
 
 
@@ -68,10 +77,13 @@ def prepare(root, namespace, modes):
     sim = build_simulation_json(root.name, root.name, 'Synthetic hybrid boundary regression', counts,
         str(root.parent), end_tick=160, settings={'htc.time-manager.conservative-transport': 'channel-closed'})
     sim['timeManagerType'] = 'discrete-event'
-    write(root / 'simulation.json', sim)
+    write_scenario(root / 'simulation.json', sim)
     if namespace != 'hybrid':
-        for path in [root / 'simulation.json', *(root / 'data').glob('*.json')]:
+        for path in (root / 'data').glob('*.json'):
             path.write_text(path.read_text().replace('hybrid.', namespace + '.'))
+        sim = json.loads(json.dumps(sim).replace('hybrid.', namespace + '.'))
+        sim['requiredModelNamespace'] = namespace
+        write_scenario(root / 'simulation.json', sim)
     return root / 'simulation.json'
 
 

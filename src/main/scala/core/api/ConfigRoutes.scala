@@ -1,12 +1,13 @@
 package org.interscity.htc
 package core.api
 
-import org.apache.pekko.http.scaladsl.model._
-import org.apache.pekko.http.scaladsl.server.Directives._
+import org.apache.pekko.http.scaladsl.model.*
+import org.apache.pekko.http.scaladsl.server.Directives.*
 import org.apache.pekko.http.scaladsl.server.Route
 import org.apache.pekko.stream.Materializer
 import org.interscity.htc.core.entity.configuration.Simulation
-import org.interscity.htc.core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
+import org.interscity.htc.core.util.scenario.ScenarioConfiguration
 import org.slf4j.LoggerFactory
 
 import scala.concurrent.ExecutionContext
@@ -56,7 +57,7 @@ object ConfigRoutes {
               entity(as[String]) {
                 body =>
                   try {
-                    val simulation = JsonUtil.fromJson[Simulation](body)
+                    val simulation = ScenarioConfiguration.decode(body)
                     ApiConfigRegistry.set(simulation)
                     logger.info(
                       s"Config API: simulation '${simulation.name}' loaded via PUT /api/v1/config"

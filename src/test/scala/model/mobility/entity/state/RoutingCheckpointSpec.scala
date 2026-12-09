@@ -2,7 +2,7 @@ package org.interscity.htc
 package model.mobility.entity.state
 
 import core.runtime.EventOrder
-import core.util.JsonUtil
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

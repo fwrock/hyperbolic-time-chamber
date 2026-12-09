@@ -5,9 +5,13 @@ import org.interscity.htc.model.disruption.*
 import model.hybrid.entity.state.{PersonState, TripExecutionState}
 import model.hybrid.entity.state.plan.*
 import core.entity.event.ActorInteractionEvent
+
 import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
+
 import scala.collection.mutable
 
 class PersonEntryDecisionHandlerSpec extends AnyFlatSpec with Matchers {
@@ -48,7 +52,7 @@ class PersonEntryDecisionHandlerSpec extends AnyFlatSpec with Matchers {
     f.localCalls shouldBe 0
     f.replies shouldBe empty
     f.queries should have size 1
-    f.state = core.util.JsonUtil.fromJson[PersonState](core.util.JsonUtil.toJson(f.state))
+    f.state = JsonUtil.fromJson[PersonState](json.JsonUtil.toJson(f.state))
     f.state.pendingEntryDecision.get.workerId shouldBe Some(900L)
     f.handler.completed(f.options)
     f.replies.head._1 shouldBe 88L

@@ -2,10 +2,10 @@ package org.interscity.htc
 package core.api
 
 import com.typesafe.config.{Config, ConfigRenderOptions}
-import core.util.JsonUtil
 import org.apache.pekko.http.scaladsl.model.{ContentTypes, HttpEntity}
 import org.apache.pekko.http.scaladsl.server.Directives.*
 import org.apache.pekko.http.scaladsl.server.Route
+import org.interscity.htc.core.util.json.JsonUtil
 
 object DispatcherRoutes {
   private val paths = List(

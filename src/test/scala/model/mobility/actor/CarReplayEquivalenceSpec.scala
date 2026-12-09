@@ -3,16 +3,18 @@ package model.mobility.actor
 
 import core.actor.manager.loadbalance.migration.MigrationSnapshot
 import core.entity.actor.properties.Properties
-import core.entity.event.{ ActorInteractionEvent, SpontaneousEvent }
-import core.enumeration.{ CreationTypeEnum, TimeManagerTypeEnum }
+import core.entity.event.{ActorInteractionEvent, SpontaneousEvent}
+import core.enumeration.{CreationTypeEnum, TimeManagerTypeEnum}
 import core.types.Tick
 import model.mobility.entity.event.data.link.LinkInfoData
 import model.mobility.entity.state.CarState
-import model.mobility.entity.state.enumeration.{ ActorTypeEnum, EventTypeEnum, MovableStatusEnum }
+import model.mobility.entity.state.enumeration.{ActorTypeEnum, EventTypeEnum, MovableStatusEnum}
 
 import com.typesafe.config.ConfigFactory
-import org.apache.pekko.actor.{ Actor, ActorSystem, Props }
-import org.apache.pekko.testkit.{ TestActorRef, TestProbe }
+import org.apache.pekko.actor.{Actor, ActorSystem, Props}
+import org.apache.pekko.testkit.{TestActorRef, TestProbe}
+import org.interscity.htc.core.util.json
+import org.interscity.htc.core.util.json.JsonUtil
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -204,13 +206,13 @@ abstract class CarReplayEquivalenceBase(checkpointInterval: Int)
     val snapshot = rig.actor.underlyingActor.testSnapshot
     // Separate fixture LPs have different root identities; preserve logical time while normalizing that identity.
     val snap = snapshot.copy(pendingSelf = snapshot.pendingSelf.map(_.copy(key = "fixture-self")))
-    val normalizedState = core.util.JsonUtil.fromJson[CarState](snap.stateJson)
+    val normalizedState = JsonUtil.fromJson[CarState](snap.stateJson)
     normalizedState.journey.sumoDepartLane = normalizedState.journey.sumoDepartLane
       .map(_.replace(s"${rig.linkId}_", "link_"))
     normalizedState.journey.sumoArrivalLane = normalizedState.journey.sumoArrivalLane
       .map(_.replace(s"${rig.linkId}_", "link_"))
     snap.copy(
-      stateJson = core.util.JsonUtil.toJson(normalizedState),
+      stateJson = json.JsonUtil.toJson(normalizedState),
       entityId = "",
       currentTick = 0L,
       lamportClock = 0L,

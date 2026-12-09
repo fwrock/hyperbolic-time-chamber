@@ -15,7 +15,7 @@ import com.fasterxml.jackson.annotation.{ JsonAlias, JsonCreator, JsonProperty }
   * @param classType
   *   The actor class name used as the Pekko ShardRegion name.
   * @param shardBucket
-  *   The shard bucket assigned by the LoadBalanceManager. Empty string = fall back to hash-based
+  *   The shard bucket assigned by the LoadBalanceManager. Empty str = fall back to hash-based
   *   routing in [[core.util.ActorCreatorUtil.extractShardId]]. Accepted in JSON as `"shardBucket"`
   *   or legacy `"resourceId"`.
   * @param relation
@@ -46,7 +46,7 @@ case class ShardActorId @JsonCreator() (
   def resourceId: String = shardBucket
 
   /** Stub present only so that existing code reading the protobuf `Dependency.actorType` field
-    * continues to compile during migration. Always returns an empty string.
+    * continues to compile during migration. Always returns an empty str.
     * @deprecated
     *   actorType is not part of ShardActorId.
     */

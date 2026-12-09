@@ -9,6 +9,7 @@ import core.metrics.core.{ExecutionTimingMetrics, TimedOperation}
 
 import org.apache.pekko.actor.{ActorRef, Props}
 import org.apache.pekko.routing.Broadcast
+import org.interscity.htc.core.util.actor.ActorCreatorUtil
 
 /** Base for the cluster-wide singleton time-manager coordinator, holding the plumbing that's
   * identical regardless of synchronization strategy — creating and reaching the pool of local time
@@ -88,7 +89,7 @@ abstract class GlobalTimeManagerBase(
       s"Creating LocalTM pool: totalInstances=$totalInstances, " +
         s"maxInstancesPerNode=$maxInstancesPerNode"
     )
-    timeManagersPool = core.util.ActorCreatorUtil.createRouterPool(
+    timeManagersPool = ActorCreatorUtil.createRouterPool(
       context, context.system, localTimeManagerProps(), POOL_TIME_MANAGER_ACTOR_NAME,
       totalInstances, maxInstancesPerNode
     )

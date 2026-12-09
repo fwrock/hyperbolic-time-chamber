@@ -43,7 +43,7 @@ object TimeWarpTrace {
     * @param event
     *   Short event label (e.g. `"rollback_undone_empty"`, `"dispatch_next"`, `"reply_matched"`).
     * @param detail
-    *   By-name: only built if [[enabled]], so a caller can pass an interpolated string without
+    *   By-name: only built if [[enabled]], so a caller can pass an interpolated str without
     *   paying its formatting cost when tracing is off.
     */
   def trace(actorId: String, tick: Long, event: String, detail: => String = ""): Unit =

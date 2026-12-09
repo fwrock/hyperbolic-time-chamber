@@ -5,7 +5,7 @@ import core.entity.event.ActorInteractionEvent
 import org.interscity.htc.model.disruption.*
 import model.hybrid.entity.state.{PersonState, TripExecutionState}
 import model.hybrid.entity.state.plan.{Activity, PrivateVehicleLeg}
-import core.util.StringPool
+import org.interscity.htc.core.util.str.StringPool
 
 final class PersonEntryDecisionHandler(
   stateFn: () => PersonState,

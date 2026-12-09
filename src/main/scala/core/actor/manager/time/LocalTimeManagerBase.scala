@@ -11,13 +11,14 @@ import core.entity.event.control.execution.LocalDestructCompleteEvent
 import core.entity.event.{ EntityEnvelopeEvent, FinishEvent, SpontaneousEvent }
 import core.enumeration.CreationTypeEnum
 import core.types.Tick
-import core.util.{ IdUtil, StringUtil }
+import core.util.IdUtil
 
 import org.apache.pekko.actor.ActorRef
 import org.htc.protobuf.core.entity.actor.Identify
 import org.htc.protobuf.core.entity.event.communication.ScheduleEvent
 import org.htc.protobuf.core.entity.event.control.execution.*
 import org.interscity.htc.core.metrics.core.{ActorMetrics, SchedulingMetrics, TimeManagerMetrics}
+import org.interscity.htc.core.util.str.StringUtil
 
 import scala.collection.mutable
 import scala.concurrent.duration.*

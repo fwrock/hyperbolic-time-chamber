@@ -1,12 +1,12 @@
 package org.interscity.htc
-package core.util
+package core.util.json
 
 import com.fasterxml.jackson.core.io.JsonStringEncoder
 
 /** Fast path for the per-row report payload: a flat map of strings, numbers, booleans and nulls.
   *
   * The output is byte-identical to `JsonUtil.toJson`: same key order (the map's own iteration
-  * order), Jackson's string escaping, `Double.toString`/`Float.toString` numbers, and non-finite
+  * order), Jackson's str escaping, `Double.toString`/`Float.toString` numbers, and non-finite
   * doubles quoted. Anything else (nested values, options, non-String keys, other number types)
   * returns null and the caller falls back to Jackson, so the fast path never changes meaning.
   */

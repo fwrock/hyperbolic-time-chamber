@@ -4,6 +4,13 @@
 Uses fresh scenario/output directories, an isolated single-node JVM per case and
 no shared services. Requires the sibling htc-scenarios validation launcher.
 """
+
+import sys as _contract_sys
+from pathlib import Path as _ContractPath
+_contract_sys.path.insert(0, str(_ContractPath(__file__).resolve().parent))
+from scenario_contracts import is_simulation, read_simulation, write_scenario
+
+
 import argparse
 import copy
 import hashlib
@@ -17,10 +24,13 @@ WORLD, CIVILIAN, POLICE = 900000001, 900000002, 900000003
 
 
 def read(path):
-    return json.loads(path.read_text())
+    value = json.loads(path.read_text())
+    return read_simulation(path) if is_simulation(value) else value
 
 
 def write(path, value):
+    if is_simulation(value):
+        return write_scenario(path, value)
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
@@ -88,14 +98,14 @@ def prepare(generator, root, namespace, mode, coupled):
             "actionStartTick": 40, "actionEndTick": 60, "actionIntervalTicks": 60,
             "targetSelection": "LowestId", "requireSameNode": True, "minimumJailTicks": 10,
             "maximumJailTicks": 10, "seed": 42}}}
-    simulation = read(root / "simulation.json")
+    simulation = read_simulation(root / "simulation.json")
     simulation.update(endTick=240, duration=240, timeManagerType="discrete-event")
     simulation["actorsDataSources"] += [
         source(root, "civil_environment.json", "civil.actor.CivilEnvironment",
                "model.civil.entity.state.CivilEnvironmentState", WORLD, environment),
         source(root, "civil_people.json", "civil.actor.Civilian", f"model.{namespace}.entity.state.PersonState", CIVILIAN, person),
         source(root, "civil_police.json", "civil.actor.Police", f"model.{namespace}.entity.state.PersonState", POLICE, police)]
-    write(root / "simulation.json", simulation)
+    write_scenario(root / "simulation.json", simulation)
     return root / "simulation.json", first["id"], car["id"]
 
 

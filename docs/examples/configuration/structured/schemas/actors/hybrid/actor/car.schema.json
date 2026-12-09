@@ -1,0 +1,323 @@
+{
+  "$id": "htc:actor/hybrid.actor.Car/v2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Veículo privado; parte da pessoa dona (owner).",
+  "properties": {
+    "data": {
+      "properties": {
+        "content": {
+          "properties": {
+            "actorType": {
+              "enum": [
+                "Car",
+                "Bicycle",
+                "Motorcycle",
+                "Bus"
+              ],
+              "type": "string",
+              "x-htc-group": "Veículo",
+              "x-htc-label": "Tipo"
+            },
+            "currentSimulationMode": {
+              "enum": [
+                "MESO",
+                "MICRO"
+              ],
+              "type": "string",
+              "x-htc-group": "Simulação",
+              "x-htc-label": "Modo de simulação"
+            },
+            "destination": {
+              "type": "integer",
+              "x-htc-group": "Viagem",
+              "x-htc-label": "Nó de destino",
+              "x-htc-ref": "Node"
+            },
+            "distance": {
+              "minimum": 0,
+              "type": "number",
+              "x-htc-group": "Viagem",
+              "x-htc-label": "Distância percorrida",
+              "x-htc-unit": "m"
+            },
+            "journey": {
+              "readOnly": true,
+              "x-htc-editable": false,
+              "x-htc-group": "Estado interno",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "mesoOriginLinkId": {
+              "description": "Optional initial source link whose end is a zero-distance, flow-limited MESO origin boundary.",
+              "type": "integer"
+            },
+            "microAcceleration": {
+              "description": "Optional MICRO acceleration bound; otherwise use the actor-type default.",
+              "exclusiveMinimum": 0,
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-htc-unit": "m/s²"
+            },
+            "microArrivalPosition": {
+              "description": "Position on the final road; null traverses the full road.",
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-htc-unit": "m"
+            },
+            "microDeceleration": {
+              "exclusiveMinimum": 0,
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-htc-unit": "m/s²"
+            },
+            "microDepartLane": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "microDepartPosition": {
+              "default": 0,
+              "minimum": 0,
+              "type": "number",
+              "x-htc-unit": "m"
+            },
+            "microDepartSpeed": {
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "microDesiredMaxSpeed": {
+              "description": "Optional desired speed cap before applying microSpeedFactor; null uses the road limit.",
+              "exclusiveMinimum": 0,
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-htc-unit": "m/s"
+            },
+            "microLc2013": {
+              "additionalProperties": false,
+              "description": "Per-vehicle parameters for the native LC2013-style supported subset; select Lc2013 on the Link.",
+              "properties": {
+                "cooperative": {
+                  "default": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "keepRight": {
+                  "default": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "keepRightTimeSeconds": {
+                  "default": 5,
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "lookaheadLeft": {
+                  "default": 2,
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "speedGain": {
+                  "default": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "speedGainRemainTimeSeconds": {
+                  "default": 20,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "speedGainRight": {
+                  "default": 0.1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "strategic": {
+                  "default": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "microMaxSpeed": {
+              "description": "Vehicle speed cap combined with each road limit; null uses the road limit.",
+              "exclusiveMinimum": 0,
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-htc-unit": "m/s"
+            },
+            "microMinGap": {
+              "description": "Minimum bumper gap for MICRO following; null keeps the native 2 m default.",
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-htc-unit": "m"
+            },
+            "microRandomSeed": {
+              "default": 0,
+              "description": "Checkpointed seed for vehicle/physical-step random draws; independent of message order and JVM placement.",
+              "type": "integer"
+            },
+            "microReactionTime": {
+              "description": "MICRO following reaction time; null keeps the native 1 s default.",
+              "exclusiveMinimum": 0,
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-htc-unit": "s"
+            },
+            "microSigma": {
+              "default": 0,
+              "description": "Krauss-style driver imperfection, drawn every MICRO physics step. Zero preserves deterministic following.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "microSpeedFactor": {
+              "default": 1,
+              "description": "Driver multiplier on road and desired speed limits; the vehicle maximum speed remains an independent cap.",
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "microState": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "x-htc-editable": false,
+              "x-htc-group": "Registros",
+              "x-htc-label": "Estado micro",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "origin": {
+              "type": "integer",
+              "x-htc-group": "Viagem",
+              "x-htc-label": "Nó de origem",
+              "x-htc-ref": "Node"
+            },
+            "precomputedRoute": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "x-htc-group": "Viagem",
+              "x-htc-label": "Rota pré-calculada",
+              "x-htc-opaque": true,
+              "x-htc-widget": "json"
+            },
+            "reporterType": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scheduleOnTimeManager": {
+              "type": "boolean",
+              "x-htc-group": "Tempo",
+              "x-htc-label": "Agendar no gerenciador de tempo"
+            },
+            "size": {
+              "exclusiveMinimum": 0,
+              "type": "number",
+              "x-htc-group": "Veículo",
+              "x-htc-label": "Comprimento",
+              "x-htc-unit": "m"
+            },
+            "startTick": {
+              "minimum": 0,
+              "type": "integer",
+              "x-htc-group": "Tempo",
+              "x-htc-help": "Quando o ator entra na simulação.",
+              "x-htc-label": "Tick inicial",
+              "x-htc-unit": "ticks"
+            }
+          },
+          "required": [
+            "startTick",
+            "origin",
+            "actorType",
+            "size"
+          ],
+          "type": "object"
+        },
+        "dataType": {
+          "const": "model.hybrid.entity.state.CarState",
+          "description": "State class accepted by this actor."
+        }
+      },
+      "required": [
+        "dataType",
+        "content"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^-?[0-9]+$",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "typeActor": {
+      "enum": [
+        "hybrid.actor.Car",
+        "org.interscity.htc.model.hybrid.actor.Car"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "typeActor",
+    "data"
+  ],
+  "title": "Carro",
+  "type": "object",
+  "x-htc-actor-family": "Car",
+  "x-htc-apply-phase": "preparation",
+  "x-htc-class": "hybrid.actor.Car",
+  "x-htc-contract-kind": "scenario-input",
+  "x-htc-dependencies": [
+    {
+      "class": "Node",
+      "name": "from_node",
+      "relation": "reference",
+      "required": true
+    },
+    {
+      "class": "Node",
+      "name": "to_node",
+      "relation": "reference",
+      "required": true
+    },
+    {
+      "class": "Person",
+      "name": "owner",
+      "relation": "part_of",
+      "required": false
+    }
+  ],
+  "x-htc-filterable": true,
+  "x-htc-model-namespace": "hybrid",
+  "x-htc-runtime-editable": false,
+  "x-htc-version": 2
+}

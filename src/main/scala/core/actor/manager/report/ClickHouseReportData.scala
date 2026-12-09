@@ -2,14 +2,15 @@ package org.interscity.htc
 package core.actor.manager.report
 
 import core.entity.event.control.report.ReportEvent
-import core.modelbinding.{ LinkFlowRecord, ModelBindings }
+import core.modelbinding.{LinkFlowRecord, ModelBindings}
 import system.database.clickhouse.ClickHouseClientManager
 
 import org.apache.pekko.actor.ActorRef
+import org.interscity.htc.core.util.json.JsonUtil
 
 import java.time.LocalDateTime
 import scala.collection.mutable
-import scala.concurrent.{ ExecutionContext, Future }
+import scala.concurrent.{ExecutionContext, Future}
 
 /** Reporter actor that streams vehicle link flow events to ClickHouse.
   *
@@ -64,7 +65,7 @@ class ClickHouseReportData(
       case data: scala.collection.Map[?, ?] if event.label == "execution_timing_summary" =>
         val fields = data.asInstanceOf[scala.collection.Map[String, Any]].toMap ++ Map(
           "simulation_id" -> simulationId, "scenario_id" -> scenarioId, "node" -> core.cluster.NodeIdentity.originLabel(event.node))
-        timingBuffer += core.util.JsonUtil.toJson(fields)
+        timingBuffer += JsonUtil.toJson(fields)
       case _ =>
     }
 
@@ -125,7 +126,7 @@ class ClickHouseReportData(
     sb.toString
   }
 
-  /** Minimal JSON string escaping (backslash and double-quote). */
+  /** Minimal JSON str escaping (backslash and double-quote). */
   private def escape(s: String): String =
     if (s == null) ""
     else s.replace("\\", "\\\\").replace("\"", "\\\"")

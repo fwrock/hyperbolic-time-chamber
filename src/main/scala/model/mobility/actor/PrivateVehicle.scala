@@ -3,7 +3,6 @@ package model.mobility.actor
 
 import core.entity.event.ActorInteractionEvent
 import core.types.Tick
-import core.util.JsonUtil
 import core.actor.manager.loadbalance.migration.MigrationSnapshot
 import model.mobility.entity.state.{ DriverAttributes, MovableState }
 import model.mobility.entity.state.enumeration.MovableStatusEnum
@@ -12,6 +11,7 @@ import model.mobility.entity.event.data.person.{ ParkVehicleData, PersonSchedule
 import org.interscity.htc.core.enumeration.CreationTypeEnum
 import org.interscity.htc.core.enumeration.CreationTypeEnum.LoadBalancedDistributed
 import org.htc.protobuf.core.entity.actor.Identify
+import org.interscity.htc.core.util.json.JsonUtil
 
 /** Common trait for private vehicles (Car, Bicycle, Motorcycle).
   *
@@ -336,7 +336,7 @@ trait PrivateVehicle[T <: MovableState] {
     * `state`) would silently drop them on migration — `ownerPersonRef` in particular is a pending
     * reply obligation to the owning Person, and losing it makes `reportTripCompletion` a silent
     * no-op after rehydration. `Option[String]`/`Option[Tick]` fields are flattened to sentinel
-    * empty-string / `Long.MinValue` because [[MigrationSnapshot]] must stay Jackson-serializable
+    * empty-str / `Long.MinValue` because [[MigrationSnapshot]] must stay Jackson-serializable
     * with simple field types.
     *
     * This trait cannot itself `override` `BaseActor.buildMigrationSnapshot`/

@@ -3,12 +3,15 @@ package model.hybrid.support.person
 
 import core.entity.event.ActorInteractionEvent
 import core.types.Tick
-import core.util.StringPool
-import model.hybrid.entity.event.data.bus.{ BusUnloadPassengerData, RegisterPassengerData }
-import model.hybrid.entity.event.data.subway.{ RegisterSubwayPassengerData, SubwayUnloadPassengerData }
-import model.hybrid.entity.state.plan.{ ConcreteMode, TransitLeg }
+import model.hybrid.entity.event.data.bus.{BusUnloadPassengerData, RegisterPassengerData}
+import model.hybrid.entity.event.data.subway.{RegisterSubwayPassengerData, SubwayUnloadPassengerData}
+import model.hybrid.entity.state.plan.{ConcreteMode, TransitLeg}
+
 import org.interscity.htc.core.enumeration.CreationTypeEnum.LoadBalancedDistributed
 import core.actor.trace.ActorTrace
+
+import org.interscity.htc.core.util.str
+import org.interscity.htc.core.util.str.{StringPool, StringUtil}
 
 /** Handles public transport (bus/subway) legs for person actors.
   *
@@ -83,7 +86,7 @@ class PersonPTTripHandler(
   ): Boolean = {
     val isArrival = alightingNodeId == nodeId && expectedVehicleId.forall(_ == event.actorRefId) &&
       expectedVehicleClassType.forall(expected =>
-        core.util.StringUtil.getModelClassName(expected) == core.util.StringUtil.getModelClassName(event.actorClassType))
+        StringUtil.getModelClassName(expected) == str.StringUtil.getModelClassName(event.actorClassType))
 
     val responseData =
       if (mode == ConcreteMode.Subway) SubwayUnloadPassengerData(isArrival = isArrival)
