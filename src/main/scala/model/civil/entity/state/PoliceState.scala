@@ -57,7 +57,7 @@ final case class PoliceConfig(
 object PoliceConfig {
   def fromConfig(root: Config): PoliceConfig = {
     import scala.jdk.CollectionConverters.*
-    val c = root.getConfig("htc.civil.police")
+    val c = root.withFallback(org.interscity.htc.core.util.scenario.ScenarioDefaults.config).getConfig("htc.civil.police")
     val environment = if (c.hasPath("environment-id")) Some(CivilEnvironmentRef(c.getLong("environment-id"),
       CreationTypeEnum.valueOf(c.getString("environment-creation-type"))))
       else if (root.hasPath("htc.civil.environment-id")) Some(CivilEnvironmentRef(root.getLong("htc.civil.environment-id"),

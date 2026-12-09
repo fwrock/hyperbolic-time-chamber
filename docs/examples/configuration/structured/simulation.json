@@ -68,6 +68,7 @@
       "enabled": false
     },
     "parameters": {
+      "htc.civil.enabled": false,
       "htc.mobility.meso.entry-density": "existing-vehicles",
       "htc.routing.cache-strategy": "disabled",
       "htc.meso.immediate-node-transfer": true,

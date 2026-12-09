@@ -49,7 +49,7 @@ object CivilConfig {
   def fromConfig(root: Config): CivilConfig = {
     if (!root.hasPath("htc.civil")) CivilConfig()
     else {
-      val c = root.getConfig("htc.civil")
+      val c = root.withFallback(org.interscity.htc.core.util.scenario.ScenarioDefaults.config).getConfig("htc.civil")
       CivilConfig(
         enabled = c.getBoolean("enabled"),
         behavior = CivilBehaviorKind.valueOf(c.getString("behavior")),

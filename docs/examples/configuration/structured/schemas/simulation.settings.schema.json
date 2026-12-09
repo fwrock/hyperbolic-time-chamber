@@ -728,6 +728,12 @@
               "type": "string",
               "x-htc-scope": "execution",
               "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.link-summary-window-ticks": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
             }
           },
           "required": [],

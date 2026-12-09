@@ -196,8 +196,10 @@ object SimulatorSettingsRegistry {
   private val version = new AtomicLong(0L)
 
   private lazy val baseConfig: Config = ConfigFactory.load()
+    .withFallback(util.scenario.ScenarioDefaults.config)
   /** Declared types/defaults independent of environment str substitutions. */
   private[htc] lazy val declaredDefaults: Config = ConfigFactory.parseResources("application.conf")
+    .withFallback(util.scenario.ScenarioDefaults.config)
     .resolve(ConfigResolveOptions.defaults().setUseSystemEnvironment(false).setAllowUnresolved(true))
 
   /** Keys that are only read while the process boots (REST server, cluster); changing them through

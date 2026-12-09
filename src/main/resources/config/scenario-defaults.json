@@ -1,0 +1,84 @@
+{
+  "htc": {
+    "civil": {
+      "behavior": "Scheduled",
+      "destination-node-id": null,
+      "detention": {
+        "activity-clock": "KeepDeadline",
+        "enabled": true,
+        "maximum-duration-ticks": 86400,
+        "release-policy": "ReturnToRoutine"
+      },
+      "enabled": false,
+      "environment-creation-type": "LoadBalancedDistributed",
+      "environment-id": null,
+      "epstein": {
+        "arrest-scale": 2.302585092994046,
+        "hardship": null,
+        "risk-aversion": null,
+        "risk-formula": "Continuous",
+        "seed": 0,
+        "threshold": 0.1
+      },
+      "evaluation-end-tick": 86400,
+      "evaluation-interval-ticks": 60,
+      "evaluation-start-tick": 0,
+      "keep-alive-after-plan": true,
+      "participation-duration-ticks": 600,
+      "participation-tick": 3600,
+      "police": {
+        "action-end-tick": 86400,
+        "action-interval-ticks": 60,
+        "action-start-tick": 0,
+        "arrest-probability": 1,
+        "enabled": false,
+        "environment-creation-type": "LoadBalancedDistributed",
+        "environment-id": null,
+        "keep-alive-after-plan": true,
+        "maximum-jail-ticks": 300,
+        "minimum-jail-ticks": 1,
+        "patrol-dwell-ticks": 60,
+        "patrol-nodes": [],
+        "patrol-retry-ticks": 60,
+        "require-same-node": true,
+        "seed": 0,
+        "target-selection": "Uniform",
+        "vision": "Neighborhood"
+      },
+      "resume-policy": "InterruptedActivity",
+      "road-coupling": {
+        "activation-delay-ticks": 1,
+        "begin-tick": 0,
+        "enabled": false,
+        "end-tick": 86400,
+        "interval-ticks": 10,
+        "lease-ticks": 30,
+        "retry-rejected-updates": false,
+        "rules": []
+      }
+    },
+    "meso": {
+      "carry-rounding": true,
+      "immediate-node-transfer": true
+    },
+    "mobility": {
+      "city-map-file": "city_map.json",
+      "enable-pedestrian-routing": true,
+      "load-policy": {
+        "transit-trip-policy": "reject"
+      },
+      "meso": {
+        "bicycle-speed-mps": 5.56,
+        "entry-density": "inclusive"
+      },
+      "mode-choice": {
+        "private-cost-model": "shared-dynamic"
+      },
+      "transit-map-file": "",
+      "transit-routes-file": ""
+    },
+    "person": {
+      "truncate-schedule-beyond-duration": false
+    }
+  }
+}

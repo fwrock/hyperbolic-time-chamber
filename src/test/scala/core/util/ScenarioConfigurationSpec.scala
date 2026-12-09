@@ -56,6 +56,23 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
     model.hybrid.util.MesoTrafficConfig.bicycleSpeedMps shouldBe 7.5
   }
 
+  it should "load civil and mobility model parameters from the scenario without deployment declarations" in {
+    val deployment = ConfigFactory.parseResources("application.conf").resolve()
+    deployment.hasPath("htc.civil") shouldBe false
+    deployment.hasPath("htc.mobility.meso") shouldBe false
+    val sim = ScenarioConfiguration.decode(changed("models/parameters", """{
+      "htc.civil.enabled":true,"htc.civil.destination-node-id":123,
+      "htc.civil.evaluation-interval-ticks":17,"htc.mobility.meso.bicycle-speed-mps":6.5
+    }"""))
+    SimulationUtil.installLocalScenarioSettings(sim)
+    val civil = model.civil.entity.state.CivilConfig.fromConfig(registry.effective)
+    civil.enabled shouldBe true
+    civil.destinationNodeId shouldBe Some(123L)
+    civil.evaluationIntervalTicks shouldBe 17L
+    model.hybrid.util.MesoTrafficConfig.bicycleSpeedMps shouldBe 6.5
+    registry.effectiveSource("htc.civil.enabled") shouldBe "simulation_json"
+  }
+
   it should "read the referenced execution file, resolve resource paths by their own document, and preserve provenance" in {
     val root = Files.createTempDirectory("htc-structured-config")
     Files.createDirectories(root.resolve("profiles"))

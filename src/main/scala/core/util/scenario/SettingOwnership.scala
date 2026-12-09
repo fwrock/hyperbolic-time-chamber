@@ -98,7 +98,7 @@ object SettingOwnership {
       case ConfigValueType.LIST => "array"
       case ConfigValueType.OBJECT => "object"
       case ConfigValueType.NULL => if (key.endsWith("hardship") || key.endsWith("risk-aversion")) "number" else "integer"
-      case _ => "str"
+      case _ => "string"
     }
     val bounds = if (positiveIntegers(key) || key.endsWith("number-of-instances") ||
         key.endsWith("number-of-instances-per-node")) Map[String, Any]("minimum" -> 1)
@@ -109,7 +109,7 @@ object SettingOwnership {
       "x-htc-scope" -> scope(key).toString.toLowerCase,
       "x-htc-apply-phase" -> (if (scope(key) == Infrastructure) "process-startup" else "preparation")) ++ bounds ++
       (if (tpe == "array") SimulatorSettingsRegistry.options.get(key)
-        .map(o => Map[String, Any]("items" -> Map("type" -> "str", "enum" -> o))).getOrElse(Map.empty[String, Any])
+        .map(o => Map[String, Any]("items" -> Map("type" -> "string", "enum" -> o))).getOrElse(Map.empty[String, Any])
        else Map.empty[String, Any]) ++
       SimulatorSettingsRegistry.options.get(key).filter(_ => tpe != "array").map(o => Map("enum" -> o)).getOrElse(Map.empty)
   }

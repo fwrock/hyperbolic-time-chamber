@@ -135,6 +135,15 @@ operacionais omitidos continuam seguindo o deployment. A precedência dos overri
 explícitos da API existente permanece; seu controle de ciclo de vida será tratado
 na etapa da API de alteração. Esta etapa não afirma mutabilidade em runtime.
 
+Os parâmetros de civil e de comportamento da mobilidade pertencem a
+`simulation.json`, em `models.parameters`. Seus defaults são mantidos em
+`src/main/resources/config/scenario-defaults.json`, como catálogo interno do motor,
+sem includes no `application.conf` e sem substituições de ambiente. O cenário
+declara apenas os valores que deseja alterar. Ajustes operacionais da mobilidade,
+como workers/landmarks de roteamento e delegação do agendamento, continuam no
+contrato de execução de `simulation.settings.json`; seus padrões de deployment
+ficam em `config/routing.conf`.
+
 ## Schemas e catálogo
 
 Fontes dos contratos: `core/util/ScenarioContracts.scala` e

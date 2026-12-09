@@ -13,7 +13,7 @@ object ScenarioContracts {
   val ExecutionFormat = "htc.simulation-settings.v1"
   private def obj(properties: Map[String, Any], required: List[String] = Nil): Map[String, Any] =
     Map("type" -> "object", "properties" -> properties, "required" -> required, "additionalProperties" -> false)
-  private def string = Map[String, Any]("type" -> "str", "minLength" -> 1)
+  private def string = Map[String, Any]("type" -> "string", "minLength" -> 1)
   private def strings = Map[String, Any]("type" -> "array", "items" -> string)
   private def integer = Map[String, Any]("type" -> "integer", "minimum" -> 0)
   private def boolean = Map[String, Any]("type" -> "boolean")
@@ -25,18 +25,18 @@ object ScenarioContracts {
     "x-htc-apply-phase" -> "preparation", "x-htc-runtime-editable" -> false)
 
   private val dataSource = obj(Map(
-    "sourceType" -> Map("type" -> "str", "enum" -> List("json", "sqlite")),
+    "sourceType" -> Map("type" -> "string", "enum" -> List("json", "sqlite")),
     "info" -> Map("type" -> "object", "properties" -> Map("path" -> string), "required" -> List("path"))),
     List("sourceType", "info"))
   private val actorSource = obj(Map("id" -> string, "classType" -> string,
-    "creationType" -> Map("type" -> "str", "enum" -> core.enumeration.CreationTypeEnum.values.map(_.toString).toList),
-    "loadingStrategy" -> Map("type" -> "str", "enum" -> List("EAGER", "PROGRESSIVE")),
-    "entityLifecycle" -> Map("type" -> "str", "enum" -> List("STATIC", "DYNAMIC")),
+    "creationType" -> Map("type" -> "string", "enum" -> core.enumeration.CreationTypeEnum.values.map(_.toString).toList),
+    "loadingStrategy" -> Map("type" -> "string", "enum" -> List("EAGER", "PROGRESSIVE")),
+    "entityLifecycle" -> Map("type" -> "string", "enum" -> List("STATIC", "DYNAMIC")),
     "dataSource" -> dataSource), List("id", "classType", "dataSource"))
 
   val simulation: Map[String, Any] = document("htc:configuration/simulation/v2", obj(Map(
     "$schema" -> string, "format" -> Map("const" -> SimulationFormat),
-    "scenario" -> obj(Map("id" -> string, "name" -> string, "description" -> Map("type" -> "str")), List("name")),
+    "scenario" -> obj(Map("id" -> string, "name" -> string, "description" -> Map("type" -> "string")), List("name")),
     "clock" -> obj(Map("startTick" -> integer, "endTick" -> integer, "duration" -> integer,
       "startRealTime" -> (string + ("pattern" -> "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?$")),
       "timeUnit" -> Map("const" -> "seconds"), "timeStep" -> Map("const" -> 1),
@@ -51,11 +51,11 @@ object ScenarioContracts {
       "modifications" -> obj(Map("files" -> strings)),
       "loadFilter" -> obj(Map("includeClasses" -> strings, "excludeClasses" -> strings, "transforms" -> strings)))),
     "models" -> obj(Map(
-      "namespace" -> Map("type" -> "str", "enum" -> List("hybrid", "mobility")),
+      "namespace" -> Map("type" -> "string", "enum" -> List("hybrid", "mobility")),
       "plugins" -> Map("type" -> "object", "additionalProperties" -> Map("type" -> "object",
-        "additionalProperties" -> Map("type" -> "str"))),
+        "additionalProperties" -> Map("type" -> "string"))),
       "modeChoice" -> obj(Map("enabled" -> boolean, "includedModes" -> Map("type" -> "array", "items" ->
-        Map("type" -> "str", "enum" -> List("car", "bicycle", "motorcycle", "bus", "subway", "walk"))))),
+        Map("type" -> "string", "enum" -> List("car", "bicycle", "motorcycle", "bus", "subway", "walk"))))),
       "parameters" -> parameters(SettingOwnership.Scope.Model)), List("namespace")),
     "observations" -> obj(Map("parameters" -> parameters(SettingOwnership.Scope.Observation))),
     "executionSettingsFile" -> string
@@ -63,7 +63,7 @@ object ScenarioContracts {
 
   val execution: Map[String, Any] = document("htc:configuration/simulation-settings/v1", obj(Map(
     "$schema" -> string, "format" -> Map("const" -> ExecutionFormat),
-    "synchronization" -> obj(Map("timeManagerType" -> Map("type" -> "str", "enum" ->
+    "synchronization" -> obj(Map("timeManagerType" -> Map("type" -> "string", "enum" ->
       List(core.enumeration.TimeManagerTypeEnum.DISCRETE_EVENT, core.enumeration.TimeManagerTypeEnum.TIME_WARP)),
       "parameters" -> parameters(SettingOwnership.Scope.Execution, Some("synchronization")))),
     "reporters" -> obj(Map("parameters" -> parameters(SettingOwnership.Scope.Execution, Some("reporters")))),
@@ -89,7 +89,7 @@ object ScenarioContracts {
         case "null" => node.isNull
         case "object" => node.isObject
         case "array" => node.isArray
-        case "str" => node.isTextual
+        case "string" => node.isTextual
         case "boolean" => node.isBoolean
         case "integer" => node.isIntegralNumber || (node.isNumber && node.asDouble().isFinite && node.asDouble() == math.rint(node.asDouble()))
         case "number" => node.isNumber && node.asDouble().isFinite

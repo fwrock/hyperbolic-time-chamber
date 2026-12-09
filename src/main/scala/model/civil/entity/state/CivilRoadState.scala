@@ -44,7 +44,7 @@ final case class CivilRoadConfig(enabled: Boolean = false, intervalTicks: Long =
 object CivilRoadConfig {
   def fromConfig(root: Config): CivilRoadConfig = {
     import scala.jdk.CollectionConverters.*
-    val c = root.getConfig("htc.civil.road-coupling")
+    val c = root.withFallback(org.interscity.htc.core.util.scenario.ScenarioDefaults.config).getConfig("htc.civil.road-coupling")
     CivilRoadConfig(c.getBoolean("enabled"), c.getLong("interval-ticks"), c.getLong("begin-tick"),
       c.getLong("end-tick"), c.getLong("activation-delay-ticks"), c.getLong("lease-ticks"),
       c.getBoolean("retry-rejected-updates"), c.getConfigList("rules").asScala
