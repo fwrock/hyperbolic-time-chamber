@@ -29,6 +29,8 @@ import scala.concurrent.duration.*
 private case class DelegState(startTick: Long = 0L, active: Boolean = false)
     extends BaseState(startTick = startTick, scheduleOnTimeManager = active)
 private case class DelegObserved(id: Long, tick: Long)
+private case class HeldDelegatedInput(receiver: ActorRef, source: ActorRef, event: DelegatedSchedules)
+private case class ReleaseDelegatedInput(event: DelegatedSchedules)
 
 /** A delegate that lives on a different time manager than the LP it wakes. */
 class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with BeforeAndAfterAll {
@@ -93,14 +95,25 @@ class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with B
 
   private var run = 0
 
-  private def exercise(waiters: Int, delay: Long): Unit = {
+  private def exercise(waiters: Int, delay: Long, delayedStorage: Option[TestProbe] = None): Unit = {
     run += 1
     val manager = TestProbe(); val reporter = TestProbe(); val observer = TestProbe(); val creator = TestProbe()
     val global = system.actorOf(Props(new Global(manager.ref, reporter.ref)), s"deleg-global-$run")
     val owners = Vector.tabulate(2)(
       index =>
         system.actorOf(
-          DirectConservativeLocalTimeManager.props(100L, manager.ref, global),
+          Props(new DirectConservativeLocalTimeManager(100L, manager.ref, global) {
+            private var holding = false
+            override protected def onReadyReported(round: Long): Unit =
+              if (holding) delayedStorage.foreach(_.ref ! s"frontier-before-storage:$round")
+            override def handleEvent: Receive = {
+              case event: DelegatedSchedules if delayedStorage.nonEmpty =>
+                holding = true
+                delayedStorage.get.ref ! HeldDelegatedInput(self, sender(), event)
+              case ReleaseDelegatedInput(event) => holding = false; super.handleEvent(event)
+              case event => super.handleEvent(event)
+            }
+          }),
           s"deleg-owner-$run-$index"
         )
     )
@@ -145,6 +158,11 @@ class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with B
     val first = waiterIds.map(id => DelegObserved(id, 10L))
     val second = waiterIds.map(id => DelegObserved(id, 10L + delay))
     observer.receiveN(waiters, 10.seconds).toSet shouldBe first.toSet
+    delayedStorage.foreach { gate =>
+      val held = gate.expectMsgType[HeldDelegatedInput](5.seconds)
+      gate.expectNoMessage(150.millis)
+      held.receiver.tell(ReleaseDelegatedInput(held.event), held.source)
+    }
     observer.receiveN(waiters, 10.seconds).toSet shouldBe second.toSet
     val drain = reporter.expectMsgType[DrainRuntimeReports](10.seconds)
     reporter.send(global, RuntimeReportsFlushed(drain.round))
@@ -164,5 +182,9 @@ class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with B
 
   it should "reach every LP when the delay is a single tick" in {
     exercise(waiters = 8, delay = 1L)
+  }
+
+  it should "keep the accounting owner open until a remote delegated wake is actually stored" in {
+    exercise(waiters = 1, delay = 5L, delayedStorage = Some(TestProbe()))
   }
 }

@@ -4,7 +4,7 @@ package core.actor.manager
 import core.entity.state.DefaultState
 import core.types.Tick
 
-import org.apache.pekko.actor.{ ActorRef, Props }
+import org.apache.pekko.actor.{ ActorRef, Props, Terminated }
 import org.apache.pekko.cluster.Cluster
 import core.util.SimulationUtil.loadSimulationConfig
 
@@ -64,10 +64,29 @@ class SimulationManager(
   private var loadBalanceReady = false
   private var loadDataStarted = false
   private var pendingProgressiveSources: List[ActorDataSource] = List.empty
+  private var sharedStateCoordinator: ActorRef = null
+  private var sharedStateRunId: Option[String] = None
+  private var changeManager: ActorRef = null
+  private var executionRunId: Option[String] = None
+  private var startupNodes = Set.empty[org.apache.pekko.actor.Address]
 
   private case object RetryPrepareSimulation
 
   override def handleEvent: Receive = {
+    case core.change.ChangeManager.Prepared(runId) if executionRunId.contains(runId) && sender() == changeManager =>
+      prepareSharedState()
+    case core.change.ChangeManager.Failed(runId, reason) if executionRunId.contains(runId) && sender() == changeManager =>
+      logError(s"[SIMULATION-FAILED] change manager: $reason")
+      core.api.SimulationController.markFailed()
+      handleStopSimulation()
+    case Terminated(ref) if ref == changeManager =>
+      core.api.SimulationController.markFailed()
+      handleStopSimulation()
+    case core.shared.SharedStateCoordinator.Prepared(runId) if sharedStateRunId.contains(runId) && sender() == sharedStateCoordinator =>
+      initializeManagers()
+    case core.shared.SharedStateCoordinator.Failure(runId, reason) if sharedStateRunId.contains(runId) && sender() == sharedStateCoordinator =>
+      failSharedState(reason)
+    case Terminated(ref) if ref == sharedStateCoordinator => failSharedState("coordinator terminated")
     case event: PrepareSimulationEvent          => prepareSimulation(event)
     case event: EagerLoadDataReadyEvent         => handleEagerLoadReady(event)
     case _: WarmUpAllDoneEvent                  => handleWarmUpDone()
@@ -252,6 +271,7 @@ class SimulationManager(
   private def registerPoolTimeManager(event: TimeManagerRegisterEvent): Unit = {
     poolTimeManager = event.actorRef
     runtimeCoordinator = event.runtimeCoordinator
+    if (changeManager != null) runtimeCoordinator.foreach(ref => changeManager ! core.change.ChangeManager.AttachScheduler(ref))
     startLoadData()
   }
 
@@ -363,6 +383,32 @@ class SimulationManager(
     clusterRetryScheduled = false
     simulationPrepared = true
 
+    val runId = java.util.UUID.randomUUID().toString
+    executionRunId = Some(runId)
+    startupNodes = members.map(_.address).toSet
+    changeManager = context.actorOf(core.change.ChangeManager.props(runId,
+      core.modelbinding.ModelBindings.active.changeModels(configuration), startupNodes, self,
+      configuration.timeManagerType == TimeManagerTypeEnum.TIME_WARP), "change-manager")
+    context.watch(changeManager)
+  }
+
+  private def prepareSharedState(): Unit = {
+    if (core.shared.SharedState.enabled(context.system)) {
+      val runId = executionRunId.get
+      sharedStateRunId = Some(runId)
+      sharedStateCoordinator = context.actorOf(core.shared.SharedStateCoordinator.props(
+        runId, startupNodes, self), "shared-state-coordinator")
+      context.watch(sharedStateCoordinator)
+    } else initializeManagers()
+  }
+
+  private def failSharedState(reason: String): Unit = {
+    logError(s"[SIMULATION-FAILED] shared data: $reason")
+    core.api.SimulationController.markFailed()
+    handleStopSimulation()
+  }
+
+  private def initializeManagers(): Unit = {
     logInfo(
       s"Run simulation - Configuration loaded with ${configuration.actorsDataSources.size} data sources"
     )

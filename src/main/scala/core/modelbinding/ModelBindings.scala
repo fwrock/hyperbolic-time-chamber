@@ -29,6 +29,9 @@ final case class LinkFlowRecord(
 trait ModelBindings {
   def namespace: String
 
+  /** Model authors register only parameters and entity operations with explicit runtime support. */
+  def changeModels(simulation: core.entity.configuration.Simulation): Vector[core.change.ChangeModel] = Vector.empty
+
   def actorClassAliases: Map[String, String] = Map.empty
   def roadLinkActorClassType: String = s"$namespace.actor.Link"
 

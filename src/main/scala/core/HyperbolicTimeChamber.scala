@@ -78,6 +78,8 @@ object HyperbolicTimeChamber {
 
     core.cluster.NodeIdentity.start(system)
     core.metrics.ExecutionTimingCollector(system)
+    core.change.ChangeRuntime(system).node
+    if (core.shared.SharedState.enabled(system)) core.shared.SharedState(system).node
 
     if (runtimeMode == RuntimeMode.Cluster) ClusterSharding(system)
 

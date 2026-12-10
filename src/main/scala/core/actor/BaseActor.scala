@@ -60,6 +60,19 @@ abstract class BaseActor[T <: BaseState](
     }
   protected var shardId: String = getShardId
   protected var state: T = uninitialized
+  protected def entityChangeHandler: Option[core.change.EntityChangeHandler[T]] = None
+
+  private def handleEntityChange(revision: Long, request: core.change.ChangeRequest, apply: Boolean): Unit = {
+    val problem = try {
+      require(isInitialized && state != null, "entity is not initialized")
+      val handler = entityChangeHandler.getOrElse(throw new IllegalArgumentException("entity has no runtime change handler"))
+      val parameters = core.change.ChangeRuntime(context.system).entityCandidate(request, sender(), entityId, handler, state)
+      if (apply) state = internStateStrings(handler.applyParameters(state, parameters))
+      None
+    } catch { case scala.util.control.NonFatal(error) => Some(error.toString) }
+    sender() ! (if (apply) core.change.ChangeWire.EntityApplied(revision, problem)
+      else core.change.ChangeWire.EntityChecked(revision, problem))
+  }
 
   private case class MigrationFreeze(batchId: String, lbmRef: ActorRef, snapshot: MigrationSnapshot)
   private var migrationFreeze: Option[MigrationFreeze] = None
@@ -192,6 +205,8 @@ abstract class BaseActor[T <: BaseState](
     log.error(s"$entityId: $eventInfo")
 
   override def receive: Receive = {
+    case core.change.ChangeWire.CheckEntity(revision, request) => handleEntityChange(revision, request, false)
+    case core.change.ChangeWire.ApplyEntity(revision, request) => handleEntityChange(revision, request, true)
     case _: MigrationHandoffStopEvent         => stopForMigration()
     case event: FinalMigrationSnapshotSavedEvent => handleFinalMigrationSaved(event)
     case event: AbortMigrationPreparationEvent => abortMigrationPreparation(event)
@@ -208,6 +223,8 @@ abstract class BaseActor[T <: BaseState](
 
   private def handleEnvelopeEvent(entityEnvelopeEvent: EntityEnvelopeEvent): Unit =
     entityEnvelopeEvent.event match {
+      case core.change.ChangeWire.CheckEntity(revision, request) => handleEntityChange(revision, request, false)
+      case core.change.ChangeWire.ApplyEntity(revision, request) => handleEntityChange(revision, request, true)
       case _: MigrationHandoffStopEvent         => stopForMigration()
       case event: FinalMigrationSnapshotSavedEvent => handleFinalMigrationSaved(event)
       case event: AbortMigrationPreparationEvent => abortMigrationPreparation(event)

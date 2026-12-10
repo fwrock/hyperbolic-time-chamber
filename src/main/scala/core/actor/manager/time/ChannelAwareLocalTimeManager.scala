@@ -62,6 +62,7 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
   private val directRoots = mutable.Queue.empty[(Process, DirectExecute)]
   private val directRootSlots = mutable.Set.empty[DirectWorkId]
   private val directProcessed = mutable.Map.empty[DirectWorkId, DirectProcessed]
+  private val pendingDirectForwards = mutable.Queue.empty[(ActorRef, DirectWorkCompletion)]
   /** Receipt ids by tick. A hash map keeps its bucket table at the size of its busiest moment, so scanning it for old
     * receipts on every tick costs the startup burst each time; dropping through this index costs only what expired.
     */
@@ -204,6 +205,10 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
 
   override def handleEvent: Receive = {
     val conservative: Receive = {
+    case core.change.ChangeWire.LookupEntity(revision, target) if sender() == coordinator =>
+      val ref = scala.util.Try(LogicalProcessId(target.classType, target.entityId.toLong)).toOption
+        .flatMap(processes.get).map(_.ref).filterNot(r => terminalProcesses(r) || retiring.contains(r))
+      sender() ! core.change.ChangeWire.EntityLocation(revision, ref)
     case _ if failed => ()
     case event: ConservativeMembership => protect {
       require(sender() == coordinator && epoch.isEmpty, "membership changed after registration")
@@ -276,8 +281,13 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
         if (event.accountingOwner == self) accountDirect(event.completion)
         else {
           dispatchDueDirect()
-          directForwarded += 1L
-          forwardDirectCompletion(event.accountingOwner, event.completion)
+          if (outgoing.isEmpty && pendingDirectForwards.isEmpty) {
+            directForwarded += 1L
+            forwardDirectCompletion(event.accountingOwner, event.completion)
+          } else {
+            pendingDirectForwards.enqueue(event.accountingOwner -> event.completion)
+            flushDirectForwards()
+          }
         }
         completeBatch()
       }
@@ -369,6 +379,7 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
       checkEpoch(run)
       require(outgoing.remove(id).contains(sender()), "wrong channel acknowledgement")
       receipts += 1L
+      flushDirectForwards()
       completeBatch()
     }
     case FlushDelegated => protect(flushAllDelegated())
@@ -385,6 +396,7 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
       checkEpoch(run)
       require(outgoing.remove(id).contains(sender()), "wrong delegated schedule acknowledgement")
       receipts += 1L
+      flushDirectForwards()
       completeBatch()
     }
     case RouteControl(run, target, control, _) => protect {
@@ -701,14 +713,24 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
   private def completeBatch(): Unit = {
     completeRegistrationFences()
     if (batch.nonEmpty && !preparing && !sendingGrants && pendingExecution.isEmpty && executing.isEmpty &&
-      outgoing.isEmpty && accepting.isEmpty && reports.isEmpty && retiring.isEmpty && births.isEmpty && !additionalWorkPending &&
+      outgoing.isEmpty && pendingDirectForwards.isEmpty && accepting.isEmpty && reports.isEmpty && retiring.isEmpty && births.isEmpty && !additionalWorkPending &&
       (!directInteractions || (directLedger.isClosed && directRoots.isEmpty && directRootSlots.isEmpty))) {
       val round = batch.get.round
       batch = None
       coordinator ! ConservativeBatchComplete(round)
     } else reportReady()
   }
-  private def reportReady(): Unit = if (readyRequest.nonEmpty && batch.isEmpty && outgoing.isEmpty &&
+  // A foreign completion can close its owner's global cut. Its delegated wakes must be stored first,
+  // including when this worker already finished its own batch before the foreign callback arrived.
+  private def flushDirectForwards(): Unit = if (outgoing.isEmpty) {
+    while (pendingDirectForwards.nonEmpty) {
+      val (owner, completion) = pendingDirectForwards.dequeue()
+      directForwarded += 1L
+      forwardDirectCompletion(owner, completion)
+    }
+  }
+
+  private def reportReady(): Unit = if (readyRequest.nonEmpty && batch.isEmpty && outgoing.isEmpty && pendingDirectForwards.isEmpty &&
     accepting.isEmpty && reports.isEmpty && births.isEmpty && !additionalWorkPending && (!directInteractions || directLedger.isClosed)) {
     val (round, target) = readyRequest.get
     readyRequest = None

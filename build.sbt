@@ -134,6 +134,7 @@ lazy val root = (project in file("."))
       "org.slf4j" % "slf4j-api" % "2.0.20",
 
       "com.typesafe" % "config" % "1.4.10",
+      "com.networknt" % "json-schema-validator" % "1.5.9",
 
       // Observability
       "org.openjdk.jol" % "jol-core" % "0.17",

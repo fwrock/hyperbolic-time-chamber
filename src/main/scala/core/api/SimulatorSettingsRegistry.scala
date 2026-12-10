@@ -205,7 +205,7 @@ object SimulatorSettingsRegistry {
   /** Keys that are only read while the process boots (REST server, cluster); changing them through
     * the API is accepted but has no effect until the engine restarts.
     */
-  val startupOnlyPrefixes: List[String] = List("htc.api.", "htc.clustering.", "htc.brokers.", "htc.kafka-clients.", "htc.runtime.")
+  val startupOnlyPrefixes: List[String] = List("htc.api.", "htc.clustering.", "htc.brokers.", "htc.kafka-clients.", "htc.runtime.", "htc.shared-state.")
 
   /** Closed value sets, taken from the code that parses each setting (not from comments). */
   val options: Map[String, List[String]] = {

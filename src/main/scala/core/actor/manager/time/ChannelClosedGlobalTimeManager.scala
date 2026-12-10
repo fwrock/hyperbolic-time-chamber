@@ -45,9 +45,14 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
   private var directInitialized = false
   private var horizon = Long.MaxValue - 1L
   private var truncated = false
-  private enum Phase { case Loading, Collecting, Executing, WaitingInput, Paused, FreezingMigration, Migrating, ResumingMigration, Stopping, Draining, Failed, Finished }
+  private enum Phase { case Loading, Collecting, Executing, Changing, WaitingInput, Paused, FreezingMigration, Migrating, ResumingMigration, Stopping, Draining, Failed, Finished }
   import Phase.*
   private var phase = Loading
+  private val changes = new core.change.ChangeSchedule
+  private var changeOwner: Option[(String, ActorRef)] = None
+  private var changing: Option[(String, Long)] = None
+  private var lastChangeTick: Option[Long] = None
+  private var resolvingChange: Option[(Long, Set[ActorRef], Set[ActorRef])] = None
   private var producer: Option[ActorRef] = None
   private var loadedThrough = Long.MaxValue
   private var inputClosed = true
@@ -139,12 +144,53 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
     finishRebalanceTiming(failed = true)
     phase = Failed
     logError(s"[CONSERVATIVE-FAILED] ${error.getMessage}")
+    changeOwner.foreach(_._2 ! RuntimeFailure(error.toString))
     workers.foreach(_ ! RuntimeFailure(error.getMessage))
     manager ! RuntimeFailure(error.getMessage)
   }
   private def protect(body: => Unit): Unit = try body catch { case NonFatal(e) => fail(e) }
 
   override def handleEvent: Receive = {
+    case core.change.ChangeWire.ResolveEntity(run, revision, target) if changeOwner.contains(run -> sender()) =>
+      if (Set(Failed, Finished, Stopping, Draining, Loading, FreezingMigration, Migrating, ResumingMigration).contains(phase))
+        sender() ! core.change.ChangeWire.TargetResolved(revision, None, Some("runtime is not ready for entity changes"))
+      else if (resolvingChange.nonEmpty) sender() ! core.change.ChangeWire.TargetResolved(revision, None, Some("entity resolution already pending"))
+      else {
+        resolvingChange = Some((revision, workers.toSet, Set.empty))
+        workers.foreach(_ ! core.change.ChangeWire.LookupEntity(revision, target))
+      }
+    case core.change.ChangeWire.EntityLocation(revision, ref) if workers(sender()) =>
+      resolvingChange.filter(r => r._1 == revision && r._2(sender())).foreach { case (_, waiting, found) =>
+        val remaining = waiting - sender()
+        val locations = found ++ ref
+        if (remaining.nonEmpty) resolvingChange = Some((revision, remaining, locations))
+        else {
+          resolvingChange = None
+          val error = Option.when(locations.size != 1)("entity is missing or has multiple runtime owners")
+          changeOwner.foreach(_._2 ! core.change.ChangeWire.TargetResolved(revision, locations.headOption, error))
+        }
+      }
+    case core.change.ChangeWire.BindScheduler(run) =>
+      if (changeOwner.forall(_ == (run -> sender())) && !Set(Failed, Finished, Stopping, Draining).contains(phase)) {
+        changeOwner = Some(run -> sender()); context.watch(sender())
+        sender() ! core.change.ChangeWire.SchedulerBound(run)
+      } else sender() ! core.change.ChangeWire.ScheduleRejected("", "change scheduler cannot be bound")
+    case core.change.ChangeWire.Schedule(run, id, tick) =>
+      try {
+        require(changeOwner.contains(run -> sender()), "unbound change scheduler")
+        require(!Set(Failed, Finished, Stopping, Draining).contains(phase), "execution has ended")
+        val minimum = math.max(if (started) initialTick else 0L, lastChangeTick.getOrElse(0L))
+        changes.reserve(id, tick, lastStage.map(_._1), minimum, horizon)
+        sender() ! core.change.ChangeWire.Scheduled(id)
+      } catch { case NonFatal(e) => sender() ! core.change.ChangeWire.ScheduleRejected(id, e.getMessage) }
+    case core.change.ChangeWire.Complete(run, id, error) if changeOwner.contains(run -> sender()) => protect {
+      if (phase == Changing && changing.exists(_._1 == id)) {
+        require(error.isEmpty, error.getOrElse(""))
+        changing = None
+        if (isPaused) phase = Paused else collect()
+      }
+    }
+    case Terminated(ref) if changeOwner.exists(_._2 == ref) => fail(new IllegalStateException("change manager lost"))
     case _ if phase == Failed || phase == Finished => ()
     case JoinRuntimeManager(ref) => protect {
       require(sender() == ref && !started, "time-manager membership changed during execution")
@@ -211,7 +257,7 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
         } else if (phase == ResumingMigration)
           require(migration.exists(_._2.requester == sender()), "migration controller changed")
         else if (phase == Paused) freezeMigration()
-        else require(Set(Collecting, Executing, WaitingInput).contains(phase), "migration outside a live conservative run")
+        else require(Set(Collecting, Executing, Changing, WaitingInput).contains(phase), "migration outside a live conservative run")
       }
     }
     case event: ConservativeMigrationFrozen => protect {
@@ -299,6 +345,8 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
     pendingStart = Some(event)
     initialTick = event.startTick
     horizon = if (extendAfterEnd) Long.MaxValue - 1L else Math.addExact(initialTick, duration)
+    changes.rejectOutside(initialTick, horizon).foreach(id => changeOwner.foreach(_._2 !
+      core.change.ChangeWire.ScheduleRejected(id, "change tick outside the execution horizon")))
     if (!inputClosed && !loadingRequested) requestInput(initialTick)
     maybeStart()
   }
@@ -332,15 +380,24 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
     if (pendingMigration.nonEmpty) { freezeMigration(); return }
     if (isPaused) { phase = Paused; return }
     val next = ready.valuesIterator.flatMap(_.next).minOption
-    if (!inputClosed && (next.isEmpty || next.exists(_.tick > loadedThrough))) {
+    val nextTick = (next.map(_.tick).toVector ++ changes.next).minOption
+    if (!inputClosed && (nextTick.isEmpty || nextTick.exists(_ > loadedThrough))) {
       requestInput(Math.addExact(loadedThrough, 1L))
-    } else if (next.isEmpty || next.exists(_.tick > horizon)) {
+    } else if (nextTick.isEmpty || nextTick.exists(_ > horizon)) {
       truncated = next.nonEmpty
       require(truncated || ready.valuesIterator.forall(_.blocked == 0), "unresolved replies without future work")
       beginSynchronizationTiming()
       phase = Stopping
       pending = workers.toSet
       workers.foreach(_ ! StopConservativeRuntime(round, truncated, Option.when(truncated)(horizon)))
+    } else if (changes.next.exists(t => next.forall(_.tick >= t))) {
+      val (id, tick) = changes.pop()
+      localTickOffset = tick
+      lastChangeTick = Some(tick)
+      changing = Some(id -> tick)
+      phase = Changing
+      simulationMetrics.currentTick.set(tick.toDouble)
+      changeOwner.foreach((run, ref) => ref ! core.change.ChangeWire.Execute(run, id, tick))
     } else {
       val order = next.get
       val initialize = directInteractions && !directInitialized && ready.valuesIterator.exists(_.queuedTick.contains(order.tick))
