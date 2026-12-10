@@ -63,6 +63,8 @@ class ChangeClusterSpec extends AnyFlatSpec with Matchers {
       snapshot.revision shouldBe result.revision
     }
     old.get("value", SharedCodec.json[Int]("int.v1")) shouldBe 1
+    client.send(manager, GetStatus(run, "remote")); client.expectMsg(result)
+    client.send(manager, GetStatus(run, "missing")); client.expectMsg(Unknown(run, "missing"))
   }
 
   it should "fail the execution after a participant rejects commit rather than report success" in cluster(true) { (_, _, manager, run, simulation) =>

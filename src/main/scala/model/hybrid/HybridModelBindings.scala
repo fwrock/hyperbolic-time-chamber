@@ -17,6 +17,9 @@ import scala.concurrent.{ ExecutionContext, Future }
 object HybridModelBindings extends ModelBindings {
   val namespace = "hybrid"
 
+  override lazy val modelModules = model.configuration.BuiltinModelModules.forRuntime(
+    resource => model.hybrid.util.CityMapUtil.prepareGlobalResource(resource.path))
+
   override val actorClassAliases: Map[String, String] =
     Map(model.civil.CivilActorClasses.CivilianAlias -> model.civil.CivilActorClasses.civilian(namespace),
       model.civil.CivilActorClasses.PoliceAlias -> model.civil.CivilActorClasses.police(namespace))

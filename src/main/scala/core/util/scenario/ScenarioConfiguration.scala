@@ -2,40 +2,29 @@ package org.interscity.htc
 package core.util.scenario
 
 import core.entity.configuration.Simulation
+import core.modelbinding.{GlobalResource, ModelBindings}
 import core.util.SimulationClock
+import core.util.json.JsonUtil
 
 import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.node.ObjectNode
 import com.fasterxml.jackson.databind.{JsonNode, ObjectMapper}
-import org.interscity.htc.core.util.json.JsonUtil
+import com.fasterxml.jackson.databind.node.ObjectNode
 
 import java.nio.file.{Files, Path}
 import scala.jdk.CollectionConverters.*
 
-/** Converts the versioned public documents to the engine's established typed configuration. */
+/** Decodes the current release's public input into the engine's typed configuration. */
 object ScenarioConfiguration {
   private val mapper = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+    .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
 
   def read(path: Path): Simulation =
     decode(Files.readString(path), Some(path.toAbsolutePath.normalize().getParent))
 
   def decode(content: String, directory: Option[Path] = None): Simulation = {
-    val parsed = mapper.readTree(content)
-    require(parsed != null && parsed.isObject, "simulation configuration must be an object")
-    val root = if (parsed.has("simulation")) parsed.get("simulation") else parsed
-    require(root != null && root.isObject, "simulation must be an object")
-    if (root.has("format")) {
-      require(root.path("format").asText() == ScenarioContracts.SimulationFormat, "Unsupported simulation format")
-      structured(root, directory)
-    } else {
-      require(!root.has("scenario") && !root.has("clock") && !root.has("models"),
-        s"Grouped configuration requires format=${ScenarioContracts.SimulationFormat}")
-      JsonUtil.fromJson[Simulation](root.toString)
-    }
-  }
-
-  private def structured(root: JsonNode, directory: Option[Path]): Simulation = {
+    val root = mapper.readTree(content)
     ScenarioContracts.validate(root, ScenarioContracts.simulation, "simulation")
+    val bindings = ModelBindings.active
     val flat = mapper.createObjectNode()
     List("scenario", "clock", "resources", "population").foreach { group =>
       root.path(group).fields().asScala.foreach(e => flat.set[JsonNode](e.getKey, e.getValue))
@@ -46,17 +35,18 @@ object ScenarioConfiguration {
     if (!flat.has("timeStep")) flat.put("timeStep", 1L)
     if (!flat.has("tickDuration")) flat.put("tickDuration", 1.0)
     flat.set[JsonNode]("randomSeed", root.path("random").get("seed"))
-    flat.put("configurationFormat", ScenarioContracts.SimulationFormat)
-    flat.set[JsonNode]("requiredModelNamespace", root.path("models").get("namespace"))
-    copy(root.path("models"), "plugins", flat, "modelPlugins")
-    val modeChoice = root.path("models").path("modeChoice")
-    copy(modeChoice, "enabled", flat, "enableDynamicModeChoice")
-    copy(modeChoice, "includedModes", flat, "modeChoiceIncludedModes")
-    val parameters = mapper.createObjectNode()
-    List("models", "observations").foreach { group =>
-      root.path(group).path("parameters").fields().asScala.foreach(e => parameters.set[JsonNode](e.getKey, e.getValue))
-    }
-    flat.set[JsonNode]("settings", parameters)
+    flat.put("requiredModelNamespace", bindings.namespace)
+    flat.set[JsonNode]("modelInstances", root.get("models"))
+    flat.set[JsonNode]("settings", root.path("observations").path("parameters").deepCopy[JsonNode]())
+    if (!flat.path("settings").isObject) flat.putObject("settings")
+    val sources = root.path("resources").path("globalDataSources").elements().asScala.map { n =>
+      val raw = n.path("dataSource").path("info").path("path").asText()
+      require(directory.nonEmpty || Path.of(raw).isAbsolute, "Inline global resources require absolute paths")
+      val path = directory.fold(Path.of(raw).normalize())(base => resolve(base, raw))
+      GlobalResource(n.path("id").asText(), n.path("loader").asText(), n.path("dataSource").path("sourceType").asText(),
+        path.toString, Option(n.get("sha256")).map(_.asText()))
+    }.toVector
+    flat.set[JsonNode]("globalDataSources", mapper.readTree(JsonUtil.toJson(sources)))
 
     var executionDirectory = directory
     if (root.has("executionSettingsFile")) {
@@ -75,12 +65,18 @@ object ScenarioConfiguration {
       copy(execution.path("execution"), "warmupTargets", flat, "warmupTargets")
       copy(execution.path("execution"), "calculationCache", flat, "calculationCache")
     }
-    val decoded = JsonUtil.fromJson[Simulation](flat.toString)
+    var decoded = JsonUtil.fromJson[Simulation](flat.toString)
+    val catalog = bindings.modelCatalog
+    val definitions = catalog.definitions(decoded)
+    decoded = decoded.copy(settings = decoded.settings ++ catalog.initialSettings(definitions))
+    bindings.modelModules.foreach { module =>
+      decoded.modelInstances.filter(_.namespaces.contains(module.namespace)).foreach(i => decoded = module.configure(decoded, i))
+    }
     require(decoded.endTick.forall(_ == Math.addExact(decoded.startTick, decoded.duration)),
       "clock.endTick must equal clock.startTick + clock.duration")
-    SimulationClock.validateScenario(decoded, core.modelbinding.ModelBindings.forNamespace(decoded.requiredModelNamespace.get))
-    // Validate ownership and JSON/HOCON values before any global layer can be installed.
-    ScenarioSettings.read(decoded, Map.empty)
+    ModelBindings.requireScenarioMatches(bindings.namespace, decoded.actorsDataSources.map(_.classType))
+    SimulationClock.validateScenario(decoded, bindings)
+    ScenarioSettings.read(decoded)
     directory.fold(decoded) { base =>
       decoded.copy(
         cityMapFile = decoded.cityMapFile.map(p => resolve(base, p).toString),

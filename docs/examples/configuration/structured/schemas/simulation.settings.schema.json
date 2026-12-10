@@ -1,6 +1,6 @@
 {
   "x-htc-runtime-editable": false,
-  "$id": "htc:configuration/simulation-settings/v1",
+  "$id": "htc:configuration/simulation-settings",
   "properties": {
     "allocation": {
       "type": "object",
@@ -523,12 +523,6 @@
               "x-htc-scope": "execution",
               "x-htc-apply-phase": "preparation"
             },
-            "htc.report-manager.json.number-of-instances-per-node": {
-              "type": "integer",
-              "x-htc-scope": "execution",
-              "x-htc-apply-phase": "preparation",
-              "minimum": 1
-            },
             "htc.report-manager.json.number-of-instances": {
               "type": "integer",
               "x-htc-scope": "execution",
@@ -590,6 +584,18 @@
               "type": "number",
               "x-htc-scope": "execution",
               "x-htc-apply-phase": "preparation"
+            },
+            "htc.report-manager.link-summary-window-ticks": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
+            },
+            "htc.report-manager.json.number-of-instances-per-node": {
+              "type": "integer",
+              "x-htc-scope": "execution",
+              "x-htc-apply-phase": "preparation",
+              "minimum": 1
             },
             "htc.report-manager.csv.number-of-instances-per-node": {
               "type": "integer",
@@ -728,12 +734,6 @@
               "type": "string",
               "x-htc-scope": "execution",
               "x-htc-apply-phase": "preparation"
-            },
-            "htc.report-manager.link-summary-window-ticks": {
-              "type": "integer",
-              "x-htc-scope": "execution",
-              "x-htc-apply-phase": "preparation",
-              "minimum": 1
             }
           },
           "required": [],
@@ -744,7 +744,7 @@
       "additionalProperties": false
     },
     "format": {
-      "const": "htc.simulation-settings.v1"
+      "const": "htc.simulation-settings"
     }
   },
   "additionalProperties": false,

@@ -45,7 +45,8 @@ class LinkVehicleFlowHandler(
   leaveWithoutReplyFn: () => Boolean = () => model.mobility.util.VehicleSimulationConfig.leaveWithoutReply,
   leavesAtGrantFn: () => Boolean = () => model.mobility.util.VehicleSimulationConfig.linkLeavesAtGrant,
   leaveVehicleFn: Long => Unit = _ => (),
-  onMicroAdmittedFn: (Long, EnterLinkData, Long) => Unit = (_, _, _) => ()
+  onMicroAdmittedFn: (Long, EnterLinkData, Long) => Unit = (_, _, _) => (),
+  bicycleSpeedFn: () => Double = () => model.mobility.util.MesoTrafficConfig.bicycleSpeedMps
 ) {
 
   /** Recomputes `currentSpeed`/`congestionFactor` from the link's current registered-vehicle
@@ -128,7 +129,7 @@ class LinkVehicleFlowHandler(
           case ActorTypeEnum.Bus =>
             Some(MesoLinkTiming.busDelegatedExitTick(entryTick, travel(MesoLinkTiming.busTravelSeconds), entry))
           case ActorTypeEnum.Bicycle =>
-            Some(MesoLinkTiming.tickDelegatedExitTick(entryTick, state.length / model.mobility.util.MesoTrafficConfig.bicycleSpeedMps, entry))
+            Some(MesoLinkTiming.tickDelegatedExitTick(entryTick, state.length / bicycleSpeedFn(), entry))
           case ActorTypeEnum.Motorcycle =>
             val speed = SpeedUtil.linkEntryDensitySpeed(length = state.length, capacity = state.capacity,
               numberOfCars = state.registered.size.toLong, freeSpeed = state.freeSpeed, lanes = state.lanes) * 1.2

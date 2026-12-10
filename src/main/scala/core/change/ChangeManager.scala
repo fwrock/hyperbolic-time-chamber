@@ -10,7 +10,8 @@ import scala.util.control.NonFatal
 class ChangeManager(runId: String, definitions: Vector[ChangeModel], nodes: Set[Address],
   simulation: ActorRef, optimistic: Boolean) extends BaseManager[DefaultState]("change-manager") {
   import ChangeWire.*
-  private case class Record(request: ChangeRequest, clients: mutable.Set[ActorRef], var last: Option[ChangeWire] = None)
+  private case class Record(request: ChangeRequest, clients: mutable.Set[ActorRef],
+    oneShot: mutable.Set[ActorRef] = mutable.Set.empty, var last: Option[ChangeWire] = None)
   private case class Applying(record: Record, revision: Long, scheduled: Boolean,
     var pending: Set[ActorRef] = Set.empty, var committing: Boolean = false, var entityRef: Option[ActorRef] = None)
   private val records = mutable.LinkedHashMap.empty[String, Record]
@@ -47,6 +48,7 @@ class ChangeManager(runId: String, definitions: Vector[ChangeModel], nodes: Set[
     context.system.asInstanceOf[ExtendedActorSystem].provider.getDefaultAddress else ref.path.address
   private def reply(record: Record, result: ChangeWire): Unit = {
     record.last = Some(result); record.clients.foreach(_ ! result)
+    if (result.isInstanceOf[Accepted]) { record.clients --= record.oneShot; record.oneShot.clear() }
     if (result.isInstanceOf[Applied] || result.isInstanceOf[Rejected]) record.clients.clear()
   }
   private def fail(reason: String): Unit = if (!failed) {
@@ -57,11 +59,15 @@ class ChangeManager(runId: String, definitions: Vector[ChangeModel], nodes: Set[
     simulation ! ChangeManager.Failed(runId, reason)
   }
 
-  private def submit(request: ChangeRequest): Unit = {
+  private def submit(request: ChangeRequest, oneShot: Boolean = false): Unit = {
     val caller = sender()
     records.get(request.id) match {
       case Some(record) if record.request == request =>
-        if (!record.last.exists(x => x.isInstanceOf[Applied] || x.isInstanceOf[Rejected])) record.clients += caller
+        if (!record.last.exists(x => x.isInstanceOf[Applied] || x.isInstanceOf[Rejected]) &&
+          !(oneShot && record.last.nonEmpty)) {
+          record.clients += caller
+          if (oneShot) record.oneShot += caller
+        }
         record.last.foreach(caller ! _)
       case Some(_) => caller ! Rejected(request.id, "command id reused with different contents", request.runId)
       case None =>
@@ -74,6 +80,7 @@ class ChangeManager(runId: String, definitions: Vector[ChangeModel], nodes: Set[
           request.entity.foreach(t => require(t.entityId.nonEmpty && t.classType.nonEmpty, "empty entity target"))
           models.getOrElse(request.modelId, throw new IllegalArgumentException("unregistered change model")).check(request)
           val record = Record(request, mutable.Set(caller))
+          if (oneShot) record.oneShot += caller
           records(request.id) = record
           request.atTick match {
             case Some(tick) => if (bound) scheduler.get ! Schedule(runId, request.id, tick)
@@ -117,6 +124,10 @@ class ChangeManager(runId: String, definitions: Vector[ChangeModel], nodes: Set[
   }
 
   override def handleEvent: Receive = {
+    case Submit(request) => submit(request, oneShot = true)
+    case GetStatus(requestedRunId, id) =>
+      val result = if (requestedRunId == runId) records.get(id).map(r => r.last.getOrElse(Pending(id, runId))) else None
+      sender() ! result.getOrElse(Unknown(requestedRunId, id))
     case request: ChangeRequest => submit(request)
     case _ if failed => ()
     case org.interscity.htc.core.runtime.accounting.RuntimeFailure(reason) if scheduler.contains(sender()) => fail(reason)

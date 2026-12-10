@@ -11,8 +11,8 @@ contratos e handlers; campos existentes não ganham mutabilidade automaticamente
 o modelo suporta. Cada declaração contém `id`, `namespaces`, parâmetros iniciais
 como objeto JSON, schema desses parâmetros e schemas dos tipos de entidade
 alteráveis. O hook retorna descrições pequenas; não deve executar I/O bloqueante
-ou carregar datasets. Seu padrão é uma lista vazia, preservando o comportamento
-dos modelos que ainda não adotaram o mecanismo.
+ou carregar datasets. O padrão consulta `modelCatalog.definitions(simulation)`. O catálogo é registrado
+pelo adaptador em `ModelBindings.modelModules`; o core não importa tipos dos modelos.
 
 Na preparação, `SimulationManager` cria um `ChangeManager` por execução. Ele
 instala os contratos e snapshots iniciais nos nós Up participantes e aguarda todos
@@ -20,11 +20,12 @@ os acknowledgements antes de criar os gerenciadores que iniciam a carga dos ator
 O mesmo identificador de execução é usado pelo serviço de compartilhamento eventual
 quando este estiver habilitado. O encerramento do manager invalida as sessões locais.
 
-Esse hook implementa a instalação dos parâmetros explicitamente registrados. A
-leitura do novo formato multimodelo de `simulation.json`, descoberta de catálogos
-por namespace e instalação de arquivos globais grandes continuam sendo etapas
-separadas. O leitor atual do cenário não foi alterado para aceitar a proposta
-`models: [{id, namespaces, ...}]` nesta implementação.
+O formato `htc.simulation` conecta `models: [{id, namespaces, parameters,
+resources, bindings}]` ao catálogo e à preparação distribuída. Consulte
+[MODELS_CONFIGURATION.md](MODELS_CONFIGURATION.md) para o contrato e as limitações
+atuais das implementações. As descrições de recursos seguem nos contratos; cada
+nó carrega seus próprios arquivos no `io-dispatcher`, sem enviar o dataset por
+mensagens. `NodeReady` só é emitido após esse carregamento.
 
 ## API e schemas
 
@@ -66,7 +67,10 @@ O solicitante recebe `ChangeWire.Accepted` e, posteriormente, `Applied` ou
 `Rejected`. Um comando pode ser rejeitado antes da aceitação. `Applied` significa
 que os destinos confirmaram a instalação, não que os leitores já consultaram o
 novo valor. As respostas incluem o identificador da execução para correlação.
-Não há endpoint REST novo nesta etapa: a interface é por mensagens.
+A interface REST também está disponível; `Submit` retorna apenas a primeira
+aceitação ou rejeição, e `GetStatus` consulta o resultado posterior pelo ID.
+Clientes por mensagens que enviam `ChangeRequest` diretamente continuam recebendo
+aceitação e resultado final.
 
 Um ator solicitante não deve manter um evento espontâneo aberto aguardando
 `Applied` de uma alteração em um tick futuro: isso impediria o avanço necessário
@@ -170,6 +174,56 @@ antigas ou duplicadas sobrescrevam alterações mais recentes.
 Para uma entidade individual, a alteração imediata é uma mensagem processada pelo
 próprio ator em sua mailbox, preservando a exclusão mútua do ator. Não significa
 escrever externamente em seu estado durante o processamento de outra mensagem.
+
+## REST
+
+Com a API habilitada:
+
+- `GET /api/v1/models/catalog`: namespaces implementados, schemas, recursos e bindings.
+- `GET /api/v1/simulation/models`: `runId`, instâncias e seus snapshots locais atuais.
+- `POST /api/v1/simulation/changes`: submete um comando com ID escolhido pelo cliente.
+- `GET /api/v1/simulation/changes/{id}?runId={runId}`: consulta seu resultado no coordenador.
+
+Exemplo de mudança global (substituir `runId` pelo retornado na consulta):
+
+```json
+{
+  "runId": "execution-uuid",
+  "id": "bicycle-speed-001",
+  "modelId": "transport",
+  "patch": {"htc.mobility.meso.bicycle-speed-mps": 7.5},
+  "atTick": 100
+}
+```
+
+Sem `atTick`, a aplicação é imediata. Para editar uma entidade, inclua
+`"entity": {"classType": "civil.actor.CivilEnvironment", "entityId": "123"}`
+e use, por exemplo, `"patch": {"legitimacy": 0.6}` com o ID da instância civil.
+IDs de entidades são strings; o runtime atual resolve IDs numéricos.
+
+HTTP 202 indica comando pendente/aceito, 200 aplicação confirmada, 409 rejeição
+ou execução inválida, 400 JSON inválido e 404 ID desconhecido. Timeout de
+confirmação retorna 504 e **não cancela** o comando. Consulte o mesmo ID antes de
+repetir; um retry com o mesmo ID e conteúdo é idempotente. Um ID com conteúdo
+diferente é rejeitado. Os resultados são mantidos durante a execução, sujeitos
+ao limite de 10.000 comandos; não são um histórico persistido após seu término.
+
+A consulta de snapshots é local e pode observar a janela de propagação de uma
+mudança imediata. O resultado `Applied` é emitido após os acknowledgements de
+todos os participantes. O endpoint antigo `/settings` continua representando a
+camada de configuração; os valores do `ChangeManager` são consultados em
+`/simulation/models`, sem reescrever arquivos. Na preparação, os valores
+iniciais também alimentam os leitores de configuração nos nós. Escritas de parâmetros de
+modelo pela API antiga de settings são rejeitadas enquanto essa execução está
+ativa, evitando contornar o contrato do `ChangeManager`. Overrides de modelo
+nessa API devem ser movidos para `models[].parameters` antes da preparação.
+
+Os primeiros campos adaptados são a velocidade MESO das bicicletas (leitura na
+entrada de links, em ambos os adaptadores) e a legitimidade de um
+`CivilEnvironment` individual. A velocidade nova não recalcula saídas já
+agendadas. A legitimidade altera o valor base; eventos existentes em
+`legitimacyChanges` continuam tendo precedência conforme seu tick. Os demais
+parâmetros dos modelos atuais permanecem definidos apenas na preparação.
 
 ## Política de leitura dos parâmetros
 

@@ -9,8 +9,8 @@ import scala.jdk.CollectionConverters.*
 
 /** Published schemas and the bounded vocabulary used to validate these two input contracts. */
 object ScenarioContracts {
-  val SimulationFormat = "htc.simulation.v2"
-  val ExecutionFormat = "htc.simulation-settings.v1"
+  val SimulationFormat = "htc.simulation"
+  val ExecutionFormat = "htc.simulation-settings"
   private def obj(properties: Map[String, Any], required: List[String] = Nil): Map[String, Any] =
     Map("type" -> "object", "properties" -> properties, "required" -> required, "additionalProperties" -> false)
   private def string = Map[String, Any]("type" -> "string", "minLength" -> 1)
@@ -34,7 +34,7 @@ object ScenarioContracts {
     "entityLifecycle" -> Map("type" -> "string", "enum" -> List("STATIC", "DYNAMIC")),
     "dataSource" -> dataSource), List("id", "classType", "dataSource"))
 
-  val simulation: Map[String, Any] = document("htc:configuration/simulation/v2", obj(Map(
+  val simulation: Map[String, Any] = document("htc:configuration/simulation", obj(Map(
     "$schema" -> string, "format" -> Map("const" -> SimulationFormat),
     "scenario" -> obj(Map("id" -> string, "name" -> string, "description" -> Map("type" -> "string")), List("name")),
     "clock" -> obj(Map("startTick" -> integer, "endTick" -> integer, "duration" -> integer,
@@ -43,25 +43,27 @@ object ScenarioContracts {
       "tickDuration" -> Map("type" -> "number", "exclusiveMinimum" -> 0, "maximum" -> 1),
       "extendSimulationIfPendingEventsAfterEnd" -> boolean), List("duration", "startRealTime")),
     "random" -> obj(Map("seed" -> Map("type" -> "integer")), List("seed")),
-    "resources" -> obj(Map("cityMapFile" -> string, "transitMapFile" -> string,
-      "transitRoutesFile" -> string, "actorsDataSources" -> Map("type" -> "array", "items" -> actorSource),
+    "resources" -> obj(Map("transitMapFile" -> string, "transitRoutesFile" -> string,
+      "globalDataSources" -> Map("type" -> "array", "items" -> obj(Map(
+        "id" -> string, "loader" -> string, "sha256" -> (string + ("pattern" -> "^[a-fA-F0-9]{64}$")),
+        "dataSource" -> dataSource), List("id", "loader", "dataSource"))),
+      "actorsDataSources" -> Map("type" -> "array", "items" -> actorSource),
       "postLoadRegistrationClasses" -> strings, "dynamicActorTypes" -> strings), List("actorsDataSources")),
     "population" -> obj(Map(
       "partial" -> obj(Map("selectionFile" -> string, "filterableClasses" -> strings, "reportFile" -> string), List("selectionFile")),
       "modifications" -> obj(Map("files" -> strings)),
       "loadFilter" -> obj(Map("includeClasses" -> strings, "excludeClasses" -> strings, "transforms" -> strings)))),
-    "models" -> obj(Map(
-      "namespace" -> Map("type" -> "string", "enum" -> List("hybrid", "mobility")),
-      "plugins" -> Map("type" -> "object", "additionalProperties" -> Map("type" -> "object",
-        "additionalProperties" -> Map("type" -> "string"))),
-      "modeChoice" -> obj(Map("enabled" -> boolean, "includedModes" -> Map("type" -> "array", "items" ->
-        Map("type" -> "string", "enum" -> List("car", "bicycle", "motorcycle", "bus", "subway", "walk"))))),
-      "parameters" -> parameters(SettingOwnership.Scope.Model)), List("namespace")),
+    "models" -> Map("type" -> "array", "minItems" -> 1, "items" -> obj(Map(
+      "id" -> string,
+      "namespaces" -> Map("type" -> "array", "minItems" -> 1, "uniqueItems" -> true, "items" -> string),
+      "parameters" -> Map("type" -> "object"),
+      "resources" -> Map("type" -> "object", "additionalProperties" -> string),
+      "bindings" -> Map("type" -> "object", "additionalProperties" -> string)), List("id", "namespaces"))),
     "observations" -> obj(Map("parameters" -> parameters(SettingOwnership.Scope.Observation))),
     "executionSettingsFile" -> string
   ), List("format", "scenario", "clock", "random", "resources", "models")))
 
-  val execution: Map[String, Any] = document("htc:configuration/simulation-settings/v1", obj(Map(
+  val execution: Map[String, Any] = document("htc:configuration/simulation-settings", obj(Map(
     "$schema" -> string, "format" -> Map("const" -> ExecutionFormat),
     "synchronization" -> obj(Map("timeManagerType" -> Map("type" -> "string", "enum" ->
       List(core.enumeration.TimeManagerTypeEnum.DISCRETE_EVENT, core.enumeration.TimeManagerTypeEnum.TIME_WARP)),
@@ -115,8 +117,13 @@ object ScenarioContracts {
         }
       }
     }
-    if (node.isArray) schema.get("items").foreach { s =>
-      node.elements().asScala.zipWithIndex.foreach((n, i) => validate(n, s.asInstanceOf[Map[String, Any]], s"$path[$i]"))
+    if (node.isArray) {
+      schema.get("minItems").foreach(v => require(node.size() >= v.asInstanceOf[Int], s"$path needs at least $v items"))
+      if (schema.get("uniqueItems").contains(true))
+        require(node.elements().asScala.toVector.distinct.size == node.size(), s"$path has duplicate items")
+      schema.get("items").foreach { s =>
+        node.elements().asScala.zipWithIndex.foreach((n, i) => validate(n, s.asInstanceOf[Map[String, Any]], s"$path[$i]"))
+      }
     }
     if (node.isTextual) {
       schema.get("minLength").foreach(v => require(node.asText().length >= v.asInstanceOf[Int], s"$path is empty"))
@@ -142,6 +149,6 @@ object ScenarioContractExport {
     val catalog = SettingOwnership.keys.map(k => Map("key" -> k, "scope" -> SettingOwnership.scope(k).toString.toLowerCase,
       "applyPhase" -> (if (SettingOwnership.scope(k) == SettingOwnership.Scope.Infrastructure) "process-startup" else "preparation"), "runtimeEditable" -> false,
       "contract" -> SettingOwnership.property(k)))
-    Files.writeString(directory.resolve("settings-catalog.json"), JsonUtil.toJson(Map("format" -> "htc.settings-catalog.v1", "settings" -> catalog)))
+    Files.writeString(directory.resolve("settings-catalog.json"), JsonUtil.toJson(Map("format" -> "htc.settings-catalog", "settings" -> catalog)))
   }
 }

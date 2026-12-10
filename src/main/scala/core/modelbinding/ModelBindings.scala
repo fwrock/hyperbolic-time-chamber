@@ -30,7 +30,10 @@ trait ModelBindings {
   def namespace: String
 
   /** Model authors register only parameters and entity operations with explicit runtime support. */
-  def changeModels(simulation: core.entity.configuration.Simulation): Vector[core.change.ChangeModel] = Vector.empty
+  def modelModules: Vector[ModelModule] = Vector.empty
+  final def modelCatalog: ModelCatalog = new ModelCatalog(modelModules)
+  def changeModels(simulation: core.entity.configuration.Simulation): Vector[core.change.ChangeModel] =
+    modelCatalog.definitions(simulation)
 
   def actorClassAliases: Map[String, String] = Map.empty
   def roadLinkActorClassType: String = s"$namespace.actor.Link"

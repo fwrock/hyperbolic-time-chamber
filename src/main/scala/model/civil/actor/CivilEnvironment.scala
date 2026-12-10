@@ -12,6 +12,11 @@ import org.interscity.htc.model.civil.support.{ CivilNeighborhood, CivilArrestCo
 import org.interscity.htc.model.disruption.*
 
 class CivilEnvironment(properties: Properties) extends SimulationBaseActor[CivilEnvironmentState](properties) {
+  override protected def entityChangeHandler =
+    org.interscity.htc.core.change.ChangeRuntime(context.system).currentOption.flatMap(_.modelForNamespace("civil")).map { id =>
+      new org.interscity.htc.model.civil.support.CivilEnvironmentChanges(id)
+    }
+
   private lazy val roadCoupling = new CivilRoadCoupling(() => state, s => state = s, () => currentTick,
     (target, update) => requestInteraction(target.linkId, ModelBindings.active.roadLinkActorClassType, update,
       DynamicRoadEventType.OwnedDisruptionUpdate.toString, CivilRoadCoupling.key(update.channelId, target.linkId),

@@ -48,6 +48,6 @@ object ScenarioSettingsExport {
           key -> value
       }
       .toMap
-    Map("format" -> "htc.settings-manifest.v1", "settings" -> settings)
+    Map("format" -> "htc.settings-manifest", "settings" -> settings)
   }
 }

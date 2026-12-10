@@ -88,7 +88,7 @@ object SettingsRoutes {
                 body =>
                   try {
                     val parsed = parseBody(body)
-                    val errors = parsed.flatMap { case (k, v) => SimulatorSettingsRegistry.validate(k, v) }.toList
+                    val errors = parsed.flatMap { case (k, v) => SimulatorSettingsRegistry.validateOverride(k, v) }.toList
                     if (errors.nonEmpty)
                       complete(json(StatusCodes.BadRequest, s"""{"status":"error","errors":[${errors.map(jsonString).mkString(",")}]}"""))
                     else {
@@ -123,7 +123,7 @@ object SettingsRoutes {
                   rawValue =>
                     val v = rawValue.trim
                     val value = if (v.startsWith("\"") && v.endsWith("\"") && v.length >= 2) v.substring(1, v.length - 1) else v
-                    SimulatorSettingsRegistry.validate(decodedKey, value) match {
+                    SimulatorSettingsRegistry.validateOverride(decodedKey, value) match {
                       case Some(err) =>
                         complete(json(StatusCodes.BadRequest, s"""{"status":"error","message":${jsonString(err)}}"""))
                       case None =>

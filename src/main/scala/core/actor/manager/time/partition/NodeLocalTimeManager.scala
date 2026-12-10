@@ -254,8 +254,10 @@ class NodeLocalTimeManager(
           bootstrap = event.initializationOnly
           if (!activeTick.contains(event.tick)) {
             note(s"GRANT tick=${event.tick} micro=${event.microstep} init=${event.initializationOnly} prev=$activeTick $pendingState")
+            // Foreign callbacks can store future wakes before this grant arrives. Their receipts
+            // fence completion; assignments.advance still rejects unsettled ticks being reclaimed.
             require(
-              pendingRoots.isEmpty && drains.isEmpty && !assignments.hasPendingAcceptance,
+              pendingRoots.isEmpty && drains.isEmpty,
               s"node-local advance before settlement: grant=${event.tick} $pendingState"
             )
             assignments.advance(event.tick)

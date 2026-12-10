@@ -6,7 +6,7 @@ import core.exception.SimulationEnvConfigFoundException
 import core.api.{ApiConfigRegistry, SimulatorSettingsRegistry}
 
 import com.typesafe.config.{ConfigFactory, ConfigValueFactory}
-import org.interscity.htc.core.entity.configuration.{Simulation, SimulationWrapper}
+import org.interscity.htc.core.entity.configuration.Simulation
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.cluster.sharding.ShardRegion
 import org.interscity.htc.core.enumeration.CreationTypeEnum
@@ -65,8 +65,9 @@ object SimulationUtil {
       require(namespace == core.modelbinding.ModelBindings.active.namespace,
         s"Scenario requires model '$namespace'; launch with HTC_MODEL_NAMESPACE=$namespace")
     }
+    core.modelbinding.ModelBindings.active.modelCatalog.definitions(configuration)
     val resources = localScenarioSettings(configuration)
-    val settings = ScenarioSettings.read(configuration, resources)
+    val settings = ScenarioSettings.read(configuration)
     SimulatorSettingsRegistry.installScenario(
       ConfigFactory.parseMap(resources.view.mapValues(_.asInstanceOf[AnyRef]).toMap.asJava)
         .withValue("htc.simulation.duration", ConfigValueFactory.fromAnyRef(Long.box(configuration.duration)))

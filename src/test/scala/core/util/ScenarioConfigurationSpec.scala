@@ -18,11 +18,11 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
   private val registry = SimulatorSettingsRegistry
   private val mapper = new com.fasterxml.jackson.databind.ObjectMapper()
   private val minimal = """{
-    "format":"htc.simulation.v2",
+    "format":"htc.simulation",
     "scenario":{"name":"grouped","description":"contract test"},
     "clock":{"duration":100,"startRealTime":"2025-01-01T00:00:00.000"},
     "random":{"seed":42},"resources":{"actorsDataSources":[]},
-    "models":{"namespace":"hybrid","parameters":{"htc.mobility.meso.bicycle-speed-mps":7.5}},
+    "models":[{"id":"urban","namespaces":["mobility","civil"],"parameters":{"htc.mobility.meso.bicycle-speed-mps":7.5}}],
     "observations":{"parameters":{"htc.report-manager.kafka.micro-update-report-every":2}}
   }"""
 
@@ -34,7 +34,7 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
   private def changed(path: String, value: String): String = {
     val root = mapper.readTree(minimal).asInstanceOf[com.fasterxml.jackson.databind.node.ObjectNode]
     val parts = path.split('/')
-    val parent = parts.dropRight(1).foldLeft(root: com.fasterxml.jackson.databind.JsonNode)((n,k) => n.get(k))
+    val parent = parts.dropRight(1).foldLeft(root: com.fasterxml.jackson.databind.JsonNode)((n,k) => if (n.isArray) n.get(k.toInt) else n.get(k))
       .asInstanceOf[com.fasterxml.jackson.databind.node.ObjectNode]
     parent.set[com.fasterxml.jackson.databind.JsonNode](parts.last, mapper.readTree(value))
     root.toString
@@ -60,7 +60,7 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
     val deployment = ConfigFactory.parseResources("application.conf").resolve()
     deployment.hasPath("htc.civil") shouldBe false
     deployment.hasPath("htc.mobility.meso") shouldBe false
-    val sim = ScenarioConfiguration.decode(changed("models/parameters", """{
+    val sim = ScenarioConfiguration.decode(changed("models/0/parameters", """{
       "htc.civil.enabled":true,"htc.civil.destination-node-id":123,
       "htc.civil.evaluation-interval-ticks":17,"htc.mobility.meso.bicycle-speed-mps":6.5
     }"""))
@@ -77,16 +77,18 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
     val root = Files.createTempDirectory("htc-structured-config")
     Files.createDirectories(root.resolve("profiles"))
     Files.writeString(root.resolve("profiles/settings.json"), """{
-      "format":"htc.simulation-settings.v1",
+      "format":"htc.simulation-settings",
       "synchronization":{"timeManagerType":"time-warp","parameters":{"htc.time-manager.total-instances":3}},
       "reporters":{"parameters":{"htc.report-manager.json.number-of-instances":2}},
       "execution":{"calculationCache":{"directory":"cache","entries":[]},"warmupTargets":[]}
     }""")
-    val json = changed("resources", """{"cityMapFile":"data/city_map.json","actorsDataSources":[{
+    val json = changed("resources", """{"globalDataSources":[{"id":"city","loader":"road-network",
+      "dataSource":{"sourceType":"json","info":{"path":"data/city_map.json"}}}],"actorsDataSources":[{
       "id":"cars","classType":"hybrid.actor.Car","creationType":"LoadBalancedDistributed",
       "dataSource":{"sourceType":"json","info":{"path":"data/cars_0.json"}}}]}""")
     val tree = mapper.readTree(json).asInstanceOf[com.fasterxml.jackson.databind.node.ObjectNode]
     tree.put("executionSettingsFile", "profiles/settings.json")
+    tree.path("models").get(0).asInstanceOf[com.fasterxml.jackson.databind.node.ObjectNode].putObject("resources").put("roadNetwork", "city")
     val input = root.resolve("simulation.json"); Files.writeString(input,tree.toString)
     val sim = SimulationUtil.loadSimulationConfig(input.toString)
     sim.timeManagerType shouldBe "time-warp"
@@ -104,15 +106,15 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
 
   it should "reject wrong ownership, unknown fields and invalid primitive types before changing global settings" in {
     val invalid = List(
-      changed("models/parameters", """{"htc.time-manager.total-instances":4}"""),
-      changed("models/parameters", """{"htc.report-manager.clickhouse.host":"elsewhere"}"""),
-      changed("models/parameters", """{"htc.mobility.meso.bicycle-speed-mps":0}"""),
-      changed("models/parameters", """{"htc.mobilty.meso.entry-density":"inclusive"}"""),
-      changed("models/parameters", """{"htc.mobility.meso.entry-density":"invented"}"""),
-      changed("models/parameters", """{"htc.mobility.meso.bicycle-speed-mps":"7.5"}"""),
+      changed("models/0/parameters", """{"htc.time-manager.total-instances":4}"""),
+      changed("models/0/parameters", """{"htc.report-manager.clickhouse.host":"elsewhere"}"""),
+      changed("models/0/parameters", """{"htc.mobility.meso.bicycle-speed-mps":0}"""),
+      changed("models/0/parameters", """{"htc.mobilty.meso.entry-density":"inclusive"}"""),
+      changed("models/0/parameters", """{"htc.mobility.meso.entry-density":"invented"}"""),
+      changed("models/0/parameters", """{"htc.mobility.meso.bicycle-speed-mps":"7.5"}"""),
       changed("clock", """{"duration":10,"startRealTime":"2025-01-01T00:00:00","duraton":20}"""),
       changed("clock/duration", "-1"), changed("random/seed", "null"),
-      changed("clock/tickDuration", "0.3"), changed("models/namespace", "\"unknown\""),
+      changed("clock/tickDuration", "0.3"), changed("models/0/namespaces", "[\"unknown\"]"),
       changed("format", "\"htc.simulation.v999\"")
     )
     invalid.foreach { json =>
@@ -124,7 +126,7 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
   it should "reject duplicate JSON fields and formats mixed with legacy fields" in {
     an[Exception] should be thrownBy ScenarioConfiguration.decode(minimal.replace("\"duration\":100", "\"duration\":100,\"duration\":200"))
     an[IllegalArgumentException] should be thrownBy ScenarioConfiguration.decode(minimal.dropRight(1) + ",\"duration\":200}")
-    an[IllegalArgumentException] should be thrownBy ScenarioConfiguration.decode(minimal.replace("\"format\":\"htc.simulation.v2\",", ""))
+    an[IllegalArgumentException] should be thrownBy ScenarioConfiguration.decode(minimal.replace("\"format\":\"htc.simulation\",", ""))
   }
 
   it should "reject absent execution files and ambiguous inline references" in {
@@ -135,10 +137,10 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
 
   it should "reject model and infrastructure parameters in the execution contract" in {
     val cases = List(
-      """{"format":"htc.simulation-settings.v1","synchronization":{"parameters":{"htc.mobility.meso.bicycle-speed-mps":6}}}""",
-      """{"format":"htc.simulation-settings.v1","reporters":{"parameters":{"htc.report-manager.clickhouse.password":"secret"}}}""",
-      """{"format":"htc.simulation-settings.v1","synchronization":{"parameters":{"htc.time-manager.total-instances":1.5}}}""",
-      """{"format":"htc.simulation-settings.v1","reporters":{"parameters":{"htc.time-manager.total-instances":2}}}"""
+      """{"format":"htc.simulation-settings","synchronization":{"parameters":{"htc.mobility.meso.bicycle-speed-mps":6}}}""",
+      """{"format":"htc.simulation-settings","reporters":{"parameters":{"htc.report-manager.clickhouse.password":"secret"}}}""",
+      """{"format":"htc.simulation-settings","synchronization":{"parameters":{"htc.time-manager.total-instances":1.5}}}""",
+      """{"format":"htc.simulation-settings","reporters":{"parameters":{"htc.time-manager.total-instances":2}}}"""
     )
     cases.foreach { content =>
       an[IllegalArgumentException] should be thrownBy ScenarioContracts.validate(mapper.readTree(content),ScenarioContracts.execution,"settings")
@@ -146,7 +148,7 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
   }
 
   it should "use declared model defaults instead of deployment values and preserve omitted operational defaults" in {
-    val sim = ScenarioConfiguration.decode(changed("models/parameters","{}"))
+    val sim = ScenarioConfiguration.decode(changed("models/0/parameters","{}"))
     SimulationUtil.installLocalScenarioSettings(sim)
     val deployment = ConfigFactory.parseString("htc.mobility.meso.bicycle-speed-mps=22\nhtc.time-manager.total-instances=9")
       .withFallback(ConfigFactory.load())
@@ -157,28 +159,28 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
   }
 
   it should "replace scenario-owned defaults and make vehicle policy readers observe the next prepared scenario" in {
-    SimulationUtil.installLocalScenarioSettings(ScenarioConfiguration.decode(changed("models/parameters",
+    SimulationUtil.installLocalScenarioSettings(ScenarioConfiguration.decode(changed("models/0/parameters",
       """{"htc.meso.immediate-node-transfer":false,"htc.meso.carry-rounding":false}""")))
     model.hybrid.util.VehicleSimulationConfig.mesoImmediateNodeTransfer shouldBe false
     model.mobility.util.VehicleSimulationConfig.mesoCarryRounding shouldBe false
-    SimulationUtil.installLocalScenarioSettings(ScenarioConfiguration.decode(changed("models/parameters","{}")))
+    SimulationUtil.installLocalScenarioSettings(ScenarioConfiguration.decode(changed("models/0/parameters","{}")))
     model.hybrid.util.VehicleSimulationConfig.mesoImmediateNodeTransfer shouldBe true
     model.mobility.util.VehicleSimulationConfig.mesoCarryRounding shouldBe true
   }
 
-  it should "enforce the declared model namespace at preparation without silently selecting a JVM model" in {
-    val sim = ScenarioConfiguration.decode(changed("models/namespace","\"mobility\""))
+  it should "reject a normalized scenario prepared for another runtime adapter" in {
+    val sim = ScenarioConfiguration.decode(minimal).copy(requiredModelNamespace = Some("mobility"))
     an[IllegalArgumentException] should be thrownBy SimulationUtil.installLocalScenarioSettings(sim)
     registry.get("htc.simulation.duration") shouldBe None
   }
 
   it should "support nullable model inputs without inheriting a deployment's actor reference" in {
-    val sim = ScenarioConfiguration.decode(changed("models/parameters",
+    val sim = ScenarioConfiguration.decode(changed("models/0/parameters",
       """{"htc.civil.environment-id":77,"htc.civil.epstein.hardship":0.5}"""))
     SimulationUtil.installLocalScenarioSettings(sim)
     registry.effective.getLong("htc.civil.environment-id") shouldBe 77L
     registry.effective.getDouble("htc.civil.epstein.hardship") shouldBe 0.5
-    SimulationUtil.installLocalScenarioSettings(ScenarioConfiguration.decode(changed("models/parameters",
+    SimulationUtil.installLocalScenarioSettings(ScenarioConfiguration.decode(changed("models/0/parameters",
       """{"htc.civil.environment-id":null}""")))
     registry.effective.hasPath("htc.civil.environment-id") shouldBe false
   }
@@ -201,16 +203,12 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
     example.actorsDataSources.foreach(s => Files.isRegularFile(Path.of(s.dataSource.info("path").toString)) shouldBe true)
   }
 
-  it should "retain the legacy flat and wrapped formats and their original path interpretation" in {
-    val old = """{"name":"legacy","description":"d","startTick":0,"duration":10,"timeUnit":"seconds","timeStep":1,
-      "startRealTime":"2025-01-01T00:00:00.000","cityMapFile":"city.json",
-      "settings":{"htc.report-manager.json.number-of-instances":2}}"""
-    for (json <- List(old,s"""{"simulation":$old}""")) {
-      val sim = ScenarioConfiguration.decode(json,Some(Path.of("/tmp")))
-      sim.configurationFormat shouldBe None
-      sim.cityMapFile shouldBe Some("city.json")
-      SimulationUtil.installLocalScenarioSettings(sim)
-      registry.effective.getInt("htc.report-manager.json.number-of-instances") shouldBe 2
+  it should "reject previous input layouts instead of maintaining compatibility readers" in {
+    val flat = """{"name":"old","description":"d","startTick":0,"duration":10,"timeUnit":"seconds","timeStep":1,
+      "startRealTime":"2025-01-01T00:00:00.000","cityMapFile":"city.json"}"""
+    val oldModels = changed("models", """{"namespace":"hybrid","parameters":{}}""")
+    for (json <- List(flat, s"""{"simulation":$flat}""", oldModels)) {
+      an[IllegalArgumentException] should be thrownBy ScenarioConfiguration.decode(json)
     }
   }
 }

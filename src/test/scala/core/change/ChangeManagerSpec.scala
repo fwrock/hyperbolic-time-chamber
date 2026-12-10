@@ -131,7 +131,10 @@ class ChangeManagerSpec extends AnyFlatSpec with Matchers with BeforeAndAfterAll
   it should "round-trip control contracts with the real CBOR binding" in {
     val codecs = SerializationExtension(system)
     val request = ChangeRequest("run", "change", "test", """{"value":3}""", atTick = Some(20))
-    val messages: Vector[AnyRef] = Vector(Prepare("run", Vector(model)), request, Commit(1, request),
+    val resource = org.interscity.htc.core.modelbinding.GlobalResource("road", "road-network", "json", "/data/city.json")
+    val configured = model.copy(resources = Map("roadNetwork" -> resource), bindings = Map("peer" -> "other"))
+    val messages: Vector[AnyRef] = Vector(Prepare("run", Vector(configured)), request, Submit(request),
+      GetStatus("run", "change"), Unknown("run", "change"), Commit(1, request),
       Applied("change", 1, Some(20), "run"), ApplyEntity(1, request), Execute("run", "change", 20))
     messages.foreach { message =>
       val codec = codecs.findSerializerFor(message).asInstanceOf[SerializerWithStringManifest]

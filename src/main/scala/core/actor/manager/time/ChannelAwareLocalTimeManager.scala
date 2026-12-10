@@ -31,6 +31,7 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
   private val readyInputs = mutable.Map.empty[ActorRef, EventOrder]
   private val blockedProcesses = mutable.Set.empty[ActorRef]
   private val terminalProcesses = mutable.Set.empty[ActorRef]
+  private var retirementCandidates = Vector.empty[Process]
   private val outgoing = mutable.LongMap.empty[ActorRef]
   private val accepting = mutable.LongMap.empty[Acceptance]
   private val pendingDeliveries = mutable.Queue.empty[(Long, AnyRef)]
@@ -413,7 +414,10 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
       reportReady()
     }
     case event: ExecuteConservativeBatch => protect {
-      require(sender() == coordinator && batch.isEmpty && outgoing.isEmpty && migration.isEmpty, "overlapping conservative batches/migration")
+      // Direct descendants inherit their root's grant and can publish effects before this worker's
+      // grant arrives. Their receipts fence batch completion, rather than admission of that grant.
+      require(sender() == coordinator && batch.isEmpty && (directInteractions || outgoing.isEmpty) && migration.isEmpty,
+        "overlapping conservative batches/migration")
       if (directInteractions) {
         if (!directTick.contains(event.tick)) {
           require(directRoots.isEmpty && directRootSlots.isEmpty, "direct dispatch still in flight")
@@ -484,6 +488,7 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
       require(sender() == coordinator && batch.isEmpty && outgoing.isEmpty && accepting.isEmpty && reports.isEmpty &&
         (!directInteractions || directLedger.isClosed), "stop before worker channels drained")
       stopping = Some(event)
+      retirementCandidates = Vector.empty
       retirements = byRef.keySet.toSet
       require(event.finalHorizon.isEmpty || event.truncated, "horizon finalization without truncation")
       pendingRetirements ++= retirements.iterator.map(_ -> RetireConservativeProcess(event.round, event.truncated, event.finalHorizon))
@@ -734,6 +739,8 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
     accepting.isEmpty && reports.isEmpty && births.isEmpty && !additionalWorkPending && (!directInteractions || directLedger.isClosed)) {
     val (round, target) = readyRequest.get
     readyRequest = None
+    // Effects of the next grant can arrive first; only this closed frontier proves retirement safe.
+    retirementCandidates = terminalProcesses.iterator.map(byRef).filter(canRetire).toVector
     onReadyReported(round)
     val next = (readyOrderedSchedules.map(_._3) ++ readyInputs.valuesIterator).minOption
     target ! ConservativeReady(round, next, blockedProcesses.size + runningEvents.size,
@@ -772,12 +779,12 @@ class ChannelAwareLocalTimeManager(duration: Tick, manager: ActorRef, coordinato
     }
   }
 
+  private def canRetire(process: Process): Boolean =
+    process.terminal && process.next.isEmpty && process.blocked == 0 && !runningEvents.containsId(process.handle)
+
   private def retireCommittedTerminals(round: Long): Unit = {
-    val running = runningEvents.iterator.map(_.id).toSet
-    val terminal = terminalProcesses.iterator.map(byRef).filter(p => p.terminal && p.next.isEmpty && p.blocked == 0 &&
-      !running.contains(p.handle)).toVector
-    // A new GTM grant proves every worker drained the previous batch, including messages
-    // sent by other LTMs. Local completion alone cannot authorize physical retirement.
+    val terminal = retirementCandidates.filter(canRetire)
+    retirementCandidates = Vector.empty
     terminal.foreach(p => retiring(p.ref) = round)
     pendingRetirements ++= terminal.iterator.map(_.ref -> RetireConservativeProcess(round, false))
     retireProcesses()

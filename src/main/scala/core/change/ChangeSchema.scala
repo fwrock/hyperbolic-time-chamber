@@ -8,6 +8,7 @@ import scala.jdk.CollectionConverters.*
 
 private[change] object ChangeJson {
   val mapper = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+    .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
   def objectValue(json: String): ObjectNode = {
     require(json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 262144, "change document exceeds 256 KiB")
     val value = mapper.readTree(json)

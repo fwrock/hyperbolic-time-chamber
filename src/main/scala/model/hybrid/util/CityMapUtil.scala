@@ -12,8 +12,19 @@ object CityMapUtil {
 
   val edgeGraphIdExtractor: EdgeGraph => Long = (edgeLabel: EdgeGraph) => edgeLabel.id
 
+  @volatile private var preparedResourcePath: Option[String] = None
+
+  def prepareGlobalResource(path: String): AnyRef = synchronized {
+    val normalized = java.nio.file.Path.of(path).toAbsolutePath.normalize().toString
+    require(preparedResourcePath.forall(_ == normalized), "CityMapUtil is pinned to one road network per JVM")
+    preparedResourcePath = Some(normalized)
+    require(java.nio.file.Path.of(cityMapFilePath).toAbsolutePath.normalize().toString == normalized,
+      "CityMapUtil already initialized with another road network; restart the JVM to replace it")
+    cityMap
+  }
+
   private lazy val cityMapFilePath: String =
-    scenarioCityMapFile
+    preparedResourcePath.orElse(scenarioCityMapFile)
       .orElse(SimulatorSettingsRegistry.get("htc.mobility.city-map-file"))
       .orElse(sys.env.get("HTC_MOBILITY_CITY_MAP_FILE"))
       .getOrElse("city_map.json")

@@ -1,7 +1,6 @@
 # Delegated scheduling across time managers (conservative runtime)
 
-Status: implementado (não commitado) em `ChannelAwareLocalTimeManager` e `NodeLocalTimeManager`; V1 (`df82824`) era só mesmo-TM.
-Branch `feat/mobility-infra-scheduling`.
+Status: implementado em `ChannelAwareLocalTimeManager` e `NodeLocalTimeManager`.
 
 Implementação, em relação ao texto abaixo:
 - Mensagens `DelegatedWakeRequest`, `DelegatedSchedules`, `DelegatedSchedulesAccepted` em `ConservativeProtocol`.
@@ -10,7 +9,7 @@ Implementação, em relação ao texto abaixo:
 - `acknowledgeDelegated` é o ponto de extensão do ack; o `NodeLocalTimeManager` o adia até `!assignments.hasPendingAcceptance`.
 - Métrica `htc_tm_schedule_ops_total{op="delegated_batch"}`.
 - Teste: `DelegatedSchedulingCrossOwnerSpec` (2 TMs, 1 e 8 LPs no mesmo tick, delay de 1 tick).
-- Lacuna de teste: o runtime admite um único `NodeLocalTimeManager` por nó (`expected one scheduler on LP node`), então o ack adiado do node-local só é alcançável com 2 nós (JVMs). Não coberto por teste unitário; cobrir no harness de duas JVMs.
+- `DelegatedSchedulingCrossOwnerSpec` força o efeito delegado antes da autorização local do lote; `NodeLocalTimeManagerSpec` força um callback estrangeiro com `WakeStored` pendente nessa mesma fronteira. A carga completa em duas JVMs continua uma validação distinta desses testes de protocolo.
 
 ## 1. Problema
 
@@ -42,6 +41,30 @@ tipo de veículo e sem o emissor conhecer o TM do alvo.
 Consequência de I1-I3: uma mudança de agenda gerada no TM A e aplicada no TM B dentro do round é segura
 se, e só se, **A não completa o batch e B não responde ready antes de B ter guardado o wake**. O fence
 `outgoing` de I4 já dá exatamente isso e não exige mudança no GTM.
+
+### Admissão do lote e fechamento do tick
+
+O broadcast `ExecuteConservativeBatch` não chega simultaneamente a todos os donos.
+Um TM pode receber a autorização, executar sua raiz e disparar uma interação direta
+cujo ator de destino executa antes de o TM desse destino receber o mesmo broadcast.
+O callback do destino herda a autorização e a obrigação contábil da raiz; não depende
+de uma segunda autorização local para executar.
+
+Assim, `outgoing` ou `WakeStored` pendente podem ser efeitos legítimos do lote que
+está chegando. Essas pendências impedem a conclusão do lote e a publicação da próxima
+fronteira; não impedem sua admissão. A admissão continua rejeitando lote local ativo,
+migração e raízes/drains de um tick anterior. O avanço das partições continua exigindo
+que os ticks a serem descartados tenham sido armazenados e consumidos.
+
+Há outra ordem válida: o TM do destino já concluiu seu próprio lote quando chega o
+callback estrangeiro. Nesse caso, o repasse de `DirectAccounted` ao dono contábil da
+raiz fica retido até os recibos dos efeitos. A obrigação da raiz mantém o round global
+aberto, mesmo que o lote local do destino já tenha terminado.
+
+A aposentadoria física usa candidatos capturados ao publicar `ConservativeReady`,
+revalidados na próxima autorização. Um callback do novo lote que anuncia término
+antes dessa autorização não entra nessa lista. Assim, receber a autorização não
+aposenta um ator cujos efeitos pertencem ao lote que ainda está em execução.
 
 ## 3. Protocolo proposto
 
@@ -99,9 +122,11 @@ Mudança mínima: `supportsDelegatedScheduling` perde a restrição de "mesmo TM
 
 Seja o callback do Link no tick `t` do round `r`, agendando o Car em `t' > t`.
 
-- TM_L aplica o controle ao processar o `DirectProcessed` do Link, dentro do round `r`, e cria o fence
-  antes de qualquer `completeBatch` (3.2.3). Logo TM_L não completa `r` até o ack.
-- O GTM só chama `collect` do round `r+1` depois de **todos** completarem `r` (I1), inclusive TM_L.
+- TM_L aplica o controle ao processar o `DirectProcessed` do Link e cria o fence antes de
+  `completeBatch`. Se seu lote local já terminou ou ainda não começou, a conclusão do callback
+  estrangeiro permanece retida até o ack dos efeitos.
+- O GTM só chama `collect` do round `r+1` depois de **todos** completarem `r` (I1), incluindo
+  o dono contábil da raiz que aguarda esse callback.
 - O ack só sai depois de o wake estar guardado em TM_C (3.3.3). Portanto, quando TM_C é perguntado por
   `CollectConservativeReady(r+1)`, `readyOrderedSchedules` já contém `t'` e o `next` global não pula o
   wake. Não há como o GTM conceder um tick `> t'` antes de `t'` ser considerado.
@@ -126,6 +151,9 @@ Seja o callback do Link no tick `t` do round `r`, agendando o Car em `t' > t`.
 | C9 reentrega idêntica do `DirectProcessed` | controle aplicado uma vez (I6), um único token |
 | C10 node-local com `WakeStored` atrasado | ack só após o `WakeStored` |
 | C11 `t' == t+1` com wake do Car já em `t+1` | `previous+1`/dedup de `assignments.admit` sem conflito de identidade |
+| C12 efeito delegado antes da autorização local do lote | admissão aceita; conclusão ainda espera armazenamento do wake |
+| C13 callback estrangeiro antes da autorização node-local | `WakeStored` pendente mantém o lote aberto, sem rejeitar sua admissão |
+| C14 callback terminal chega antes da autorização local | aposentadoria aguarda a confirmação global dos efeitos desse callback |
 
 Verificação de equivalência: a mesma bateria do V1 (4x4, 40 carros, seed 11) com **pool de >=2 TMs
 locais**, flag ligada e desligada, comparando traversals, journeys e histograma de travel time.

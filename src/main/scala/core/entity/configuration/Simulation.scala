@@ -76,7 +76,8 @@ case class Simulation(
     */
   settings: Map[String, Any] = Map.empty,
   /** Normalized structured inputs retain ownership when transmitted to another JVM. */
-  configurationFormat: Option[String] = None,
   executionSettings: Map[String, Any] = Map.empty,
-  requiredModelNamespace: Option[String] = None
+  requiredModelNamespace: Option[String] = None,
+  modelInstances: Vector[core.modelbinding.ModelInstance] = Vector.empty,
+  globalDataSources: Vector[core.modelbinding.GlobalResource] = Vector.empty
 )

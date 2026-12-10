@@ -23,6 +23,16 @@ object MesoTrafficConfig {
     value
   }
 
+  private val bicycleSpeedCodec = core.shared.SharedCodec.json[Double]("htc:bicycle-speed/v1")
+
+  def bicycleSpeedMps(system: org.apache.pekko.actor.ActorSystem): Double = {
+    val runtime = core.change.ChangeRuntime(system)
+    runtime.currentOption.flatMap(session => session.modelForNamespace("mobility").map { id =>
+      session.parameters(id).get(model.configuration.BuiltinModelModules.BicycleSpeed,
+        bicycleSpeedCodec)
+    }).getOrElse(bicycleSpeedMps)
+  }
+
   /** Separate fixed-speed bicycle distance costs from motor-traffic congestion when requested. */
   def useDynamicWeights(mode: String): Boolean =
     SimulatorSettingsRegistry.effective.getString(

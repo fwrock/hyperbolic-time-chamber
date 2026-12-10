@@ -243,7 +243,12 @@ object SimulatorSettingsRegistry {
       key == "htc.report-manager.placement" ||
       key.startsWith("htc.time-manager.node-local.") || startupOnlyPrefixes.exists(key.startsWith)
 
-  def set(key: String, value: String): Unit = { overrides.put(key, value); version.incrementAndGet() }
+  @volatile private var modelParameterOwner: Option[(String, Set[String])] = None
+  private def ownedByModel(key: String): Boolean = modelParameterOwner.exists(_._2(key))
+  def set(key: String, value: String): Unit = synchronized {
+    require(!ownedByModel(key), s"'$key' belongs to the prepared model; use ChangeManager")
+    overrides.put(key, value); version.incrementAndGet()
+  }
   def setAll(settings: Map[String, String]): Unit = settings.foreach {
     case (k, v) => set(k, v)
   }
@@ -256,6 +261,31 @@ object SimulatorSettingsRegistry {
       SettingOwnership.keys.filter(k => config.hasPathOrNull(k) && !config.hasPath(k)).map(_ -> "").toMap
     scenario = ScenarioLayer(config, values, executionKeys)
     version.incrementAndGet()
+  }
+
+  /** Seed the existing model readers too, retaining execution/resource settings from local startup. */
+  private[core] def installModelParameters(runId: String, parameters: Map[String, Any]): Unit = synchronized {
+    if (parameters.nonEmpty) {
+      require(modelParameterOwner.forall(_._1 == runId), "another model execution owns the configuration")
+      require(parameters.keys.forall(k => SettingOwnership.keys.contains(k) &&
+        SettingOwnership.scope(k) == SettingOwnership.Scope.Model), "model adapter supplied a non-model setting")
+      val modelKeys = SettingOwnership.keys.filter(k => SettingOwnership.scope(k) == SettingOwnership.Scope.Model)
+      require(modelKeys.toSet.intersect(overrides.keySet().asScala.toSet).isEmpty,
+        "Model parameters cannot also have API settings overrides; move those values into models[].parameters")
+      val parsed = ConfigFactory.parseString(core.util.json.JsonUtil.toJson(parameters)).root()
+      val config = parameters.keys.foldLeft(ConfigFactory.empty())((c,k) => c.withValue(k, parsed.get(k)))
+      val remaining = modelKeys.foldLeft(scenario.config)((c,k) => c.withoutPath(k))
+      val defaults = SettingOwnership.modelDefaults
+      val modelDefaults = modelKeys.foldLeft(ConfigFactory.empty()) { (c,k) =>
+        c.withValue(k, if (defaults.getIsNull(k)) com.typesafe.config.ConfigValueFactory.fromAnyRef(null) else defaults.getValue(k))
+      }
+      // Absent modules must not inherit an enabled coupling from another node's startup scenario.
+      installScenario(config.withFallback(remaining).withFallback(modelDefaults), scenario.executionKeys)
+      modelParameterOwner = Some(runId -> modelKeys.toSet)
+    }
+  }
+  private[core] def releaseModelParameters(runId: String): Unit = synchronized {
+    if (modelParameterOwner.exists(_._1 == runId)) modelParameterOwner = None
   }
 
   def get(key: String): Option[String] = Option(overrides.get(key)).orElse(scenario.values.get(key))
@@ -355,6 +385,9 @@ object SimulatorSettingsRegistry {
     }
 
   /** Validates `value` for `key` against the type currently defined; returns an error message. */
+  def validateOverride(key: String, value: String): Option[String] =
+    if (ownedByModel(key)) Some(s"'$key' belongs to the prepared model; use ChangeManager") else validate(key, value)
+
   def validate(key: String, value: String): Option[String] = {
     if (!key.startsWith("htc.")) Some(s"only htc.* settings can be adjusted (got '$key'); pekko.* is fixed at JVM start")
     else if (key.length <= 4 || key.endsWith(".")) Some(s"invalid key '$key'")

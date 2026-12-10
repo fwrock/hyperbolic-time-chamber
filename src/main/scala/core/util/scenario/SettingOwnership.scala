@@ -8,7 +8,7 @@ import com.typesafe.config.{Config, ConfigFactory, ConfigValueType}
 
 import scala.jdk.CollectionConverters.*
 
-/** Closed ownership rules for the versioned input format; legacy overrides retain their contract. */
+/** Ownership rules for the current model, execution and deployment inputs. */
 object SettingOwnership {
   enum Scope {
     case Model, Observation, Execution, Infrastructure, Canonical

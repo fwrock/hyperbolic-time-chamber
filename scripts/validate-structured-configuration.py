@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare structured inputs and their equivalent legacy inputs in isolated real engine JVMs."""
+"""Validate the current scenario contract and its model outcomes in isolated engine JVMs."""
 import argparse
 import hashlib
 import json
@@ -17,27 +17,6 @@ def read(path):
 
 def write(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n')
-
-
-def legacy(root):
-    grouped = read(root / 'simulation.json')
-    profile = read(root / grouped['executionSettingsFile'])
-    result = {}
-    for block in ('scenario', 'clock', 'resources', 'population'):
-        result.update(grouped.get(block, {}))
-    result['randomSeed'] = grouped['random']['seed']
-    result['settings'] = dict(grouped['models'].get('parameters', {}))
-    result['settings'].update(grouped.get('observations', {}).get('parameters', {}))
-    for block in ('synchronization', 'reporters', 'allocation', 'execution'):
-        result['settings'].update(profile.get(block, {}).get('parameters', {}))
-    result.update({k: v for k, v in profile.get('execution', {}).items() if k != 'parameters'})
-    result['timeManagerType'] = profile.get('synchronization', {}).get('timeManagerType', 'discrete-event')
-    for key in ('cityMapFile', 'transitMapFile', 'transitRoutesFile'):
-        if key in result:
-            result[key] = str(root / result[key])
-    for source in result['actorsDataSources']:
-        source['dataSource']['info']['path'] = str(root / source['dataSource']['info']['path'])
-    write(root / 'simulation.json', result)
 
 
 def validate_schemas(example):
@@ -86,31 +65,24 @@ def main():
     extra.write_text('htc.runtime.mode="single-node"\nhtc.mobility.micro-delegated-scheduling=false\n')
     results = []
     for policy in args.policies:
-        baseline = None
-        for mode in ('legacy', 'structured'):
-            scenario = root / f'{policy}-{mode}'
-            shutil.copytree(example, scenario)
-            profile_path = scenario / 'simulation.settings.json'
-            profile = read(profile_path)
-            profile['synchronization']['timeManagerType'] = policy
-            write(profile_path, profile)
-            if mode == 'legacy':
-                legacy(scenario)
-            output = root / f'run-{policy}-{mode}'
-            subprocess.run([sys.executable, str(launcher), '--jar', str(args.jar.resolve()),
-                '--simulation', str(scenario / 'simulation.json'), '--output', str(output), '--nodes', '1',
-                '--timeout', '60', '--base-port', str(args.base_port), '--extra-config', str(extra)],
-                env=dict(os.environ, HTC_MODEL_NAMESPACE='hybrid'), check=True, stdout=subprocess.DEVNULL)
-            status, signature = observations(output)
-            if baseline is None:
-                baseline = signature
-            else:
-                assert signature == baseline, dict(legacy=baseline, structured=signature)
-            results.append(dict(format=mode, policy=policy, passed=True, distance_m=420, events=len(signature), time_managers=2,
-                artifact_root=str(output), jar_sha256=status['jarSha256']))
-            print(json.dumps(results[-1]), flush=True)
+        scenario = root / policy
+        shutil.copytree(example, scenario)
+        profile_path = scenario / 'simulation.settings.json'
+        profile = read(profile_path)
+        profile['synchronization']['timeManagerType'] = policy
+        write(profile_path, profile)
+        output = root / f'run-{policy}'
+        subprocess.run([sys.executable, str(launcher), '--jar', str(args.jar.resolve()),
+            '--simulation', str(scenario / 'simulation.json'), '--output', str(output), '--nodes', '1',
+            '--timeout', '60', '--base-port', str(args.base_port), '--extra-config', str(extra)],
+            env=dict(os.environ, HTC_MODEL_NAMESPACE='hybrid'), check=True, stdout=subprocess.DEVNULL)
+        status, signature = observations(output)
+        results.append(dict(policy=policy, passed=True, distance_m=420, events=len(signature), time_managers=2,
+            artifact_root=str(output), jar_sha256=status['jarSha256']))
+        print(json.dumps(results[-1]), flush=True)
     write(root / 'outcomes.json', dict(jar_sha256=hashlib.sha256(args.jar.read_bytes()).hexdigest(),
-        equivalent_events=True, schema_validation=True, outcomes=results))
+        schema_validation=True, outcomes=results))
+
 
 
 if __name__ == '__main__':

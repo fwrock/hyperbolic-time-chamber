@@ -295,7 +295,8 @@ class Link(
     pendingAdmissionFn = (id,shard,seq,data) => disruptionHandler.beforeEntry(
       ActorInteractionEvent(tick=currentTick,lamportTick=currentTick,actorRefId=id,shardRefId=shard,
         actorPathRef="",actorClassType=shard,data=data,resourceId="",seq=seq),data),
-    onMicroAdmittedFn            = (id, data, seq) => microSchedulingHandler.admit(id, data, seq)
+    onMicroAdmittedFn            = (id, data, seq) => microSchedulingHandler.admit(id, data, seq),
+    bicycleSpeedFn = () => model.mobility.util.MesoTrafficConfig.bicycleSpeedMps(context.system)
   )
 
   private lazy val mesoCapacityHandler = new model.mobility.support.link.LinkMesoCapacityHandler(

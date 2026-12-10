@@ -1,6 +1,6 @@
 {
   "$schema": "schemas/simulation.settings.schema.json",
-  "format": "htc.simulation-settings.v1",
+  "format": "htc.simulation-settings",
   "synchronization": {
     "timeManagerType": "discrete-event",
     "parameters": {

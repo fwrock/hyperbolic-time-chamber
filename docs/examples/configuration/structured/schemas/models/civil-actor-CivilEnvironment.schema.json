@@ -1,0 +1,14 @@
+{
+  "$id": "htc:model/civil/entity/environment",
+  "properties": {
+    "legitimacy": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "x-htc-runtime-editable": true
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,168 @@
+{
+  "$id": "htc:model/mobility/parameters",
+  "properties": {
+    "htc.person.truncate-schedule-beyond-duration": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.routing.link-cost.publish-interval": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.meso.carry-rounding": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.routing.link-cost.incident-weight": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.routing.link-cost.cache-ttl": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.mobility.mode-choice.private-cost-model": {
+      "x-htc-runtime-editable": false,
+      "x-htc-scope": "model",
+      "enum": [
+        "shared-dynamic",
+        "car-dynamic-bicycle-static"
+      ],
+      "type": "string",
+      "x-htc-apply-phase": "preparation"
+    },
+    "htc.routing.ch.rebuild-scheduled-ticks": {
+      "type": "array",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.routing.link-cost.congestion-weight": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.meso.immediate-node-transfer": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "plugins": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "htc.mobility.meso.bicycle-speed-mps": {
+      "x-htc-runtime-editable": true,
+      "x-htc-scope": "model",
+      "exclusiveMinimum": 0,
+      "type": "number",
+      "x-htc-apply-phase": "preparation"
+    },
+    "htc.routing.link-cost.incident-multiplier": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.routing.link-cost.speed-reduction-threshold": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.mobility.meso.entry-density": {
+      "x-htc-runtime-editable": false,
+      "x-htc-scope": "model",
+      "enum": [
+        "inclusive",
+        "existing-vehicles"
+      ],
+      "type": "string",
+      "x-htc-apply-phase": "preparation"
+    },
+    "htc.routing.ch.rebuild-block-threshold-factor": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.routing.use-dynamic-weights": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "modeChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "includedModes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "car",
+              "bicycle",
+              "motorcycle",
+              "bus",
+              "subway",
+              "walk"
+            ]
+          }
+        }
+      }
+    },
+    "htc.mobility.load-policy.transit-trip-policy": {
+      "x-htc-runtime-editable": false,
+      "x-htc-scope": "model",
+      "enum": [
+        "reject",
+        "walk"
+      ],
+      "type": "string",
+      "x-htc-apply-phase": "preparation"
+    },
+    "htc.routing.cache-strategy": {
+      "x-htc-runtime-editable": false,
+      "x-htc-scope": "model",
+      "enum": [
+        "kafka",
+        "inmemory",
+        "accounted",
+        "disabled"
+      ],
+      "type": "string",
+      "x-htc-apply-phase": "preparation"
+    },
+    "htc.mobility.enable-pedestrian-routing": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -16,7 +16,7 @@ import core.runtime.conservative.*
 import com.typesafe.config.ConfigFactory
 import io.prometheus.client.CollectorRegistry
 import org.apache.pekko.actor.{ Actor, ActorIdentity, ActorRef, ActorSystem, Identify as ActorIdentify, Props }
-import core.runtime.conservative.partition.PartitionCohort
+import core.runtime.conservative.partition.{PartitionCohort, WakeStored}
 import org.apache.pekko.testkit.TestProbe
 import org.htc.protobuf.core.entity.event.control.execution.{ StartSimulationTimeEvent, StopSimulationEvent }
 import org.htc.protobuf.core.entity.event.control.load.InitializeEntityAckEvent
@@ -33,6 +33,8 @@ private object NodeLocalFixtures {
   case class Receipt(id: Long, tick: Long, owner: String)
   case class Held(source: ActorRef, target: Long, delivery: DirectExecute)
   case class PublishCohort(target: ActorRef, epoch: String)
+  case class HeldStorage(source: ActorRef, receipt: WakeStored)
+  case class ReleaseStorage(receipt: WakeStored)
 }
 
 class NodeLocalTimeManagerSpec extends AnyFlatSpec with Matchers with BeforeAndAfterAll {
@@ -83,6 +85,50 @@ class NodeLocalTimeManagerSpec extends AnyFlatSpec with Matchers with BeforeAndA
     coordinator.send(node, ConservativeMembership("current-cohort", Vector(node, peer)))
     coordinator.expectMsgType[RuntimeFailure].reason should include("wrong node-local epoch")
     system.stop(node); system.stop(peer)
+  }
+
+  it should "accept a tick grant while an early foreign callback awaits future wake storage" in {
+    val coordinator = TestProbe(); val manager = TestProbe(); val observer = TestProbe(); val storage = TestProbe()
+    val peer = system.actorOf(Props(new CohortPeer(observer.ref)))
+    val node = system.actorOf(Props(new NodeLocalTimeManager(100L, manager.ref, coordinator.ref, 1) {
+      override def handleEvent: Receive = {
+        case receipt: WakeStored => storage.ref ! HeldStorage(sender(), receipt)
+        case ReleaseStorage(receipt) => super.handleEvent(receipt)
+        case event => super.handleEvent(event)
+      }
+    }))
+    val lp = TestProbe()
+    try {
+      coordinator.expectMsg(JoinRuntimeManager(node))
+      coordinator.expectMsgType[core.entity.event.control.execution.TimeManagerRegisterEvent]
+      coordinator.send(node, ConservativeMembership("early-callback", Vector(node, peer)))
+      peer ! PublishCohort(node, "early-callback")
+      observer.expectMsg("cohort-delivered")
+      val lookup = TestProbe()
+      system.actorSelection(peer.path / "partition-0").tell(ActorIdentify("accounting-owner"), lookup.ref)
+      val foreignOwner = lookup.expectMsgType[ActorIdentity].ref.get
+      val id = (1L to 100L).find(i => Math.floorMod(LogicalProcessId("example.EarlyChild", i).hashCode(), 2) == 0).get
+      val identity = org.htc.protobuf.core.entity.actor.Identify(id = id, classType = "example.EarlyChild")
+      val target = LogicalProcessId(identity.classType, id)
+      coordinator.send(node, RegisterConservativeProcess("early-callback", coordinator.ref,
+        JoinRuntime(identity, lp.ref, None, incarnation = "child-incarnation")))
+      lp.expectMsgType[RuntimeJoined]
+      coordinator.send(node, CollectConservativeReady(1L))
+      coordinator.expectMsgType[ConservativeReady].next shouldBe None
+      val source = LogicalProcessId("example.Root", 900L)
+      val work = DirectWork(DirectWorkId(source, "root-incarnation", 2L),
+        Some(DirectWorkId(source, "root-incarnation", 1L)), target, 10L)
+      lp.send(node, DirectProcessed("early-callback", foreignOwner, DirectWorkCompletion(work, Vector.empty),
+        Vector(org.htc.protobuf.core.entity.event.communication.ScheduleEvent(15L, identify = Some(identity))),
+        Vector.empty, None, 0, false))
+      val held = storage.expectMsgType[HeldStorage]
+      coordinator.send(node, ExecuteConservativeBatch(2L, 10L, 0L))
+      coordinator.expectNoMessage(150.millis)
+      node.tell(ReleaseStorage(held.receipt), held.source)
+      coordinator.expectMsg(ConservativeBatchComplete(2L))
+      coordinator.send(node, CollectConservativeReady(3L))
+      coordinator.expectMsgType[ConservativeReady].next.map(_.tick) shouldBe Some(15L)
+    } finally { system.stop(node); system.stop(peer) }
   }
 
   private class Global(manager: ActorRef, reporter: ActorRef)

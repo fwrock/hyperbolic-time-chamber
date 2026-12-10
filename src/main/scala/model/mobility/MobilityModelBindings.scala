@@ -17,6 +17,9 @@ import scala.concurrent.{ ExecutionContext, Future }
 object MobilityModelBindings extends ModelBindings {
   val namespace = "mobility"
 
+  override lazy val modelModules = model.configuration.BuiltinModelModules.forRuntime(
+    resource => model.mobility.util.CityMapUtil.prepareGlobalResource(resource.path))
+
   override val actorClassAliases: Map[String, String] =
     Map(model.civil.CivilActorClasses.CivilianAlias -> model.civil.CivilActorClasses.civilian(namespace),
       model.civil.CivilActorClasses.PoliceAlias -> model.civil.CivilActorClasses.police(namespace))

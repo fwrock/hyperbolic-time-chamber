@@ -1,0 +1,257 @@
+{
+  "$id": "htc:model/civil/parameters",
+  "properties": {
+    "htc.civil.epstein.hardship": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.epstein.seed": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.action-end-tick": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.patrol-retry-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.action-interval-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.minimum-jail-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.detention.activity-clock": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.participation-duration-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.evaluation-end-tick": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.environment-creation-type": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.enabled": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.environment-id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.environment-creation-type": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.require-same-node": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.detention.release-policy": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.patrol-nodes": {
+      "type": "array",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.enabled": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.resume-policy": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.seed": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.behavior": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.epstein.risk-aversion": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.vision": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.action-start-tick": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.keep-alive-after-plan": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.detention.enabled": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.evaluation-start-tick": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.detention.maximum-duration-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.epstein.threshold": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.arrest-probability": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.environment-id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.epstein.arrest-scale": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.keep-alive-after-plan": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.participation-tick": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.target-selection": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.destination-node-id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.evaluation-interval-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.maximum-jail-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.epstein.risk-formula": {
+      "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.police.patrol-dwell-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,38 @@
+{
+  "format": "htc.model-catalog",
+  "models": [
+    {
+      "entities": {},
+      "bindings": {},
+      "multipleInstances": false,
+      "resources": {
+        "roadNetwork": [
+          "road-network"
+        ]
+      },
+      "parameters": "mobility.parameters.schema.json",
+      "namespace": "mobility"
+    },
+    {
+      "entities": {
+        "civil.actor.CivilEnvironment": "civil-actor-CivilEnvironment.schema.json"
+      },
+      "bindings": {},
+      "multipleInstances": false,
+      "resources": {},
+      "parameters": "civil.parameters.schema.json",
+      "namespace": "civil"
+    },
+    {
+      "entities": {},
+      "bindings": {
+        "civil": "civil",
+        "mobility": "mobility"
+      },
+      "multipleInstances": false,
+      "resources": {},
+      "parameters": "civil-mobility.parameters.schema.json",
+      "namespace": "civil-mobility"
+    }
+  ]
+}

@@ -31,6 +31,9 @@ private case class DelegState(startTick: Long = 0L, active: Boolean = false)
 private case class DelegObserved(id: Long, tick: Long)
 private case class HeldDelegatedInput(receiver: ActorRef, source: ActorRef, event: DelegatedSchedules)
 private case class ReleaseDelegatedInput(event: DelegatedSchedules)
+private case class HeldConservativeBatch(receiver: ActorRef, source: ActorRef, event: ExecuteConservativeBatch)
+private case class ReleaseConservativeBatch(event: ExecuteConservativeBatch)
+private case object ConservativeBatchReleased
 
 /** A delegate that lives on a different time manager than the LP it wakes. */
 class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with BeforeAndAfterAll {
@@ -85,17 +88,20 @@ class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with B
     override def actInteractWith(event: ActorInteractionEvent): Unit = ()
   }
 
-  private class Delegate(props: Properties) extends SimulationBaseActor[DelegState](props) with Routed {
+  private class Delegate(props: Properties, terminal: Boolean = false) extends SimulationBaseActor[DelegState](props) with Routed {
     override protected def actSpontaneous(event: SpontaneousEvent): Unit = onFinishSpontaneous(None)
     override def actInteractWith(event: ActorInteractionEvent): Unit = event.data match {
-      case (wake: DelegatedWake, delay: Long) => scheduleDelegated(wake, currentTick + delay)
+      case (wake: DelegatedWake, delay: Long) =>
+        scheduleDelegated(wake, currentTick + delay)
+        if (terminal) selfDestruct()
       case other                              => throw new IllegalArgumentException(s"unexpected payload: $other")
     }
   }
 
   private var run = 0
 
-  private def exercise(waiters: Int, delay: Long, delayedStorage: Option[TestProbe] = None): Unit = {
+  private def exercise(waiters: Int, delay: Long, delayedStorage: Option[TestProbe] = None,
+    delayedBatch: Option[TestProbe] = None, terminalDelegate: Boolean = false): Unit = {
     run += 1
     val manager = TestProbe(); val reporter = TestProbe(); val observer = TestProbe(); val creator = TestProbe()
     val global = system.actorOf(Props(new Global(manager.ref, reporter.ref)), s"deleg-global-$run")
@@ -107,6 +113,11 @@ class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with B
             override protected def onReadyReported(round: Long): Unit =
               if (holding) delayedStorage.foreach(_.ref ! s"frontier-before-storage:$round")
             override def handleEvent: Receive = {
+              case event: ExecuteConservativeBatch if index == 0 && event.tick == 10L && delayedBatch.nonEmpty =>
+                delayedBatch.get.ref ! HeldConservativeBatch(self, sender(), event)
+              case ReleaseConservativeBatch(event) =>
+                super.handleEvent(event)
+                delayedBatch.get.ref ! ConservativeBatchReleased
               case event: DelegatedSchedules if delayedStorage.nonEmpty =>
                 holding = true
                 delayedStorage.get.ref ! HeldDelegatedInput(self, sender(), event)
@@ -149,7 +160,9 @@ class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with B
       actor
     }
 
-    create(delegateId, active = false, props => new Delegate(props))
+    val delegate = create(delegateId, active = false, props => new Delegate(props, terminalDelegate))
+    val retirement = TestProbe()
+    if (terminalDelegate) retirement.watch(delegate)
     waiterIds.foreach(id => create(id, active = true, props => new Waiter(props, delegateId, observer.ref, delay)))
     val batchesBefore = SchedulingMetrics.delegatedBatch.get()
     global ! StartSimulationTimeEvent(startTick = 0L)
@@ -161,6 +174,12 @@ class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with B
     delayedStorage.foreach { gate =>
       val held = gate.expectMsgType[HeldDelegatedInput](5.seconds)
       gate.expectNoMessage(150.millis)
+      delayedBatch.foreach { grants =>
+        val grant = grants.expectMsgType[HeldConservativeBatch](5.seconds)
+        grant.receiver.tell(ReleaseConservativeBatch(grant.event), grant.source)
+        grants.expectMsg(ConservativeBatchReleased)
+        if (terminalDelegate) retirement.expectNoMessage(150.millis)
+      }
       held.receiver.tell(ReleaseDelegatedInput(held.event), held.source)
     }
     observer.receiveN(waiters, 10.seconds).toSet shouldBe second.toSet
@@ -186,5 +205,14 @@ class DelegatedSchedulingCrossOwnerSpec extends AnyFlatSpec with Matchers with B
 
   it should "keep the accounting owner open until a remote delegated wake is actually stored" in {
     exercise(waiters = 1, delay = 5L, delayedStorage = Some(TestProbe()))
+  }
+
+  it should "accept a delegated effect that precedes the local batch grant" in {
+    exercise(waiters = 1, delay = 5L, delayedStorage = Some(TestProbe()), delayedBatch = Some(TestProbe()))
+  }
+
+  it should "retire an early terminal callback only after its global cut closes" in {
+    exercise(waiters = 1, delay = 5L, delayedStorage = Some(TestProbe()),
+      delayedBatch = Some(TestProbe()), terminalDelegate = true)
   }
 }

@@ -4,13 +4,19 @@ import org.apache.pekko.actor.ActorRef
 
 /** Definitions contain small JSON documents, never the contents of external datasets. */
 final case class ChangeModel(id: String, namespaces: Vector[String], parameters: String,
-  schema: String, entities: Map[String, String] = Map.empty)
+  schema: String, entities: Map[String, String] = Map.empty,
+  resources: Map[String, org.interscity.htc.core.modelbinding.GlobalResource] = Map.empty,
+  bindings: Map[String, String] = Map.empty)
 final case class EntityTarget(classType: String, entityId: String)
 final case class ChangeRequest(runId: String, id: String, modelId: String, patch: String,
   entity: Option[EntityTarget] = None, atTick: Option[Long] = None) extends ChangeWire
 
 sealed trait ChangeWire
 object ChangeWire {
+  final case class Pending(id: String, runId: String) extends ChangeWire
+  final case class Submit(request: ChangeRequest) extends ChangeWire
+  final case class GetStatus(runId: String, id: String) extends ChangeWire
+  final case class Unknown(runId: String, id: String) extends ChangeWire
   final case class Accepted(id: String, atTick: Option[Long], runId: String) extends ChangeWire
   final case class Applied(id: String, revision: Long, atTick: Option[Long], runId: String) extends ChangeWire
   final case class Rejected(id: String, reason: String, runId: String) extends ChangeWire

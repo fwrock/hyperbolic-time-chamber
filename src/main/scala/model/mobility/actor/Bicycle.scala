@@ -209,7 +209,8 @@ class Bicycle(
     logDebugFn               = msg => logDebug(msg),
     isTimeWarpFn             = () => requiresReplyCorrelation,
     isAwaitingReplyFn        = (key, kind, seq) => isAwaitingReply(key, kind, seq),
-    consumeAwaitedReplyFn    = key => consumeAwaitedReply(key)
+    consumeAwaitedReplyFn    = key => consumeAwaitedReply(key),
+    bicycleSpeedFn = () => model.mobility.util.MesoTrafficConfig.bicycleSpeedMps(context.system)
   )
 
   private lazy val signalHandler = new BicycleSignalHandler(

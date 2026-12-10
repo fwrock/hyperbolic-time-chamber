@@ -1,0 +1,56 @@
+{
+  "$id": "htc:model/civil-mobility/parameters",
+  "properties": {
+    "htc.civil.road-coupling.retry-rejected-updates": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.road-coupling.begin-tick": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.road-coupling.end-tick": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.road-coupling.activation-delay-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.road-coupling.rules": {
+      "type": "array",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.road-coupling.enabled": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.road-coupling.interval-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.road-coupling.lease-ticks": {
+      "type": "number",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

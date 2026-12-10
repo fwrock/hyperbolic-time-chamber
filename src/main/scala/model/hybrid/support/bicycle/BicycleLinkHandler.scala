@@ -23,7 +23,8 @@ class BicycleLinkHandler(
   // this Time Warp wiring keep compiling unchanged -- same pattern as CarSignalHandler/CarLinkHandler.
   isTimeWarpFn: () => Boolean = () => false,
   isAwaitingReplyFn: (String, String, Long) => Boolean = (_, _, _) => false,
-  consumeAwaitedReplyFn: String => Unit = _ => ()
+  consumeAwaitedReplyFn: String => Unit = _ => (),
+  bicycleSpeedFn: () => Double = () => model.hybrid.util.MesoTrafficConfig.bicycleSpeedMps
 ) {
 
   private def enterLinkAwaitKey(linkId: Long): String = model.hybrid.actor.Movable.enterLinkAwaitKey(linkId)
@@ -31,7 +32,7 @@ class BicycleLinkHandler(
 
   def handleEnterLink(linkId: Long, data: LinkInfoData, state: BicycleState): Unit = {
     consumeAwaitedReplyFn(enterLinkAwaitKey(linkId))
-    val bicycleSpeed = model.hybrid.util.MesoTrafficConfig.bicycleSpeedMps
+    val bicycleSpeed = bicycleSpeedFn()
     val time         = data.linkLength / bicycleSpeed
     state.mesoBoundarySpeedMps = bicycleSpeed
     state.status = Moving

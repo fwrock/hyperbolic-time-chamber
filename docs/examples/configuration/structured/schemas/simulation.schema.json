@@ -1,6 +1,6 @@
 {
   "x-htc-runtime-editable": false,
-  "$id": "htc:configuration/simulation/v2",
+  "$id": "htc:configuration/simulation",
   "properties": {
     "random": {
       "type": "object",
@@ -149,6 +149,62 @@
             "minLength": 1
           }
         },
+        "globalDataSources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "loader": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "dataSource": {
+                "type": "object",
+                "properties": {
+                  "sourceType": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "sqlite"
+                    ]
+                  },
+                  "info": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "path"
+                    ]
+                  }
+                },
+                "required": [
+                  "sourceType",
+                  "info"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "loader",
+              "dataSource"
+            ],
+            "additionalProperties": false
+          }
+        },
         "transitMapFile": {
           "type": "string",
           "minLength": 1
@@ -226,10 +282,6 @@
             ],
             "additionalProperties": false
           }
-        },
-        "cityMapFile": {
-          "type": "string",
-          "minLength": 1
         }
       },
       "required": [
@@ -238,419 +290,48 @@
       "additionalProperties": false
     },
     "models": {
-      "type": "object",
-      "properties": {
-        "namespace": {
-          "type": "string",
-          "enum": [
-            "hybrid",
-            "mobility"
-          ]
-        },
-        "plugins": {
-          "type": "object",
-          "additionalProperties": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "bindings": {
             "type": "object",
             "additionalProperties": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "namespaces": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "resources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "parameters": {
+            "type": "object"
           }
         },
-        "modeChoice": {
-          "type": "object",
-          "properties": {
-            "enabled": {
-              "type": "boolean"
-            },
-            "includedModes": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "car",
-                  "bicycle",
-                  "motorcycle",
-                  "bus",
-                  "subway",
-                  "walk"
-                ]
-              }
-            }
-          },
-          "required": [],
-          "additionalProperties": false
-        },
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "htc.civil.epstein.hardship": {
-              "type": [
-                "number",
-                "null"
-              ],
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.routing.link-cost.publish-interval": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.road-coupling.retry-rejected-updates": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.meso.carry-rounding": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.patrol-retry-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.minimum-jail-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.detention.activity-clock": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.enabled": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.environment-id": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.environment-creation-type": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.require-same-node": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.detention.release-policy": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.patrol-nodes": {
-              "type": "array",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.enabled": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.meso.immediate-node-transfer": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.resume-policy": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.person.truncate-schedule-beyond-duration": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.seed": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.mobility.meso.bicycle-speed-mps": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation",
-              "exclusiveMinimum": 0
-            },
-            "htc.routing.link-cost.incident-multiplier": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.behavior": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.epstein.risk-aversion": {
-              "type": [
-                "number",
-                "null"
-              ],
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.routing.link-cost.incident-weight": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.road-coupling.begin-tick": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.epstein.seed": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.vision": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.action-start-tick": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.keep-alive-after-plan": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.routing.link-cost.speed-reduction-threshold": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.detention.enabled": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.mobility.meso.entry-density": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation",
-              "enum": [
-                "inclusive",
-                "existing-vehicles"
-              ]
-            },
-            "htc.routing.link-cost.cache-ttl": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.road-coupling.end-tick": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.routing.ch.rebuild-block-threshold-factor": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.routing.use-dynamic-weights": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.evaluation-start-tick": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.detention.maximum-duration-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.action-end-tick": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.mobility.mode-choice.private-cost-model": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation",
-              "enum": [
-                "shared-dynamic",
-                "car-dynamic-bicycle-static"
-              ]
-            },
-            "htc.civil.road-coupling.activation-delay-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.routing.ch.rebuild-scheduled-ticks": {
-              "type": "array",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.epstein.threshold": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.arrest-probability": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.environment-id": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.epstein.arrest-scale": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.keep-alive-after-plan": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.participation-tick": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.target-selection": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.destination-node-id": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.evaluation-interval-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.maximum-jail-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.mobility.load-policy.transit-trip-policy": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation",
-              "enum": [
-                "reject",
-                "walk"
-              ]
-            },
-            "htc.civil.police.action-interval-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.road-coupling.rules": {
-              "type": "array",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.road-coupling.enabled": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.epstein.risk-formula": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.police.patrol-dwell-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.participation-duration-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.routing.link-cost.congestion-weight": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.evaluation-end-tick": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.routing.cache-strategy": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation",
-              "enum": [
-                "kafka",
-                "inmemory",
-                "accounted",
-                "disabled"
-              ]
-            },
-            "htc.mobility.enable-pedestrian-routing": {
-              "type": "boolean",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.road-coupling.interval-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.road-coupling.lease-ticks": {
-              "type": "number",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            },
-            "htc.civil.environment-creation-type": {
-              "type": "string",
-              "x-htc-scope": "model",
-              "x-htc-apply-phase": "preparation"
-            }
-          },
-          "required": [],
-          "additionalProperties": false
-        }
-      },
-      "required": [
-        "namespace"
-      ],
-      "additionalProperties": false
+        "required": [
+          "id",
+          "namespaces"
+        ],
+        "additionalProperties": false
+      }
     },
     "executionSettingsFile": {
       "type": "string",
@@ -711,7 +392,7 @@
       "additionalProperties": false
     },
     "format": {
-      "const": "htc.simulation.v2"
+      "const": "htc.simulation"
     }
   },
   "additionalProperties": false,
