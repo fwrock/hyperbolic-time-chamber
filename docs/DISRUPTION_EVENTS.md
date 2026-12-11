@@ -468,6 +468,22 @@ exact JAR hash, final Scala suite result, outcomes and retained artifact paths.
 
 ## Measured outcomes (3.16.1)
 
+`person_trip_started` also carries `origin_node` (the node the person leaves from) and
+`destination_node` (the node of the Activity the trip leads to). Both are optional: they are
+omitted when unknown, notably `destination_node` for a multi-leg trip whose next Activity is not
+yet at the head of the plan. They let live viewers draw an origin–destination line from the
+start of a trip; they are not a route, and carry no per-link detail. For a leg driven in a
+private vehicle the event also carries `vehicle_id` (the vehicle's actor id, the `car_id` of its
+`enter_link` events), so a viewer can follow that vehicle's own link events instead of
+needing a route.
+
+For legs that are not driven in a private vehicle, `leg_destination_node` is where that leg
+ends (the walk's destination, or a transit leg's alighting stop) and a transit leg also carries
+`transit_line`. They are known at the start of the leg, unlike `destination_node`, which is
+absent when the trip's final Activity is not at the head of the plan. Boarding events report
+only passenger counts, not person ids, so a person is not linked to the transit vehicle that
+carries them.
+
 `person_trip_started` now carries `disruption_metrics_version=1`. For a run whose
 trip starts all carry this marker, absent wait/removal events mean measured zero;
 older runs have unavailable outcome measurements.

@@ -122,8 +122,22 @@ class PersonMetricsReporter(
     * @param tripId Trip identifier
     * @param mode Transport mode
     * @param currentTick Current simulation tick
+    * @param originNode Node the person leaves from, when resolvable
+    * @param destinationNode Node of the Activity this trip leads to, when it is visible at the head of the plan
+    * @param legDestinationNode Where this leg ends (walk destination, transit alighting stop); unlike `destinationNode` it is known for every non-vehicle leg
+    * @param transitLine Line of a transit leg
+    * @param vehicleId Private vehicle the person drives on this leg; lets viewers follow that vehicle's own link events
     */
-  def reportTripStarted(tripId: String, mode: String, currentTick: Tick): Unit =
+  def reportTripStarted(
+    tripId: String,
+    mode: String,
+    currentTick: Tick,
+    originNode: Option[Long] = None,
+    destinationNode: Option[Long] = None,
+    vehicleId: Option[Long] = None,
+    legDestinationNode: Option[Long] = None,
+    transitLine: Option[String] = None
+  ): Unit =
     reportFn(
       Map(
         "event_type" -> "trip_started",
@@ -133,7 +147,9 @@ class PersonMetricsReporter(
         "mode" -> mode,
         "departure_time" -> currentTick,
         "tick" -> currentTick
-      ),
+      ) ++ originNode.map("origin_node" -> _) ++ destinationNode.map("destination_node" -> _) ++
+        vehicleId.map("vehicle_id" -> _) ++ legDestinationNode.map("leg_destination_node" -> _) ++
+        transitLine.map("transit_line" -> _),
       "person_trip_started"
     )
 

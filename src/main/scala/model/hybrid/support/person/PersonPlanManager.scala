@@ -167,7 +167,26 @@ class PersonPlanManager(
       val destActivityType = peekNextActivity(next.remaining).map(_.activityType).getOrElse("unknown")
       metricsReporter.recordTripStart(destActivityType, modeLabel(leg.mode))
     }
-    metricsReporter.reportTripStarted(tripId, modeLabel(leg.mode), currentTick)
+    metricsReporter.reportTripStarted(
+      tripId,
+      modeLabel(leg.mode),
+      currentTick,
+      originNode = state.currentPhysicalNodeId,
+      destinationNode = peekNextActivity(next.remaining).map(_.nodeId),
+      vehicleId = leg match {
+        case pv: PrivateVehicleLeg => Some(pv.vehicle.id)
+        case _ => None
+      },
+      legDestinationNode = leg match {
+        case w: WalkLeg => Some(w.destinationNodeId)
+        case t: TransitLeg => Some(t.alightingStop.nodeId)
+        case _ => None
+      },
+      transitLine = leg match {
+        case t: TransitLeg => Some(t.line)
+        case _ => None
+      }
+    )
 
     val origin = physicalNodeIdBefore(state)
     val accumulatedDistance = state.tripExecution match {
