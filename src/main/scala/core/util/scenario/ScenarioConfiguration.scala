@@ -21,7 +21,16 @@ object ScenarioConfiguration {
   def read(path: Path): Simulation =
     decode(Files.readString(path), Some(path.toAbsolutePath.normalize().getParent))
 
-  def decode(content: String, directory: Option[Path] = None): Simulation = {
+  def decodeRequest(content: String): Simulation = {
+    val request = mapper.readTree(content)
+    require(request != null && request.isObject && request.path("simulation").isObject &&
+      request.fieldNames().asScala.forall(Set("simulation", "executionSettings")), "expected a simulation configuration request")
+    val execution = Option(request.get("executionSettings"))
+    require(execution.forall(_.isObject), "executionSettings must be a document")
+    decode(request.get("simulation").toString, executionSettings = execution)
+  }
+
+  def decode(content: String, directory: Option[Path] = None, executionSettings: Option[JsonNode] = None): Simulation = {
     val root = mapper.readTree(content)
     ScenarioContracts.validate(root, ScenarioContracts.simulation, "simulation")
     val bindings = ModelBindings.active
@@ -49,13 +58,16 @@ object ScenarioConfiguration {
     flat.set[JsonNode]("globalDataSources", mapper.readTree(JsonUtil.toJson(sources)))
 
     var executionDirectory = directory
+    require(executionSettings.isEmpty || root.has("executionSettingsFile"), "executionSettings requires executionSettingsFile")
     if (root.has("executionSettingsFile")) {
-      require(directory.nonEmpty, "executionSettingsFile requires a file-based scenario; inline configuration has no scenario directory")
-      val path = resolve(directory.get, root.get("executionSettingsFile").asText())
-      require(Files.isRegularFile(path), s"Execution settings file does not exist: $path")
-      val execution = mapper.readTree(Files.readString(path))
+      val execution = executionSettings.getOrElse {
+        require(directory.nonEmpty, "executionSettingsFile requires a file-based scenario or an executionSettings document")
+        val path = resolve(directory.get, root.get("executionSettingsFile").asText())
+        require(Files.isRegularFile(path), s"Execution settings file does not exist: $path")
+        executionDirectory = Some(path.getParent)
+        mapper.readTree(Files.readString(path))
+      }
       ScenarioContracts.validate(execution, ScenarioContracts.execution, "executionSettings")
-      executionDirectory = Some(path.getParent)
       val supplied = mapper.createObjectNode()
       List("synchronization", "reporters", "allocation", "execution").foreach { group =>
         execution.path(group).path("parameters").fields().asScala.foreach(e => supplied.set[JsonNode](e.getKey, e.getValue))

@@ -45,11 +45,12 @@ class ChangeRoutesHttpSpec extends AnyFlatSpec with Matchers with BeforeAndAfter
     }
   }))
   owner.send(manager, ChangeManager.AttachScheduler(scheduler))
-  private val binding = Await.result(Http().newServerAt("127.0.0.1", 0).bind(org.apache.pekko.http.scaladsl.server.Directives.concat(ChangeRoutes.routes,SettingsRoutes.routes)), 10.seconds)
+  private val binding = Await.result(Http().newServerAt("127.0.0.1", 0).bind(org.apache.pekko.http.scaladsl.server.Directives.concat(ChangeRoutes.routes,SettingsRoutes.routes,SimulationRoutes.routes)), 10.seconds)
   private val base = s"http://127.0.0.1:${binding.localAddress.getPort}/api/v1"
   override def afterAll(): Unit = {
     Await.result(binding.unbind(), 10.seconds); Await.result(system.terminate(), 10.seconds)
     SimulatorSettingsRegistry.installScenario(ConfigFactory.empty())
+    ApiConfigRegistry.clear()
   }
   private def call(method: HttpMethod, path: String, body: String = ""): (Int, String) = {
     val response = Await.result(Http().singleRequest(HttpRequest(method, base + path,
@@ -74,6 +75,19 @@ class ChangeRoutesHttpSpec extends AnyFlatSpec with Matchers with BeforeAndAfter
     snapshotCode shouldBe 200
     mapper.readTree(snapshot).path("runId").asText() shouldBe run
     mapper.readTree(snapshot).path("models").get(0).path("id").asText() shouldBe "transport"
+  }
+  it should "accept a preparation request with the current scenario and execution documents" in {
+    val request = mapper.createObjectNode()
+    val scenario = mapper.readTree(scenarioJson).asInstanceOf[com.fasterxml.jackson.databind.node.ObjectNode]
+    scenario.put("executionSettingsFile", "simulation.settings.json")
+    request.set[com.fasterxml.jackson.databind.JsonNode]("simulation",scenario)
+    request.set[com.fasterxml.jackson.databind.JsonNode]("executionSettings",mapper.readTree("""{
+      "format":"htc.simulation-settings", "synchronization":{"parameters":{"htc.time-manager.total-instances":3}}
+    }"""))
+    call(HttpMethods.PUT,"/simulation/config",request.toString)._1 shouldBe 200
+    ApiConfigRegistry.get.get.executionSettings("htc.time-manager.total-instances") shouldBe 3L
+    call(HttpMethods.PUT,"/simulation/config",scenarioJson)._1 shouldBe 400
+    ApiConfigRegistry.clear()
   }
   it should "apply a validated global change, expose its result, and make the live model reader see it" in {
     call(HttpMethods.POST, "/simulation/changes", body("speed", 7.75))._1 shouldBe 202

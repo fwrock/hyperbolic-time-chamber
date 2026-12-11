@@ -203,6 +203,22 @@ class ScenarioConfigurationSpec extends AnyFlatSpec with Matchers with BeforeAnd
     example.actorsDataSources.foreach(s => Files.isRegularFile(Path.of(s.dataSource.info("path").toString)) shouldBe true)
   }
 
+  it should "prepare the same current documents received together over HTTP" in {
+    val root = mapper.readTree(minimal).asInstanceOf[com.fasterxml.jackson.databind.node.ObjectNode]
+    root.put("executionSettingsFile", "simulation.settings.json")
+    val request = mapper.createObjectNode()
+    request.set[com.fasterxml.jackson.databind.JsonNode]("simulation", root)
+    request.set[com.fasterxml.jackson.databind.JsonNode]("executionSettings", mapper.readTree("""{
+      "format":"htc.simulation-settings", "synchronization":{"parameters":{"htc.time-manager.total-instances":3}}
+    }"""))
+    val simulation = ScenarioConfiguration.decodeRequest(request.toString)
+    simulation.modelInstances.head.id shouldBe "urban"
+    simulation.executionSettings("htc.time-manager.total-instances") shouldBe 3L
+    request.put("extra",true)
+    an[IllegalArgumentException] should be thrownBy ScenarioConfiguration.decodeRequest(request.toString)
+    an[IllegalArgumentException] should be thrownBy ScenarioConfiguration.decodeRequest(minimal)
+  }
+
   it should "reject previous input layouts instead of maintaining compatibility readers" in {
     val flat = """{"name":"old","description":"d","startTick":0,"duration":10,"timeUnit":"seconds","timeStep":1,
       "startRealTime":"2025-01-01T00:00:00.000","cityMapFile":"city.json"}"""

@@ -72,7 +72,7 @@ object SimulationRoutes {
                   entity(as[String]) {
                     body =>
                       try {
-                        val sim = ScenarioConfiguration.decode(body)
+                        val sim = ScenarioConfiguration.decodeRequest(body)
                         ApiConfigRegistry.set(sim)
                         logger.info(s"Simulation config API: scenario '${sim.name}' loaded via PUT")
                         complete(ok(s"""{"status":"ok","name":${jsonString(sim.name)}}"""))

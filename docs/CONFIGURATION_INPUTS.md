@@ -19,10 +19,13 @@ O [exemplo completo](examples/configuration/structured/simulation.json) usa
 `resources.globalDataSources`. O catálogo, os bindings e a preparação nos nós
 estão descritos em [MODELS_CONFIGURATION.md](MODELS_CONFIGURATION.md).
 
-O leitor público é o mesmo para arquivos, PUT de configuração e descoberta de
-cenários pela API. A classe `Simulation` é a representação interna normalizada,
+O leitor público é o mesmo para arquivos e descoberta de cenários pela API.
+O PUT de configuração recebe `{ "simulation": <documento>, "executionSettings":
+<perfil> }`, usando os mesmos documentos do disco. O perfil é opcional quando
+não há `executionSettingsFile`; quando há, seu conteúdo acompanha o pedido.
+Esse envelope é um DTO HTTP, não um formato de arquivo. A classe `Simulation` é a representação interna normalizada,
 usada entre componentes e nós; seu JSON não constitui outro formato público de
-entrada. Entradas planas, wrappers `simulation`, `models` como objeto e tags de
+entrada. Nos arquivos, entradas planas, wrappers `simulation`, `models` como objeto e tags de
 versões anteriores são rejeitados.
 
 ## Organização do cenário

@@ -57,7 +57,7 @@ object ConfigRoutes {
               entity(as[String]) {
                 body =>
                   try {
-                    val simulation = ScenarioConfiguration.decode(body)
+                    val simulation = ScenarioConfiguration.decodeRequest(body)
                     ApiConfigRegistry.set(simulation)
                     logger.info(
                       s"Config API: simulation '${simulation.name}' loaded via PUT /api/v1/config"
