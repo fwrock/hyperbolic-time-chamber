@@ -25,7 +25,7 @@ class SubwayStopBarrierSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
   private implicit val system: ActorSystem = ActorSystem("SubwayStopBarrierSpec",
     ConfigFactory.parseString("pekko.actor.provider=local\npekko.actor.fail-mixed-versions=off").withFallback(ConfigFactory.load()))
   override def afterAll(): Unit = { system.terminate(); () }
-  private class Train extends Subway(Properties(entityId = "1")) {
+  private class Train extends Subway(Properties(entityId = "1", reporters = mutable.Map.empty)) {
     val wakes = mutable.ArrayBuffer.empty[Tick]
     val replies = mutable.ArrayBuffer.empty[AnyRef]
     def prepare(policy: String, occupied: Boolean): Unit = {
@@ -35,6 +35,12 @@ class SubwayStopBarrierSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
       state.movableCurrentPath = Some((19L, 3L))
       currentTimeManagerType = policy
       currentTick = 100L
+    }
+    def admitVisit(allowed: Boolean = true): Unit = {
+      val pending = state.pendingRailVisit.get
+      val response = org.interscity.htc.model.rail.entity.event.data.RailStationVisitResponse(
+        pending.requestId, 0L, allowed, pending.stationId, 1L)
+      actInteractWith(event(pending.stationId, response).copy(actorClassType = "hybrid.actor.SubwayStation"))
     }
     def waits: Set[String] = buildMigrationSnapshot().awaitedReplies.keySet
     def count: Int = state.passengers.size
@@ -60,6 +66,8 @@ class SubwayStopBarrierSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
       val train = TestActorRef(new Train).underlyingActor
       train.prepare(policy, occupied = true)
       train.actSpontaneous(SpontaneousEvent(100L, null))
+      train.waits shouldBe Set("rail-station-visit")
+      train.admitVisit()
       train.expected shouldBe 1
       train.waits shouldBe Set("subway-stop:load", "subway-stop:unload")
       val load = event(17L, SubwayLoadPassengerData(mutable.Seq.empty))
@@ -78,6 +86,8 @@ class SubwayStopBarrierSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
     val train = TestActorRef(new Train).underlyingActor
     train.prepare(TimeManagerTypeEnum.TIME_WARP, occupied = false)
     train.actSpontaneous(SpontaneousEvent(100L, null))
+    train.waits shouldBe Set("rail-station-visit")
+    train.admitVisit()
     train.waits shouldBe Set("subway-stop:load")
     train.wakes shouldBe empty
     train.actInteractWith(event(17L, SubwayLoadPassengerData(mutable.Seq.empty)))
@@ -92,6 +102,7 @@ class SubwayStopBarrierSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
     train.actSpontaneous(SpontaneousEvent(100L, null))
     train.distance shouldBe 1000.0
     train.roundTripState()
+    train.admitVisit()
     train.actInteractWith(event(17L, SubwayLoadPassengerData(
       mutable.Seq(Identify(id = 22L, classType = "hybrid.actor.Person")))))
     val boarding = train.replies.collectFirst {
@@ -101,4 +112,14 @@ class SubwayStopBarrierSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
     train.completeLeave()
     train.distance shouldBe 1000.0
   }
+  it should "pass a closed station's permissions to passengers while preserving the boarding barrier" in {
+    val train = TestActorRef(new Train).underlyingActor
+    train.prepare(TimeManagerTypeEnum.DISCRETE_EVENT, occupied = true)
+    train.actSpontaneous(SpontaneousEvent(100L, null))
+    train.admitVisit(allowed = false)
+    train.replies.collectFirst { case data: model.hybrid.entity.event.data.subway.SubwayRequestUnloadPassengerData => data }
+      .get.alightingAllowed shouldBe false
+    train.waits shouldBe Set("subway-stop:load", "subway-stop:unload")
+  }
+
 }

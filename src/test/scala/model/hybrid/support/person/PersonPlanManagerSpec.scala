@@ -501,4 +501,40 @@ class PersonPlanManagerSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
     choices.head("origin_node_id") shouldBe 1L
     choices.head("destination_node_id") shouldBe 4L
   }
+  "Railway closure recovery" should "reply before replanning and use the next permitted station as the actual origin" in {
+    val leg = TransitLeg(ConcreteMode.Subway, "A", StopRef(101, "hybrid.actor.SubwayStation", 1),
+      StopRef(102, "hybrid.actor.SubwayStation", 3))
+    val manager = newManager(deferDecisions = true)
+    val traveling = TripExecutionState.Traveling(physicalNodeId = 1, tripId = "1:trip:1", legStartTick = 10,
+      ptWait = Some(model.hybrid.entity.state.PTWaitState(10, 1000, 3, "A", boardedVehicleId = Some(16),
+        boardedVehicleClassType = Some("hybrid.actor.Subway"), boardingDistance = Some(1000.0), boardingTick = Some(20))))
+    val state = PersonState(cursor = PlanCursor(List(leg), RemainingQueue(List(Activity("work", 9, AtTick(1000))))),
+      tripExecution = traveling)
+    def request(node: Long, allowed: Boolean, distance: Double) = core.entity.event.ActorInteractionEvent(100, 0, 16,
+      "hybrid.actor.Subway", "16", "hybrid.actor.Subway", data =
+        model.hybrid.entity.event.data.subway.SubwayRequestUnloadPassengerData(node, null, distance, allowed), resourceId = "test")
+    val denied = manager.handlePTUnloadRequest(request(3, false, 1500), 3, ConcreteMode.Subway, state, 100).get
+      .asInstanceOf[PlanStepResult.LegStarted]
+    denied.nextTick shouldBe None
+    val onboard = denied.state.tripExecution.asInstanceOf[TripExecutionState.Traveling]
+    onboard.physicalNodeId shouldBe 1L
+    onboard.ptWait.get.alightingDenied shouldBe true
+    onboard.ptWait.get.boardedVehicleId shouldBe Some(16L)
+    denied.state.completedTrips shouldBe 0
+    sentMessages.last._3 shouldBe model.hybrid.entity.event.data.subway.SubwayUnloadPassengerData(false)
+    reports.count(_._2 == "person_pt_trip_completed") shouldBe 0
+    val restored = JsonUtil.fromJson[PersonState](JsonUtil.toJson(denied.state))
+    val stillOnboard = manager.handlePTUnloadRequest(request(4, false, 1800), 4, ConcreteMode.Subway, restored, 110).get
+      .asInstanceOf[PlanStepResult.LegStarted]
+    stillOnboard.nextTick shouldBe None
+    stillOnboard.state.tripExecution.asInstanceOf[TripExecutionState.Traveling].ptWait.get.boardedVehicleId shouldBe Some(16L)
+    val recovered = manager.handlePTUnloadRequest(request(5, true, 2200), 5, ConcreteMode.Subway, restored, 120).get
+      .asInstanceOf[PlanStepResult.DecisionRequested]
+    sentMessages.last._3 shouldBe model.hybrid.entity.event.data.subway.SubwayUnloadPassengerData(true)
+    recovered.query.originNodeId shouldBe 5L
+    recovered.query.destinationNodeId shouldBe 9L
+    recovered.state.completedTrips shouldBe 0
+    recovered.state.tripExecution.asInstanceOf[TripExecutionState.Traveling].accumulatedDistance shouldBe 1200.0
+  }
+
 }

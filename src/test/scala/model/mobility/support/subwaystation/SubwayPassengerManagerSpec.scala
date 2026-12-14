@@ -118,4 +118,24 @@ class SubwayPassengerManagerSpec extends AnyFlatSpec with Matchers {
     reports.head("subway_id") shouldBe 9L
     replies should have size 1
   }
+  it should "keep the existing queue during closure, refuse new arrivals and still board waiting passengers" in {
+    var state = newState()
+    val sent = mutable.ArrayBuffer.empty[AnyRef]
+    val manager = new SubwayPassengerManager(() => state, () => "101", () => 300L,
+      (_, _) => (), (_, _, data) => sent += data)
+    manager.handleRegisterPassenger(registerEvent(1), "A")
+    val command = org.interscity.htc.model.rail.entity.event.data.SetStationRestriction(
+      org.interscity.htc.model.rail.entity.event.enumeration.RailRestrictionCause.Protest, 1, true)
+    val control = org.interscity.htc.model.rail.support.RailStationControlHandler.applyCommand(state.railControl, command, true, 300)._1
+    state = state.copy(railControl = control)
+    manager.handleRegisterPassenger(registerEvent(1), "A")
+    manager.handleRegisterPassenger(registerEvent(2), "A")
+    state.people("A").map(_.id) shouldBe Seq(1L)
+    sent.collect { case d: org.interscity.htc.model.rail.entity.event.data.RailStationAccessDenied => d }.size shouldBe 1
+    manager.handleSubwayRequestPassenger(registerEvent(9),
+      model.mobility.entity.event.data.subway.SubwayRequestPassengerData("A", 10))
+    state.people("A") shouldBe empty
+    sent.collect { case d: model.mobility.entity.event.data.subway.SubwayLoadPassengerData => d }.head.people.map(_.id) shouldBe Seq(1L)
+  }
+
 }

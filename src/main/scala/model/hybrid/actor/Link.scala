@@ -1,5 +1,12 @@
 package org.interscity.htc
+
 package model.hybrid.actor
+
+import org.interscity.htc.model.rail.entity.event.data.RailPublicationFailure
+import org.interscity.htc.model.rail.entity.event.data.SetLinkProtestCount
+import org.interscity.htc.model.rail.entity.state.model.RailProtestObservation
+import org.interscity.htc.model.rail.support.LinkProtestHandler
+import org.interscity.htc.model.rail.support.RailSharedData
 
 import core.actor.SimulationBaseActor
 import core.actor.manager.loadbalance.migration.MigrationSnapshot
@@ -296,8 +303,28 @@ class Link(
     }
   )
 
+  protected def publishProtestCount(): Unit = state.protest.foreach { observation =>
+    require(getCurrentTimeManagerType != org.interscity.htc.core.enumeration.TimeManagerTypeEnum.TIME_WARP,
+      "shared protest publication currently requires conservative simulation time")
+    require(org.interscity.htc.core.shared.SharedState.enabled(context.system), "link protest counts require shared-state.enabled")
+    RailSharedData.publish(
+      org.interscity.htc.core.shared.SharedState(context.system).current,
+      RailSharedData.protestKey(getEntityId.toLong),
+      RailProtestObservation(observation.count, currentTick),
+      getEntityId, Math.addExact(observation.revision, 1L), currentTick,
+      failure => self ! failure)(using context.dispatcher)
+  }
+
+  override protected def handleEvent: Receive = {
+    case failure: RailPublicationFailure =>
+      logError(s"Shared protest publication failed for ${failure.key}: ${failure.reason}")
+      report(Map("link_id" -> getEntityId, "key" -> failure.key, "reason" -> failure.reason), "rail_shared_publication_failed")
+    case other => super.handleEvent(other)
+  }
+
   override def onInitialize(event: InitializeEvent): Unit = {
     super.onInitialize(event)
+    publishProtestCount()
     disruptionHandler.validate()
     if (state.isMicroMode) microSimHandler.initializeMicroMode()
     if (!model.hybrid.util.AccountedRoutingConfig.enabled) metricsReporter.publishDynamicCost()
@@ -338,6 +365,16 @@ class Link(
 
   override def actInteractWith(event: ActorInteractionEvent): Unit =
     event.data match {
+      case data: SetLinkProtestCount =>
+        val updated = LinkProtestHandler.update(state.protest, event.actorRefId,
+          org.interscity.htc.core.util.str.StringUtil.getModelClassName(event.actorClassType) ==
+            org.interscity.htc.core.util.str.StringUtil.getModelClassName(org.interscity.htc.model.civil.CivilActorClasses.Environment),
+          data, currentTick)
+        if (updated != state.protest) {
+          state = state.copy(protest = updated)
+          publishProtestCount()
+          report(Map("link_id" -> getEntityId, "tick" -> currentTick, "protest_count" -> data.count), "link_protest_count")
+        }
       case update: org.interscity.htc.model.disruption.OwnedDisruptionUpdate =>
         val ack = disruptionHandler.updateOwned(event, update)
         replyInteraction(event, ack, org.interscity.htc.model.disruption.DynamicRoadEventType.OwnedDisruptionAck.toString)

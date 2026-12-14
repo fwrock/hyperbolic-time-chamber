@@ -1,5 +1,8 @@
 package org.interscity.htc
+
 package model.mobility.support.subwaystation
+
+import org.interscity.htc.model.rail.entity.event.data.RailStationAccessDenied
 
 import org.interscity.htc.model.mobility.entity.state.SubwayStationState
 import org.interscity.htc.model.mobility.entity.event.data.subway.{ SubwayLoadPassengerData, SubwayRequestPassengerData }
@@ -21,6 +24,14 @@ class SubwayPassengerManager(
 
   def handleRegisterPassenger(event: ActorInteractionEvent, line: String): Unit = {
     val person = event.toIdentity
+    if (state.people.get(line).exists(_.exists(_.id == person.id))) return
+    if (!state.railControl.accessAllowed) {
+      sendMessageFn(event.actorRefId, event.actorClassType,
+        RailStationAccessDenied(entityIdFn().toLong, line, state.railControl.revision))
+      reportFn(Map("station_id" -> entityIdFn(), "person_id" -> event.actorRefId,
+        "line" -> line, "tick" -> currentTickFn()), "rail_station_access_denied")
+      return
+    }
     state.people.get(line) match {
       case Some(people) =>
         state.people.put(line, people :+ person)

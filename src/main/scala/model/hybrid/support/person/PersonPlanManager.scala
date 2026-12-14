@@ -343,6 +343,12 @@ class PersonPlanManager(
               DecisionRequested(state, ModeDecisionQueryData(physicalNodeId, destinationNodeId, request, ctx),
                 PersonDecisionKind.PTTimeoutReplan)
             else resolved.getOrElse(engine.decide(physicalNodeId, destinationNodeId, request, ctx)) match {
+              case Right(legs) if ptWait.deniedAccessStationId.exists(station => legs.exists {
+                  case leg: TransitLeg => leg.boardingStop.actorId == station
+                  case _ => false
+                }) =>
+                val retry = Math.addExact(currentTick, state.disruptionPolicy.reconsiderAfterTicks)
+                Awaiting(state.copy(tripExecution = t.copy(ptWait = Some(ptWait.copy(timeoutTick = retry)))), retry)
               case Right(legs) =>
                 val previousMode = state.cursor.executed.lastOption.collect {
                   case leg: AtomicLeg => modeLabel(leg.mode)
@@ -609,10 +615,20 @@ class PersonPlanManager(
             s"alightingNodeId=${ptWait.alightingNodeId} requestedNodeId=$nodeId " +
             s"-- no reply-identity check against the request this answers"
         )
-        val isArrival = ptHandler.handlePTUnloadRequest(event, nodeId, mode, ptWait.alightingNodeId,
-          ptWait.boardedVehicleId, ptWait.boardedVehicleClassType)
+        val alightingAllowed = event.data match {
+          case data: model.hybrid.entity.event.data.subway.SubwayRequestUnloadPassengerData => data.alightingAllowed
+          case _ => true
+        }
+        val targetNode = if (mode == ConcreteMode.Subway && ptWait.alightingDenied) nodeId else ptWait.alightingNodeId
+        val isArrival = ptHandler.handlePTUnloadRequest(event, nodeId, mode, targetNode,
+          ptWait.boardedVehicleId, ptWait.boardedVehicleClassType, alightingAllowed)
         if (!isArrival) {
-          None
+          if (!alightingAllowed && targetNode == nodeId && ptWait.boardedVehicleId.contains(event.actorRefId) &&
+              ptWait.boardedVehicleClassType.exists(c => org.interscity.htc.core.util.str.StringUtil.getModelClassName(c) ==
+                org.interscity.htc.core.util.str.StringUtil.getModelClassName(event.actorClassType))) {
+            reportFn(Map("person_id" -> personId, "node_id" -> nodeId, "tick" -> currentTick), "person_rail_alighting_denied")
+            Some(LegStarted(state.copy(tripExecution = t.copy(ptWait = Some(ptWait.copy(alightingDenied = true)))), None))
+          } else None
         } else {
           val travelTime = currentTick - t.legStartTick
           val vehicleDistance = event.data match {
@@ -648,7 +664,14 @@ class PersonPlanManager(
           )
           val updated = state.copy(tripExecution = t.copy(physicalNodeId = nodeId, ptWait = None,
             accumulatedDistance = t.accumulatedDistance + rideDistance.getOrElse(0.0)))
-          Some(step(updated, currentTick))
+          if (mode == ConcreteMode.Subway && ptWait.alightingDenied) {
+            val recovery = updated.copy(tripExecution = t.copy(physicalNodeId = nodeId,
+              accumulatedDistance = t.accumulatedDistance + rideDistance.getOrElse(0.0),
+              ptWait = Some(ptWait.copy(alightingDenied = false, boardedVehicleId = None,
+                boardedVehicleClassType = None, boardingDistance = None, boardingTick = None))))
+            reportFn(Map("person_id" -> personId, "node_id" -> nodeId, "tick" -> currentTick), "person_rail_reconsideration")
+            Some(replanAfterPTTimeout(recovery, currentTick))
+          } else Some(step(updated, currentTick))
         }
       case tripExecution =>
         // #timewarp-trace
@@ -661,7 +684,8 @@ class PersonPlanManager(
             s"this is a consistency-critical reply (see this method's own doc) being silently dropped by a " +
             s"guard a rollback may have reverted since the request was sent"
         )
-        logWarn(s"$personId received PT unload request from ${event.actorRefId} while not waiting on a PT leg — ignoring (already handled)")
+        ptHandler.handlePTUnloadRequest(event, nodeId, mode, nodeId, alightingAllowed = false)
+        logWarn(s"$personId received PT unload request while not waiting on a PT leg; replied without alighting")
         None
     }
 

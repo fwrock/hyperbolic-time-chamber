@@ -1,5 +1,8 @@
 package org.interscity.htc
+
 package model.mobility.actor
+
+import org.interscity.htc.model.rail.entity.event.data.RailStationAccessDenied
 
 import core.actor.SimulationBaseActor
 import core.actor.manager.loadbalance.migration.MigrationSnapshot
@@ -387,6 +390,23 @@ class Person(
             dispatch(result)
         }
 
+      case denied: RailStationAccessDenied =>
+        state.tripExecution match {
+          case t: TripExecutionState.Traveling if t.ptWait.exists(w => w.boardedVehicleId.isEmpty && w.line == denied.line) &&
+              state.cursor.executed.lastOption.exists {
+                case leg: model.mobility.entity.state.plan.TransitLeg => leg.boardingStop.actorId == event.actorRefId
+                case _ => false
+              } && event.actorRefId == denied.stationId &&
+              org.interscity.htc.core.util.str.StringUtil.getModelClassName(event.actorClassType) ==
+                org.interscity.htc.core.util.str.StringUtil.getModelClassName("mobility.actor.SubwayStation") =>
+            val retry = Math.addExact(currentTick, state.disruptionPolicy.reconsiderAfterTicks)
+            state = state.copy(tripExecution = t.copy(ptWait = t.ptWait.map(_.copy(
+              deniedAccessStationId = Some(denied.stationId), timeoutTick = retry))))
+            report(Map("person_id" -> getEntityId, "station_id" -> denied.stationId, "tick" -> currentTick), "person_rail_access_denied")
+            scheduleEvent(retry)
+          case _ => ()
+        }
+
       case d: SubwayRequestUnloadPassengerData =>
         // #timewarp-trace
         core.actor.trace.TimeWarpTrace.trace(
@@ -398,7 +418,13 @@ class Person(
         )
         planManager.handlePTUnloadRequest(event, d.nodeId, ConcreteMode.Subway, state, currentTick).foreach {
           result =>
-            currentPTVehicleRef = None
+            result match {
+              case PlanStepResult.LegStarted(updated, None) if (updated.tripExecution match {
+                case t: TripExecutionState.Traveling => t.ptWait.exists(_.boardedVehicleId.contains(event.actorRefId))
+                case _ => false
+              }) => ()
+              case _ => currentPTVehicleRef = None
+            }
             dispatch(result)
         }
 

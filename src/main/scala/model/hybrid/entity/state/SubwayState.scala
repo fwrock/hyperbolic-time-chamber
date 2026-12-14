@@ -1,5 +1,11 @@
 package org.interscity.htc
+
 package model.hybrid.entity.state
+
+import org.interscity.htc.model.rail.entity.state.model.RailTechnicalSchedule
+import org.interscity.htc.model.rail.entity.state.model.RailVehicleMotion
+
+import org.interscity.htc.model.rail.entity.state.model.RailPendingVisit
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import org.htc.protobuf.core.entity.actor.Identify
@@ -33,7 +39,7 @@ case class SubwayState(
   @JsonDeserialize(keyAs = classOf[java.lang.Long])
   passengers: mutable.Map[Long, Identify] = mutable.Map.empty,
   var currentPathPosition: Int = 0,
-  line: String,
+  var line: String,
   override val actorType: ActorTypeEnum = Subway,
   /** Speed factor applied to the velocity when calculating travel time.
     * Values < 1.0 = conservative (slower); > 1.0 = aggressive (faster).
@@ -42,7 +48,21 @@ case class SubwayState(
   val speedFactor: Double = 1.0,
   var departureTick: Option[Tick] = None,
   var currentLinkLength: Double = 0.0,
-  var linkArrivalCounted: Boolean = false
+  var linkArrivalCounted: Boolean = false,
+  var railVisitSequence: Long = 0L,
+  var pendingRailVisit: Option[RailPendingVisit] = None,
+  var railAlightingAllowed: Boolean = true,
+  var railStationId: Option[Long] = None,
+  var railStationRevision: Long = 0L,
+  @JsonDeserialize(contentAs = classOf[java.lang.Long])
+  railOperatorId: Option[Long] = None,
+  var serviceDirection: String = "",
+  var railTechnicalSchedule: RailTechnicalSchedule = RailTechnicalSchedule(),
+  var railMotion: Option[RailVehicleMotion] = None,
+  @JsonDeserialize(contentAs = classOf[java.lang.Long])
+  var railDwellReadyTick: Option[Long] = None,
+  var railReportedHeld: Option[Boolean] = None,
+  var railNoticeRevision: Long = 0L
 ) extends MovableState(
       startTick = startTick,
       origin = origin,
