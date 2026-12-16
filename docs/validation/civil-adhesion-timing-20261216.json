@@ -1,0 +1,275 @@
+{
+  "format": "htc.validation.civil-adhesion-timing.v1",
+  "verified_at": "2026-12-16T09:48:48.562557+00:00",
+  "scope": {
+    "namespaces": [
+      "hybrid",
+      "mobility"
+    ],
+    "runtime": "single-node",
+    "civil_population_creation": false
+  },
+  "scala": {
+    "tests": 250,
+    "suites": 39,
+    "passed": true,
+    "command": "sbt 'testOnly *Civil*Spec *Lemos*Spec *Har*Spec *ModelCatalogSpec' assembly",
+    "log": "/tmp/htc-civil-timing-final-regression.log",
+    "log_sha256": "6b102916c74863ad6ecbce9e7f24164d4526fac197fd941aa7527abd900ed99c"
+  },
+  "python": {
+    "tests": 100,
+    "passed": true,
+    "command": "PYTHONPATH=htc-locations /tmp/htc-har-review-env/bin/python -m pytest -q htc-locations/tests",
+    "log": "/tmp/htc-civil-timing-python-final.log",
+    "log_sha256": "d102dd1a94dbdcbddc8711a3a14291c57caab253e6daf53aba25fed3fe83f1a3"
+  },
+  "jar": {
+    "path": "/home/dean/workspace/phd/htc-platform/hyperbolic-time-chamber/target/scala-3.3.5/hyperbolic-time-chamber-3.17.3.jar",
+    "sha256": "cb7ddad3dd64cf7028395f1366b8b85a5ff4ce5140266b87fa433b55f90f9d6a"
+  },
+  "native": {
+    "command": "python3 hyperbolic-time-chamber/scripts/validate-civil-adhesion.py --jar hyperbolic-time-chamber/target/scala-3.3.5/hyperbolic-time-chamber-3.17.3.jar --output-root /tmp/htc-civil-adhesion-final-20261216",
+    "artifact_root": "/tmp/htc-civil-adhesion-final-20261216",
+    "outcomes_sha256": "a65ae07611fb3a0042e322c614322ff0d7e3314ea7f35179be07dd251a951c07",
+    "outcomes": [
+      {
+        "passed": true,
+        "returner_transitions": [
+          {
+            "phase": "Outbound",
+            "node_id": 1,
+            "person_id": "900000002",
+            "tick": 4,
+            "previous_phase": "Routine",
+            "social_status": "Active"
+          },
+          {
+            "phase": "Present",
+            "node_id": 2,
+            "person_id": "900000002",
+            "tick": 17,
+            "previous_phase": "Outbound",
+            "social_status": "Active"
+          },
+          {
+            "phase": "Returning",
+            "node_id": 2,
+            "person_id": "900000002",
+            "tick": 53,
+            "previous_phase": "Present",
+            "social_status": "Inactive"
+          },
+          {
+            "phase": "Completed",
+            "node_id": 1,
+            "person_id": "900000002",
+            "tick": 73,
+            "previous_phase": "Returning",
+            "social_status": "Inactive"
+          }
+        ],
+        "captured_transitions": [
+          {
+            "phase": "Outbound",
+            "node_id": 1,
+            "person_id": "900000003",
+            "tick": 6,
+            "previous_phase": "Routine",
+            "social_status": "Active"
+          },
+          {
+            "phase": "Present",
+            "node_id": 2,
+            "person_id": "900000003",
+            "tick": 20,
+            "previous_phase": "Outbound",
+            "social_status": "Active"
+          }
+        ],
+        "violence_activation_tick": 21,
+        "capture_tick": 36,
+        "confirmed_attacks": 2,
+        "item_reappearances": 2,
+        "flock_moves": 30,
+        "retreat_moves": 18,
+        "contagion_cycles": 80,
+        "runtime_cycles": 111,
+        "matched_transfers": 6,
+        "completed_people": 6,
+        "routine_completed_tick": 140,
+        "collision_free_held_snapshots": 32,
+        "returned_officers": 3,
+        "namespace": "hybrid",
+        "timing": {
+          "status": "planned",
+          "desired_arrival_tick": 9,
+          "departure_tick": 4,
+          "estimated_arrival_tick": 9,
+          "origin_node_id": 1,
+          "euclidean_distance_m": 6.0,
+          "estimated_travel_ticks": 5,
+          "civil_config_patch": {
+            "enabled": true,
+            "adhesion": {
+              "kind": "Scheduled"
+            },
+            "participationTick": 4,
+            "destinationNodeId": 2,
+            "eventEndTick": 53,
+            "evaluationStartTick": 0,
+            "evaluationEndTick": 160
+          }
+        },
+        "adhesion_decisions": [
+          {
+            "tick": 4,
+            "policy": "Scheduled",
+            "person_id": "900000002"
+          },
+          {
+            "tick": 6,
+            "policy": "Probability",
+            "person_id": "900000003"
+          }
+        ],
+        "actual_arrival_tick": 17,
+        "absolute_return_tick": 53
+      },
+      {
+        "passed": true,
+        "returner_transitions": [
+          {
+            "phase": "Outbound",
+            "node_id": 1,
+            "person_id": "900000002",
+            "tick": 4,
+            "previous_phase": "Routine",
+            "social_status": "Active"
+          },
+          {
+            "phase": "Present",
+            "node_id": 2,
+            "person_id": "900000002",
+            "tick": 17,
+            "previous_phase": "Outbound",
+            "social_status": "Active"
+          },
+          {
+            "phase": "Returning",
+            "node_id": 2,
+            "person_id": "900000002",
+            "tick": 53,
+            "previous_phase": "Present",
+            "social_status": "Inactive"
+          },
+          {
+            "phase": "Completed",
+            "node_id": 1,
+            "person_id": "900000002",
+            "tick": 73,
+            "previous_phase": "Returning",
+            "social_status": "Inactive"
+          }
+        ],
+        "captured_transitions": [
+          {
+            "phase": "Outbound",
+            "node_id": 1,
+            "person_id": "900000003",
+            "tick": 6,
+            "previous_phase": "Routine",
+            "social_status": "Active"
+          },
+          {
+            "phase": "Present",
+            "node_id": 2,
+            "person_id": "900000003",
+            "tick": 20,
+            "previous_phase": "Outbound",
+            "social_status": "Active"
+          }
+        ],
+        "violence_activation_tick": 21,
+        "capture_tick": 36,
+        "confirmed_attacks": 2,
+        "item_reappearances": 2,
+        "flock_moves": 30,
+        "retreat_moves": 18,
+        "contagion_cycles": 80,
+        "runtime_cycles": 111,
+        "matched_transfers": 6,
+        "completed_people": 6,
+        "routine_completed_tick": 140,
+        "collision_free_held_snapshots": 32,
+        "returned_officers": 3,
+        "namespace": "mobility",
+        "timing": {
+          "status": "planned",
+          "desired_arrival_tick": 9,
+          "departure_tick": 4,
+          "estimated_arrival_tick": 9,
+          "origin_node_id": 1,
+          "euclidean_distance_m": 6.0,
+          "estimated_travel_ticks": 5,
+          "civil_config_patch": {
+            "enabled": true,
+            "adhesion": {
+              "kind": "Scheduled"
+            },
+            "participationTick": 4,
+            "destinationNodeId": 2,
+            "eventEndTick": 53,
+            "evaluationStartTick": 0,
+            "evaluationEndTick": 160
+          }
+        },
+        "adhesion_decisions": [
+          {
+            "tick": 4,
+            "policy": "Scheduled",
+            "person_id": "900000002"
+          },
+          {
+            "tick": 6,
+            "policy": "Probability",
+            "person_id": "900000003"
+          }
+        ],
+        "actual_arrival_tick": 17,
+        "absolute_return_tick": 53
+      }
+    ]
+  },
+  "example": {
+    "request": "docs/examples/civil/participation-timing-request.json",
+    "report": "/tmp/htc-civil-timing-example-20261216.json",
+    "report_sha256": "bfe7fb518dbfa845b6c8a425642bed13a83e944514bd2c7cbe07c8bd75002c92"
+  },
+  "source_sha256": {
+    "hyperbolic-time-chamber/src/main/scala/model/civil/entity/state/CivilAdhesionConfig.scala": "462e574ca6c0e66846d2fbe58b205e3e88add61d12fa4c5abcbf06cb68488020",
+    "hyperbolic-time-chamber/src/main/scala/model/civil/entity/state/CivilState.scala": "3ff4558bfbeb199b1add433e85d9b3770f6e96c250c7da1435d332bc661e1b3c",
+    "hyperbolic-time-chamber/src/main/scala/model/civil/support/CivilianHandler.scala": "ed77b139707842c1a2918b23099ae9c83a87129473925f2ad19bc1e7e6925b2d",
+    "hyperbolic-time-chamber/src/main/scala/model/civil/coupling/mobility/hybrid/Civilian.scala": "9f4e4fac3b110da02f1c2d5ce77b2ac66601ac7244ed9020a52a07d8270a3a2b",
+    "hyperbolic-time-chamber/src/main/scala/model/civil/coupling/mobility/mobility/Civilian.scala": "dfab195151c27c8fbd070171f4501ee64a0aefee5ec2aa480e89b39beb6cefb5",
+    "hyperbolic-time-chamber/src/main/scala/core/util/scenario/SettingOwnership.scala": "c13d3b8e70ec712c2de0112e5bac28a1e45aca9836f690f4b2b49f7b7ac6df93",
+    "hyperbolic-time-chamber/src/main/resources/config/scenario-defaults.json": "5770c660192e98e3be22c60ca05c4a37b34498eccc54d08607ed0112bdbbcd32",
+    "hyperbolic-time-chamber/scripts/validate-civil-adhesion.py": "f55f1126a2b31020c560981b0685035fc45d4ef30fde64c03a7673604b58d068",
+    "hyperbolic-time-chamber/scripts/validate-har-integrated.py": "8c42b4feb03554ca1783f03f39315fede2ead564558871119af735b710f1acf8",
+    "htc-locations/htc_locations/civil_timing.py": "7d2ebd653e05412b88d107900e0ce623fdec866df06314b2d885fd72447be184",
+    "htc-locations/tests/test_civil_timing.py": "0a007ffc9aee5bf5797f23a4d912b2d81d6fb56a3dc1af362591fca735818814",
+    "htc-scenarios/scripts/scenario/plan_civil_participation.py": "dc449f02b04076d3634ebdbae3b26ea60972eaa262b74a96fff238a02ec50a9e",
+    "htc-scenarios/scripts/schema/extend_actor_schemas.py": "e3fe61ad025025182baa14fae1176e783bd1dc910245d56acf501b11a80e9838",
+    "htc-scenarios/schemas/actors/Person.schema.json": "640064bd142655a59dd38b15b16b48d36fc16196f6403d37fb9d1f5bdc36e755",
+    "htc-scenarios/schemas/configuration/models/civil.parameters.schema.json": "a1bbfa369bc8610b30ea0ebc5853fe350ff8e689a6d2d0bec2819fda1051421e",
+    "htc-scenarios/schemas/configuration/settings-catalog.json": "2dd8d7d815040f046a61ae8f4294f77062523ba2938cc52312c088c144b7c906"
+  },
+  "limitations": [
+    "Normal timing planner consumes resolved routine windows in metric coordinates; scenario JSON/SQLite extraction and conversion are not implemented.",
+    "Existing-event activity identification/replacement and automatic physical topology derivation remain pending.",
+    "Probability adhesion is an optional urban extension with explicit probability per evaluation, not a rule claimed from HAR.",
+    "Real runs use deterministic normal offset (zero deviation); nonzero normal dispersion and truncation are covered by Python tests and the CLI example.",
+    "Euclidean distance only estimates departure time; actual arrival may differ. No distribution calibration or city-scale performance claim.",
+    "No global live parameter layer or UI implemented. Native runs use one JVM each; no distributed migration validation."
+  ]
+}

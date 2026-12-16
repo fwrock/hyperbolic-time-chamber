@@ -114,12 +114,28 @@ case class LinkState(
   var disruptedTraversals: List[org.interscity.htc.model.disruption.MesoDisruptedTraversal] = Nil,
   var disruptionLastNotifiedTick: Long = -1L,
   var microDisruptionKnowledge: List[org.interscity.htc.model.disruption.MicroDisruptionKnowledge] = Nil,
-  protest: Option[LinkProtestState] = None
+  protest: Option[LinkProtestState] = None,
+  spatial: Option[org.interscity.htc.model.spatial.walking.SpatialLinkState] = None
 ) extends BaseState(
       startTick = startTick,
       reporterType = reporterType,
       scheduleOnTimeManager = scheduleOnTimeManager
     ) {
+  private def sharedSpatial: Boolean = spatial.exists(_.config.road.nonEmpty)
+  require(spatial.forall(_.config.junction.isEmpty), "junction spatial envelopes belong to Node, not connector Link")
+  require(!junctionGeometry.exists(_.atomicTransfer) || (isMicroMode && microEntry.enabled &&
+    math.abs(microTimeStep * microTicksPerGlobalTick - 1.0) < 1e-9 &&
+    !carryMicroRemainder && !downstreamSpillback && lanes == 1),
+    "atomic connectors require one lane and no partial-step handoff")
+  require(spatial.isEmpty || sharedSpatial || (isMesoMode && lanes == 0 && capacity == 0.0 && sidewalk.enabled && mesoCapacity.isEmpty),
+    "physical walking currently requires an exclusive pedestrian MESO link (lanes=0, capacity=0)")
+  require(spatial.isEmpty || sharedSpatial || (registered.size == 0 && vehiclesByLane.valuesIterator.forall(_.isEmpty)),
+    "physical pedestrian links cannot contain vehicular occupancy")
+  require(!sharedSpatial || (lanes == 1 && sidewalk.enabled && junctionGeometry.isEmpty &&
+    !carryMicroRemainder && !downstreamLookahead && !downstreamSpillback &&
+    laneChanging.model == model.LaneChangingModel.Disabled &&
+    (if (isMicroMode) microEntry.enabled && math.abs(microTimeStep * microTicksPerGlobalTick - 1.0) < 1e-9
+     else mesoCapacity.nonEmpty)), "shared spatial roads require one straight lane, queued entry and one-second MICRO intervals or MESO capacity")
   require(mesoCapacity != null && (mesoCapacity.isEmpty || isMesoMode), "separate MESO capacity requires MESO links")
   require(mesoCapacityState != null, "missing MESO capacity state")
   require(sidewalk != null, "sidewalk configuration cannot be null; use enabled=false to disable walking")

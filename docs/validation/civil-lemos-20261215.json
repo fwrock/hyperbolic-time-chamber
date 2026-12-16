@@ -1,0 +1,834 @@
+{
+  "date": "2026-12-15",
+  "scope": "Standalone Lemos2015 legitimacy, activation and confrontation in hybrid and mobility",
+  "tests": {
+    "passed": true,
+    "tests": 358,
+    "suites": 45,
+    "log_sha256": "d88967154f313ae58e5fd60a144deb95d4036df62509ee91c9af36c4b01f687c"
+  },
+  "assembly_passed": true,
+  "real_runs": 16,
+  "outcomes": [
+    {
+      "passed": true,
+      "mode": "Global",
+      "confrontation_ticks": 4,
+      "jail_ticks": 5,
+      "capture_tick": 40,
+      "jail_start_tick": 44,
+      "release_tick": 49,
+      "main_evaluations": 5,
+      "observer_evaluations": 45,
+      "exclusive_populations": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "namespace": "hybrid",
+      "function": "WeightedAverage",
+      "scenario": "hybrid-global-fight",
+      "group": "confrontation",
+      "scenario_sha256": "2126085439b1d47e88eebfcf94898518ec09c6650fdff5efc1a616c8ebb41bdb",
+      "result_sha256": "4ba4660290197633b2694a9d4c7f5c7df729cb1b8d176170939ea0b78efe7c2e",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "5ee7acdefe7a72c7d0f53a17ec10fe07b9daff64b424309ebadb5e2cb7d3ab67",
+        "civil_people.json": "6b6b7467521e5bd9339fedb0c0e9daa94b923595a23a4a858deceb968a979b21",
+        "civil_police.json": "8deb55977daa65a705e04c164aec6779b13fa5d934211f47885dd155791b0c0c"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "Global",
+      "confrontation_ticks": 0,
+      "jail_ticks": 5,
+      "capture_tick": 40,
+      "jail_start_tick": 40,
+      "release_tick": 45,
+      "main_evaluations": 5,
+      "observer_evaluations": 45,
+      "exclusive_populations": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "namespace": "hybrid",
+      "function": "GeometricMean",
+      "scenario": "hybrid-global-immediate",
+      "group": "confrontation",
+      "scenario_sha256": "893c81b3f0183970e7bdb29e9c34b470c4144d811abb436291c11b9727002ae9",
+      "result_sha256": "2db735c48690935056cf31f507235ab64e03461efef155847f4a04c516385375",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "5ee7acdefe7a72c7d0f53a17ec10fe07b9daff64b424309ebadb5e2cb7d3ab67",
+        "civil_people.json": "076b464ceeb21446a93c6b1890f9dfc4019e67a422e95152876a3e5d048ce73f",
+        "civil_police.json": "7edf22f4146445d3b5182a145ebcdbdde02309f7ce1a9f834e2147e3975bfc01"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "Agents",
+      "confrontation_ticks": 4,
+      "jail_ticks": 0,
+      "capture_tick": 40,
+      "jail_start_tick": 44,
+      "release_tick": 44,
+      "main_evaluations": 5,
+      "observer_evaluations": 45,
+      "exclusive_populations": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "namespace": "hybrid",
+      "function": "SystemSupport",
+      "scenario": "hybrid-agents-zero-jail",
+      "group": "confrontation",
+      "scenario_sha256": "af6efacd3ab3dee76e23e2b64f4b50ad5f9b9ab45c6f34d927a3153b830d189a",
+      "result_sha256": "edc04c37dac592e5dbdc0486bec4bac15240aad1aa71ebe34f004fbbe9ec46e5",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "5ee7acdefe7a72c7d0f53a17ec10fe07b9daff64b424309ebadb5e2cb7d3ab67",
+        "civil_people.json": "238cc64dd80e8214bd156f1b516b9f2972194c16451434a2a816f658740e7725",
+        "civil_police.json": "2c5a65dd9320ee24a9d1c25adc7a85e1c271fa261cfadede74d8beb293c0b22d"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "None",
+      "confrontation_ticks": 0,
+      "jail_ticks": 0,
+      "capture_tick": 40,
+      "jail_start_tick": 40,
+      "release_tick": 40,
+      "main_evaluations": 5,
+      "observer_evaluations": 45,
+      "exclusive_populations": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "namespace": "hybrid",
+      "function": "Justification",
+      "scenario": "hybrid-fixed-zero",
+      "group": "confrontation",
+      "scenario_sha256": "1c34ab04d77566c2a15c2a02f3e33d225fc7d6e0661b048513384b8962ce4d45",
+      "result_sha256": "4304a9f306f2b0769e88e4e31e9266cc9e23113164239c702d8d32f760a665cc",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "5ee7acdefe7a72c7d0f53a17ec10fe07b9daff64b424309ebadb5e2cb7d3ab67",
+        "civil_people.json": "8d7816a2404e6d67e4349a8f6ca5dfd0ff0b5e594fa16750c1c0d49ba09d9052",
+        "civil_police.json": "2d062ef9c2dd8f99e0e00ef7f5d9f3a7a7719032fb06f20ed3f05bed9148d22a"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "Global",
+      "confrontation_ticks": 4,
+      "jail_ticks": 5,
+      "capture_tick": 40,
+      "jail_start_tick": 44,
+      "release_tick": 49,
+      "main_evaluations": 5,
+      "observer_evaluations": 45,
+      "exclusive_populations": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "namespace": "mobility",
+      "function": "WeightedAverage",
+      "scenario": "mobility-global-fight",
+      "group": "confrontation",
+      "scenario_sha256": "7e2071f318eeada532b0c7b4f5070d1f8828985eb239b4330a0e250be466c1f0",
+      "result_sha256": "37d595a20a6fdf198dcee3e9592dee4902cd2ad48533517aeb16ed36dbe1d1d7",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "5ee7acdefe7a72c7d0f53a17ec10fe07b9daff64b424309ebadb5e2cb7d3ab67",
+        "civil_people.json": "9550de70cb304f1b6b3eae19f0dacbdc0a95e0ef7de4a61481c76d8f5eabead9",
+        "civil_police.json": "9ee4ac10ef541a72ce044c00a2cd84cbc7b7f66ce467e31aee755517ec7d89d7"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "Global",
+      "confrontation_ticks": 0,
+      "jail_ticks": 5,
+      "capture_tick": 40,
+      "jail_start_tick": 40,
+      "release_tick": 45,
+      "main_evaluations": 5,
+      "observer_evaluations": 45,
+      "exclusive_populations": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "namespace": "mobility",
+      "function": "GeometricMean",
+      "scenario": "mobility-global-immediate",
+      "group": "confrontation",
+      "scenario_sha256": "9a6de718553422ad0d7f3a5826a11221e02084e24588be7eceeebb19a7f4854c",
+      "result_sha256": "6cdaeca113c9e14dc869a703a8f6aa40fe5624f7ea88e15b5edbba1aa9823864",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "5ee7acdefe7a72c7d0f53a17ec10fe07b9daff64b424309ebadb5e2cb7d3ab67",
+        "civil_people.json": "a90661e2ae1f5427724325aa9540b1367fca0b084ad69ed75035016129101dac",
+        "civil_police.json": "5fd8d744551e2f47655519709a0ead87fb22f818460f8bba2100c585c7563e2c"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "Agents",
+      "confrontation_ticks": 4,
+      "jail_ticks": 0,
+      "capture_tick": 40,
+      "jail_start_tick": 44,
+      "release_tick": 44,
+      "main_evaluations": 5,
+      "observer_evaluations": 45,
+      "exclusive_populations": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "namespace": "mobility",
+      "function": "SystemSupport",
+      "scenario": "mobility-agents-zero-jail",
+      "group": "confrontation",
+      "scenario_sha256": "79c6a5fda6687438902cf9ecc9e00a4a9942f1c30748b4c44140854d5ba6bb3d",
+      "result_sha256": "0a905fbb7c3d45490b24f806f5f1826fbe0a5f1a13a4c029ad70379733f4a99c",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "5ee7acdefe7a72c7d0f53a17ec10fe07b9daff64b424309ebadb5e2cb7d3ab67",
+        "civil_people.json": "5515a1febffe222c355fe3f156d4fcb49ce258cd38799b3b05726141a41733e6",
+        "civil_police.json": "6cacb5007856a983d5281d761cc3b736b9472491c08cb438d2788e249eeeb0ad"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "None",
+      "confrontation_ticks": 0,
+      "jail_ticks": 0,
+      "capture_tick": 40,
+      "jail_start_tick": 40,
+      "release_tick": 40,
+      "main_evaluations": 5,
+      "observer_evaluations": 45,
+      "exclusive_populations": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "namespace": "mobility",
+      "function": "Justification",
+      "scenario": "mobility-fixed-zero",
+      "group": "confrontation",
+      "scenario_sha256": "40ed158e380df9987654f5b2c17e0fe42b2b0c40cb563829b7787e1768de2949",
+      "result_sha256": "a871c5eec0c761c84641d5a8d12257d3af2031916e6e8082380efa8a31563065",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "5ee7acdefe7a72c7d0f53a17ec10fe07b9daff64b424309ebadb5e2cb7d3ab67",
+        "civil_people.json": "b99bfc99d98a7f3a7f8c8a40545f0ae1fc15aa21c375b8fd3ac2043354ab8b0f",
+        "civil_police.json": "0451ba1ab6354befa77273432bf40bf83338d2a8b7d30b61fa4a56ebca8e3592"
+      }
+    },
+    {
+      "passed": true,
+      "planned": true,
+      "site_motion": false,
+      "spatial_vision": true,
+      "behavior": "Lemos2015",
+      "site_move_distance_m": 0,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 2,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 15,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 19,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 32,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "routine_completed_tick": 110,
+      "namespace": "hybrid",
+      "group": "lemos-spatial",
+      "scenario_sha256": "7779e4f4a81708158a9a4c90cdf0c8283e9676660b32305ce7b00e50b133198e",
+      "result_sha256": "d927e38605061fd3d1e923a608f5c13155891c486a328743103ab8b432ab8011",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "d02d986f0cc6872e78e22fff04d227767f570e1181f5cc43398ed7c88df347c5",
+        "civil_people.json": "02f7cdd262e794ffb6c30472ef2090ead4e5ca7c5bf9e19611987076206f9ca1",
+        "civil_spatial_police.json": "6c37c0b1ad3b45a0e342c6c6f7dda5d28872f4b3a866f54b0af53da370a2204b"
+      }
+    },
+    {
+      "passed": true,
+      "planned": false,
+      "site_motion": false,
+      "spatial_vision": true,
+      "behavior": "Lemos2015",
+      "site_move_distance_m": 0,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 5,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 18,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 22,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 35,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "routine_completed_tick": 110,
+      "namespace": "hybrid",
+      "group": "lemos-spatial",
+      "scenario_sha256": "c7f165f10c344e47927ef07765e130bd3b6c1615fb981bbce42794d250215220",
+      "result_sha256": "db65f960afb5c03c77b4334581bd42e76df86c8c9eeffcb1bc037a7d446fa388",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "d02d986f0cc6872e78e22fff04d227767f570e1181f5cc43398ed7c88df347c5",
+        "civil_people.json": "53886273ea1a96c9b96dd096f1c278be40fadca2ef564618a99bec176e21d35c",
+        "civil_spatial_police.json": "6c37c0b1ad3b45a0e342c6c6f7dda5d28872f4b3a866f54b0af53da370a2204b"
+      }
+    },
+    {
+      "passed": true,
+      "planned": true,
+      "site_motion": false,
+      "spatial_vision": true,
+      "behavior": "Lemos2015",
+      "site_move_distance_m": 0,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 2,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 15,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 19,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 32,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "routine_completed_tick": 110,
+      "namespace": "mobility",
+      "group": "lemos-spatial",
+      "scenario_sha256": "459f879901dab40e3afcbd30a3118a55159d23dd123211bf9f6d4b27ac666cb9",
+      "result_sha256": "b9e5601232e014e0969a068e713f709b8d49a574dc20b88196e3157cd6e9ed87",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "d02d986f0cc6872e78e22fff04d227767f570e1181f5cc43398ed7c88df347c5",
+        "civil_people.json": "d784ff8496beaf5b7b5824b30adaa79d42e4100a8ce78a03ed31e7208fb0a156",
+        "civil_spatial_police.json": "deeef046080048310dc65a71fbe4e60dcd9ecb3de4324ca4a6c34eb1b7b341d6"
+      }
+    },
+    {
+      "passed": true,
+      "planned": false,
+      "site_motion": false,
+      "spatial_vision": true,
+      "behavior": "Lemos2015",
+      "site_move_distance_m": 0,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 5,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 18,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 22,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 35,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "routine_completed_tick": 110,
+      "namespace": "mobility",
+      "group": "lemos-spatial",
+      "scenario_sha256": "6be999fb9ab377b305ff77ba5969c14de483232f23fd9f9b44a5536203234323",
+      "result_sha256": "5605762fc7a06480e0db6211dbc4bda30f93e0cc841e2ca93079e485599bd69e",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "d02d986f0cc6872e78e22fff04d227767f570e1181f5cc43398ed7c88df347c5",
+        "civil_people.json": "bcae953702320020a2b12426bc8465620c47b52132db86293176cd8c8f1f7b80",
+        "civil_spatial_police.json": "deeef046080048310dc65a71fbe4e60dcd9ecb3de4324ca4a6c34eb1b7b341d6"
+      }
+    },
+    {
+      "passed": true,
+      "planned": true,
+      "site_motion": false,
+      "spatial_vision": true,
+      "behavior": "Epstein",
+      "site_move_distance_m": 0,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 2,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 15,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 19,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 32,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "routine_completed_tick": 110,
+      "namespace": "hybrid",
+      "group": "epstein-regression",
+      "scenario_sha256": "7779e4f4a81708158a9a4c90cdf0c8283e9676660b32305ce7b00e50b133198e",
+      "result_sha256": "26508ddd62bc753c9a5719b8c2058178de5481a6dd820fbb488422161f869bbb",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "d02d986f0cc6872e78e22fff04d227767f570e1181f5cc43398ed7c88df347c5",
+        "civil_people.json": "93d08173bbd8f7131e22effa23911d19348611d4060d4ca49e9106f798699d9a",
+        "civil_spatial_police.json": "6c37c0b1ad3b45a0e342c6c6f7dda5d28872f4b3a866f54b0af53da370a2204b"
+      }
+    },
+    {
+      "passed": true,
+      "planned": false,
+      "site_motion": false,
+      "spatial_vision": true,
+      "behavior": "Epstein",
+      "site_move_distance_m": 0,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 5,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 18,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 22,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 35,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "routine_completed_tick": 110,
+      "namespace": "hybrid",
+      "group": "epstein-regression",
+      "scenario_sha256": "c7f165f10c344e47927ef07765e130bd3b6c1615fb981bbce42794d250215220",
+      "result_sha256": "7f412c689d71e816f9d431294e394c9329f089ef683e615fee8dfea18a1b38be",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "d02d986f0cc6872e78e22fff04d227767f570e1181f5cc43398ed7c88df347c5",
+        "civil_people.json": "68b40f8f7ee7eb3d95c0a0fb4e78134119fff7d0acb3d05a697ca7c253213708",
+        "civil_spatial_police.json": "6c37c0b1ad3b45a0e342c6c6f7dda5d28872f4b3a866f54b0af53da370a2204b"
+      }
+    },
+    {
+      "passed": true,
+      "planned": true,
+      "site_motion": false,
+      "spatial_vision": true,
+      "behavior": "Epstein",
+      "site_move_distance_m": 0,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 2,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 15,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 19,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 32,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "routine_completed_tick": 110,
+      "namespace": "mobility",
+      "group": "epstein-regression",
+      "scenario_sha256": "459f879901dab40e3afcbd30a3118a55159d23dd123211bf9f6d4b27ac666cb9",
+      "result_sha256": "852aa392f8f3a033b363ad27630f9ef2f1bfe9d17bf556cecfe69e9ddd7b6a10",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "d02d986f0cc6872e78e22fff04d227767f570e1181f5cc43398ed7c88df347c5",
+        "civil_people.json": "89530c61dde6bb423e76d52d0cda4007b9825afb63079a75d5b013162cd005b0",
+        "civil_spatial_police.json": "deeef046080048310dc65a71fbe4e60dcd9ecb3de4324ca4a6c34eb1b7b341d6"
+      }
+    },
+    {
+      "passed": true,
+      "planned": false,
+      "site_motion": false,
+      "spatial_vision": true,
+      "behavior": "Epstein",
+      "site_move_distance_m": 0,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 5,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 18,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 22,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 35,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "routine_completed_tick": 110,
+      "namespace": "mobility",
+      "group": "epstein-regression",
+      "scenario_sha256": "6be999fb9ab377b305ff77ba5969c14de483232f23fd9f9b44a5536203234323",
+      "result_sha256": "488232e13609cbb1ba50ffc43c9612fcc456e35a7f06376d1048039138fc32e8",
+      "civil_inputs_sha256": {
+        "civil_environment.json": "d02d986f0cc6872e78e22fff04d227767f570e1181f5cc43398ed7c88df347c5",
+        "civil_people.json": "ed92aa4e9459fe79af5802e63d629e508813a3d83b3d5541fe7f6dfe801ccf15",
+        "civil_spatial_police.json": "deeef046080048310dc65a71fbe4e60dcd9ecb3de4324ca4a6c34eb1b7b341d6"
+      }
+    }
+  ],
+  "limitations": [
+    "Urban custody retains physical occupancy instead of spatial removal/reinsertion.",
+    "J is sampled from an integer closed interval in simulation ticks; J=0 is an instantaneous jail/release transition.",
+    "Global reference population is the registered Lemos civilian cohort, not the future configurable HARLemos participation cohort.",
+    "Execution follows HTC temporal ordering rather than a random sequential permutation of all agents each social cycle.",
+    "Local eligibility retains current stationary-presence rules; HAR state transitions and cooperative capture are not implemented."
+  ],
+  "jar_sha256": "8a89811494c9d50b97c41dc4330fe6ca5ef9fe5990d83eb70b803dee56d6b275"
+}

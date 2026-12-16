@@ -53,7 +53,8 @@ sealed trait ExecutedElement extends PlanElement
 final case class Activity(
   activityType: String,
   nodeId: Long,
-  endTime: EndTimeSpec
+  endTime: EndTimeSpec,
+  eventId: Option[String] = None
 ) extends ExecutedElement
 
 /** A single, already-resolved leg of travel using one concrete mode.
@@ -72,7 +73,8 @@ sealed trait AtomicLeg extends ExecutedElement {
 final case class WalkLeg(
   originNodeId: Long,
   destinationNodeId: Long,
-  precomputedRoute: Option[List[(Long, Long)]] = None
+  precomputedRoute: Option[List[(Long, Long)]] = None,
+  spatial: Option[org.interscity.htc.model.spatial.walking.SpatialWalkRoute] = None
 ) extends AtomicLeg {
   val mode: ConcreteMode = ConcreteMode.Walk
 }

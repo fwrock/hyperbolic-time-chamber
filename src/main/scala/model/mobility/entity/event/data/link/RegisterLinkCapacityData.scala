@@ -10,5 +10,7 @@ case class RegisterLinkCapacityData(
   linkId: Long,
   capacity: Int,
   simulationMode: Option[model.mobility.entity.state.enumeration.SimulationModeEnum] = None,
-  capacityManagedByLink: Boolean = false
+  capacityManagedByLink: Boolean = false,
+  atomicTransfer: Boolean = false,
+  junctionPath: Vector[org.interscity.htc.model.spatial.geometry.Point2] = Vector.empty
 ) extends BaseEventData

@@ -53,10 +53,82 @@ class Person(
       properties = properties
     ) {
 
+  private def spatialWalkReplyKey = "spatial-walk-admission"
+  private def spatialWalkReplyKind = org.interscity.htc.model.spatial.walking.SpatialWalkEventType.SpatialWalkReply.toString
+  private def spatialWalk: Option[org.interscity.htc.model.spatial.walking.SpatialPersonWalk] = state.tripExecution match {
+    case t: TripExecutionState.Traveling => t.spatialWalking
+    case _ => None
+  }
+  private def setSpatialWalk(value: org.interscity.htc.model.spatial.walking.SpatialPersonWalk): Unit =
+    state.tripExecution match {
+      case t: TripExecutionState.Traveling => state = state.copy(tripExecution = t.copy(spatialWalking = Some(value)))
+      case _ => ()
+    }
+  private def requestSpatialWalk(): Unit = spatialWalk.foreach { walk =>
+    if (!walk.started) {
+      setSpatialWalk(walk.copy(retryAt = None))
+      val domain = walk.begin.route.firstDomain
+      requestInteraction(domain.id, s"hybrid.actor.${domain.kind}", walk.begin,
+        org.interscity.htc.model.spatial.walking.SpatialWalkEventType.SpatialWalkCommand.toString,
+        spatialWalkReplyKey, spatialWalkReplyKind)
+    }
+  }
+  private def fromSpatialDomain(event: ActorInteractionEvent, sectionIndex: Int = 0): Boolean = spatialWalk.exists(w =>
+    w.begin.route.sections.lift(sectionIndex).exists(section => event.actorRefId == section.domain.id &&
+      core.util.str.StringUtil.getModelClassName(event.actorClassType) ==
+        core.util.str.StringUtil.getModelClassName(s"hybrid.actor.${section.domain.kind}")))
+
+  protected def perceptionTopology(config: org.interscity.htc.model.spatial.walking.SpatialLinkConfig):
+    org.interscity.htc.model.spatial.SpatialTopology =
+    org.interscity.htc.model.spatial.walking.SpatialTopologyResources.get(core.change.ChangeRuntime(context.system).current, config)
+
+  /** Shared by native people, civilians and police; samples only confirmed physical occupancy. */
+  protected def spatialPerceptionOrigin(held: org.interscity.htc.model.spatial.walking.SpatialActivityHold):
+    org.interscity.htc.model.spatial.geometry.Point2 = held.placement.footprint.pose.position
+  protected final def resumeSpatialWake(): Unit = if (!beginSpatialObservation()) continueObservedWake()
+  protected def automaticSpatialPerception: Boolean = true
+  private def beginSpatialObservation(): Boolean = {
+    if (!automaticSpatialPerception) return false
+    import org.interscity.htc.model.spatial.*
+    if (state.pendingSpatialObservation.nonEmpty) return true
+    (state.spatialVision, state.spatialActivityHold) match {
+      case (Some(config), Some(held)) if currentTick > 0 =>
+        val id = Math.addExact(state.spatialObservationSequence, 1L)
+        state = state.copy(spatialObservationSequence = id)
+        SpatialPerception.prepare(id, currentTick, held.placement.entity, spatialPerceptionOrigin(held),
+          config, perceptionTopology(config.topology)) match {
+          case Left(status) =>
+            recordSpatialObservation(SpatialObservation(id, currentTick - 1, status, held.placement.footprint.pose.position, Vector.empty))
+            false
+          case Right(pending) =>
+            state = state.copy(pendingSpatialObservation = Some(pending))
+            pending.domains.foreach { domain =>
+              requestInteraction(domain.id, s"hybrid.actor.${domain.kind}",
+                SpatialDomainObservationRequest(id, pending.asOfTick, pending.observer, pending.origin,
+                  config.rangeMeters, config.maxEntities, config.topology.topologySha256),
+                SpatialPerception.RequestKind, SpatialPerception.key(id, domain), SpatialPerception.ReplyKind)
+            }
+            true
+        }
+      case _ => false
+    }
+  }
+  private def recordSpatialObservation(observation: org.interscity.htc.model.spatial.SpatialObservation): Unit = {
+    state = state.copy(lastSpatialObservation = Some(observation))
+    report(Map("person_id" -> getEntityId, "tick" -> currentTick, "as_of_tick" -> observation.asOfTick,
+      "status" -> observation.status.toString, "visible_count" -> observation.visible.size), "person_spatial_observation")
+  }
+
+  protected def spatialPerceptionReady: Boolean = state.spatialVision.isEmpty || state.lastSpatialObservation.exists(o =>
+    o.asOfTick == currentTick - 1 && o.status == org.interscity.htc.model.spatial.SpatialObservationStatus.Complete)
+  protected def spatialVisibleEntities: Option[Vector[org.interscity.htc.model.spatial.SpatialEntityRef]] =
+    Option.when(state.spatialVision.nonEmpty && spatialPerceptionReady)(state.lastSpatialObservation.get.visible.map(_.entity))
+
   protected def extensionWakeSuspended: Boolean = false
   protected def beforeMobilityWake(): Option[Tick] = None
   protected def activityWakeTick(departureTick: Tick): Tick = departureTick
   protected def retainAfterPlanFinished(): Option[Tick] = None
+  protected def retainPassiveAfterPlanFinished: Boolean = false
 
   private var currentPTVehicleRef: Option[(Long, String)] = None
   protected def scheduleCompleteReported: Boolean = state != null && state.scheduleCompleteReported
@@ -75,7 +147,10 @@ class Person(
 
   private lazy val metricsReporter = new PersonMetricsReporter(
     personId = getEntityId,
-    reportFn = report,
+    reportFn = (data, label) => {
+      if (label == "person_trip_started" || label == "person_activity_start") reportMirrored(data, label)
+      else report(data, label)
+    },
     logInfo = logInfo
   )
 
@@ -132,6 +207,11 @@ class Person(
 
   override protected def isKnownSupersededReply(event: ActorInteractionEvent): Boolean =
     event.data match {
+      case reply: org.interscity.htc.model.spatial.SpatialDomainObservationReply =>
+        !isAwaitingReply(org.interscity.htc.model.spatial.SpatialPerception.key(reply.observationId, reply.domain),
+          org.interscity.htc.model.spatial.SpatialPerception.ReplyKind, reply.requestSeq)
+      case d: org.interscity.htc.model.spatial.walking.SpatialWalkReply =>
+        !isAwaitingReply(spatialWalkReplyKey, spatialWalkReplyKind, d.requestSeq)
       case d: org.interscity.htc.model.disruption.EntryRoutesReply =>
         !isAwaitingReply(entryRoutingKey(event.actorRefId), "EntryRoutesQuery", d.requestSeq)
       case d: ModeDecisionReplyData =>
@@ -147,7 +227,8 @@ class Person(
     * Activity, so those are allowed.
     */
   override protected def shouldRegisterOnTimeManagerAfterMigration(): Boolean =
-    state != null && state.isSetScheduleOnTimeManager && state.pendingRoutingDecision.isEmpty && (
+    state != null && state.isSetScheduleOnTimeManager && state.pendingRoutingDecision.isEmpty &&
+      state.pendingSpatialObservation.isEmpty && (
       state.tripExecution match {
         case TripExecutionState.Idle => true
         case _: TripExecutionState.Traveling =>
@@ -207,7 +288,7 @@ class Person(
         s
       case Some(duration) =>
         val cutIndex = s.originalPlan.indexWhere {
-          case Activity(_, _, AtTick(t)) => t > duration
+          case Activity(_, _, AtTick(t), _) => t > duration
           case _                         => false
         }
         if (cutIndex < 0) {
@@ -247,6 +328,18 @@ class Person(
       return
     }
 
+    if (spatialWalk.nonEmpty) {
+      val walk = spatialWalk.get
+      if (!walk.started && walk.retryAt.forall(_ <= currentTick)) requestSpatialWalk()
+      onFinishSpontaneous(walk.retryAt.filter(_ > currentTick))
+      return
+    }
+
+    if (beginSpatialObservation()) return
+    continueObservedWake()
+  }
+
+  protected final def continueObservedWake(): Unit = {
     val extensionWake = beforeMobilityWake()
     if (extensionWakeSuspended || extensionWake.nonEmpty) {
       onFinishSpontaneous(if (extensionWakeSuspended) None else extensionWake)
@@ -292,6 +385,50 @@ class Person(
         s"currentPTVehicleRef=$currentPTVehicleRef"
     )
     event.data match {
+      case reply: org.interscity.htc.model.spatial.SpatialDomainObservationReply =>
+        import org.interscity.htc.model.spatial.*
+        state.pendingSpatialObservation.filter(p => reply.observationId == p.id && reply.asOfTick == p.asOfTick &&
+          p.domains.contains(reply.domain) && event.actorRefId == reply.domain.id &&
+          core.util.str.StringUtil.getModelClassName(event.actorClassType) ==
+            core.util.str.StringUtil.getModelClassName(s"hybrid.actor.${reply.domain.kind}") &&
+          matchesAwaitedReply(SpatialPerception.key(p.id, reply.domain), SpatialPerception.ReplyKind, reply.requestSeq)).foreach { pending =>
+          consumeAwaitedReply(SpatialPerception.key(pending.id, reply.domain))
+          val bounded = if (pending.replies.map(_.placements.size).sum.toLong + reply.placements.size > pending.config.maxEntities)
+            reply.copy(status = SpatialObservationStatus.BudgetExceeded, placements = Vector.empty) else reply
+          val next = pending.copy(replies = pending.replies :+ bounded)
+          state = state.copy(pendingSpatialObservation = Some(next))
+          if (next.replies.size == next.domains.size) {
+            recordSpatialObservation(SpatialPerception.finish(next, perceptionTopology(next.config.topology)))
+            state = state.copy(pendingSpatialObservation = None)
+            continueObservedWake()
+          }
+        }
+      case reply: org.interscity.htc.model.spatial.walking.SpatialWalkReply =>
+        if (fromSpatialDomain(event) && spatialWalk.exists(_.generation == reply.generation) &&
+            matchesAwaitedReply(spatialWalkReplyKey, spatialWalkReplyKind, reply.requestSeq)) {
+          consumeAwaitedReply(spatialWalkReplyKey)
+          setSpatialWalk(org.interscity.htc.model.spatial.walking.SpatialPersonWalking.reply(spatialWalk.get, reply))
+          import org.interscity.htc.model.spatial.walking.SpatialWalkStatus
+          reply.status match {
+            case SpatialWalkStatus.Started =>
+              state = state.copy(spatialActivityHold = None)
+              onFinishSpontaneous(None)
+            case SpatialWalkStatus.Occupied => onFinishSpontaneous(reply.retryAt)
+            case SpatialWalkStatus.Completed => dispatch(planManager.completeSpatialWalk(state, reply.distanceMeters, currentTick))
+            case other => dispatch(planManager.failSpatialWalk(state, currentTick, other.toString))
+          }
+        }
+      case update: org.interscity.htc.model.spatial.walking.SpatialWalkUpdate =>
+        if (fromSpatialDomain(event, update.sectionIndex)) spatialWalk.flatMap(w =>
+          org.interscity.htc.model.spatial.walking.SpatialPersonWalking.update(w, update)).foreach { next =>
+          setSpatialWalk(next)
+          if (update.completed) {
+            if (next.begin.route.holdAtDestination)
+              state = state.copy(spatialActivityHold = Some(org.interscity.htc.model.spatial.walking.SpatialActivityHold(
+                next.begin.route.sections.last.domain, next.generation, update.placement)))
+            dispatch(planManager.completeSpatialWalk(state, update.distanceMeters, currentTick))
+          }
+        }
       case d: org.interscity.htc.model.disruption.VehicleEntryDecisionRequest =>
         if (entryDecisionHandler.requested(event, d)) onFinishSpontaneous(None)
       case d: org.interscity.htc.model.disruption.EntryRoutesReply =>
@@ -458,6 +595,7 @@ class Person(
 
     case PlanStepResult.LegStarted(newState, None) =>
       state = newState
+      requestSpatialWalk()
       onFinishSpontaneous(None)
 
     case PlanStepResult.DecisionRequested(newState, query, kind) =>
@@ -491,7 +629,7 @@ class Person(
         }
         planManager.notifyVehiclesScheduleComplete(state)
       }
-      onFinishSpontaneous(retain, destruct = retain.isEmpty)
+      onFinishSpontaneous(retain, destruct = retain.isEmpty && !retainPassiveAfterPlanFinished)
   }
 
   /** Carries the boarding barrier's reply-linkage field (`currentPTVehicleRef`) across a shard
@@ -530,7 +668,19 @@ class Person(
     * This covers the race between a DestructEvent and the vehicle's unload request arriving in
     * Person's mailbox — whichever order they appear, the vehicle always gets a response.
     */
-  override def onDestruct(event: DestructEvent): Unit =
+  override def onDestruct(event: DestructEvent): Unit = {
+    state.spatialActivityHold.foreach { held =>
+      sendMessageTo(held.domain.id, s"hybrid.actor.${held.domain.kind}",
+        org.interscity.htc.model.spatial.walking.CancelSpatialWalk(held.generation),
+        org.interscity.htc.model.spatial.walking.SpatialWalkEventType.SpatialWalkCommand.toString)
+    }
+    spatialWalk.foreach { walk =>
+      walk.begin.route.sections.map(_.domain).distinct.foreach { domain =>
+        sendMessageTo(domain.id, s"hybrid.actor.${domain.kind}",
+          org.interscity.htc.model.spatial.walking.CancelSpatialWalk(walk.generation),
+          org.interscity.htc.model.spatial.walking.SpatialWalkEventType.SpatialWalkCommand.toString)
+      }
+    }
     currentPTVehicleRef.foreach { case (vehicleId, vehicleClassType) =>
       val responseData: AnyRef =
         if (vehicleClassType == "hybrid.actor.Subway") SubwayUnloadPassengerData(isArrival = false)
@@ -538,6 +688,7 @@ class Person(
       sendMessageTo(vehicleId, vehicleClassType, responseData, "UnloadPassengerResponse")
       logDebug(s"${getEntityId} sent isArrival=false to $vehicleId on destruct (still on board PT vehicle)")
     }
+  }
 }
 
 /** Person companion object.

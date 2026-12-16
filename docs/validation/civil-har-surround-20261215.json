@@ -1,0 +1,339 @@
+{
+  "jar_sha256": "5eeb69b5d0d0218ddb8a8b410e4bd75c294f35df943f624d8e6b25fe4e991200",
+  "outcomes": [
+    {
+      "passed": true,
+      "mode": "three-police",
+      "runtime_cycles": 8,
+      "blocked_directions": [
+        "East",
+        "North",
+        "West"
+      ],
+      "surrounded": true,
+      "completed_people": 7,
+      "namespace": "hybrid",
+      "scenario": "hybrid-three-police",
+      "result_sha256": "6eca3380c143a547fe52bd8502721b7899254b330747e9e4006d0ae3a6296c49",
+      "inputs_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "4ef9b0b580a92592c41feb17bf4e5138f40205825457227789e8d0f7bd4e792d",
+        "har_target.json": "41d9db32916ab45ccd7766f454394e4de99439d2d092c5df02cc1bbb9d28cb0a",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_af441f7b_events.jsonl": "221fff43916b615fbd37eca1d092c95f1a3f5489b18d3ca479695b515baee179"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "two-police",
+      "runtime_cycles": 8,
+      "blocked_directions": [
+        "East",
+        "North"
+      ],
+      "surrounded": false,
+      "completed_people": 7,
+      "namespace": "hybrid",
+      "scenario": "hybrid-two-police",
+      "result_sha256": "cba73fd1eb534b20b40dd9fd5da0d0407b289a460b3cde07e7019fb3a92fbbeb",
+      "inputs_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "db08f00cc7ede2fbb095093115e20cee86636854f82dce6ffd89b0b87d3bca20",
+        "har_target.json": "41d9db32916ab45ccd7766f454394e4de99439d2d092c5df02cc1bbb9d28cb0a",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_a81cb845_events.jsonl": "cba41b1415f0dc8116b0a0555eb1d8b610c1e63185a990d445c7663c71aa8702"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "mixed",
+      "runtime_cycles": 8,
+      "blocked_directions": [
+        "East",
+        "North",
+        "West"
+      ],
+      "surrounded": true,
+      "completed_people": 7,
+      "namespace": "hybrid",
+      "scenario": "hybrid-mixed",
+      "result_sha256": "d74cf130c2bcfee6774a8e32d2a9289aaceea2477e39bd56e9a19782c5ec991f",
+      "inputs_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "d0c314353a9de330aa223f929df539156a3fc58c1469a44734bb57310cf30a59",
+        "har_target.json": "9cc8c22f4744f00b47dc318fe8cb833e952bf9b96c59f628f2ab408b30ebb3a9",
+        "har-topology.json": "5ba0395ab2fdb9c1db2d6e51fd8ba13d414fd7a9173464dc205ba6ac3fb3c778",
+        "har_teams.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_46a1b368_events.jsonl": "4b8afd2d6aaeeaddcc75138bd69f97edf89d71cb73893279a781e2631420eed7"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "walls",
+      "runtime_cycles": 8,
+      "blocked_directions": [
+        "East",
+        "North",
+        "South",
+        "West"
+      ],
+      "surrounded": true,
+      "completed_people": 1,
+      "namespace": "hybrid",
+      "scenario": "hybrid-walls",
+      "result_sha256": "8d2bee98014ec3f2aea117d24f4c484a8c12730d7b5052d716fb9fa73bad096c",
+      "inputs_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "har_target.json": "5fcf043168e0ae0de8f905994b03059660165b2cf223395814179354187a6509",
+        "har-topology.json": "c8a590e6a79d03175c634e38e373992e828a2f78dafafeb34de050c274306bd8",
+        "har_teams.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_9088b750_events.jsonl": "521c132b9f5f447eeea57cdfc91c377c56ca7cbce03c502d3c32afc5167794cc"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "three-police",
+      "runtime_cycles": 8,
+      "blocked_directions": [
+        "East",
+        "North",
+        "West"
+      ],
+      "surrounded": true,
+      "completed_people": 7,
+      "namespace": "mobility",
+      "scenario": "mobility-three-police",
+      "result_sha256": "942dc5addb2f08290768c6f786baf280c98f26738038bdc2492c786c15142b5e",
+      "inputs_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "609f68064f90ba240a15c88a9c08e0495e985901b3e61fe359f2556ce855b403",
+        "har_target.json": "a2b6dc718b30ea58fb179b5b2ceaefd8d84a96b4a936b71c3ee7381271fcde53",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_5af41fdc_events.jsonl": "f319291db94a8d4aed4eaae46c20c7cc5b576a70a2c871c62458741c569881e1"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "two-police",
+      "runtime_cycles": 8,
+      "blocked_directions": [
+        "East",
+        "North"
+      ],
+      "surrounded": false,
+      "completed_people": 7,
+      "namespace": "mobility",
+      "scenario": "mobility-two-police",
+      "result_sha256": "927fa80d287d3b42860753d81045fcbdf64e2bc87ff0ca8b0ef716f68c2da58a",
+      "inputs_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "d02ff6bab6431fd32320d7c2b52f670c98e97fc80a737857ccd05d812dabc688",
+        "har_target.json": "a2b6dc718b30ea58fb179b5b2ceaefd8d84a96b4a936b71c3ee7381271fcde53",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_d60a2ad5_events.jsonl": "0c4e9187d0e0da41b2f42c7953da5e118b980268bd6bc7b72006f53975aa8c49"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "mixed",
+      "runtime_cycles": 8,
+      "blocked_directions": [
+        "East",
+        "North",
+        "West"
+      ],
+      "surrounded": true,
+      "completed_people": 7,
+      "namespace": "mobility",
+      "scenario": "mobility-mixed",
+      "result_sha256": "c77e3d98c926b767fc686f32b29b4b288f7564c5d465503daf64ac995ec2032f",
+      "inputs_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "73c9b054236de9ef1a18fa3cb5b3d84499af9430aec5870afbec5d6fa7b75146",
+        "har_target.json": "a9579c20be3f79c73f8c863c32b0754ddf9d37dbad6f21bbec9a28e2b4ae1f50",
+        "har-topology.json": "5ba0395ab2fdb9c1db2d6e51fd8ba13d414fd7a9173464dc205ba6ac3fb3c778",
+        "har_teams.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_171b30ca_events.jsonl": "de2e0c2202fde605df215d3ca30de6e580da1ab05176ee82ba7d90afee0f017c"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "walls",
+      "runtime_cycles": 8,
+      "blocked_directions": [
+        "East",
+        "North",
+        "South",
+        "West"
+      ],
+      "surrounded": true,
+      "completed_people": 1,
+      "namespace": "mobility",
+      "scenario": "mobility-walls",
+      "result_sha256": "2607af0b3d3a14a2d9042293715540a835bfb1c90288d4d1f9a661e625b9feb5",
+      "inputs_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "har_target.json": "a51ac56b1b197d454891ae4bbf1e84601692573edde14ee6198bad29ca28c426",
+        "har-topology.json": "c8a590e6a79d03175c634e38e373992e828a2f78dafafeb34de050c274306bd8",
+        "har_teams.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_d2be9dd2_events.jsonl": "d7574b41255c61fbcc8d13b46ea36726b88549d574aaeefb17ad051d1747f530"
+      }
+    }
+  ],
+  "date": "2026-12-15",
+  "runtime": "single-node/discrete-event",
+  "root": "/tmp/htc-har-surround-20261215",
+  "controls": {
+    "jar_sha256": "5eeb69b5d0d0218ddb8a8b410e4bd75c294f35df943f624d8e6b25fe4e991200",
+    "outcomes": [
+      {
+        "passed": true,
+        "mode": "mission-target",
+        "registered_teams": 2,
+        "dynamic_capture_teams": 1,
+        "capture_proposals": 1,
+        "progress_cycles": 7,
+        "physical_people_completed": 7,
+        "physical_positions_checked": 8,
+        "physical_motion_cycles": 90,
+        "confirmed_captures": 1,
+        "rejected_captures": 0,
+        "freed_cell_reoccupied": true,
+        "har_runtime_cycles": 10,
+        "har_runtime_suspensions": 0,
+        "native_officer_frames": 84,
+        "native_team_rounds": 28,
+        "observation_source": "native HAR core cycles, physical visibility and civilian signals; sampled/configured traits",
+        "namespace": "hybrid",
+        "scenario": "hybrid-mission-target",
+        "result_sha256": "eed11ffeb3bcb415f9f358bfc5b9d5ff4b9f336b31c61d93a7792ea4924134c4",
+        "reports_sha256": {
+          "htc_simulation_2025-01-01_00-00-00_bfa2bdee_events.jsonl": "ca4cc64254faa96ffeb87f4ec29cead7e7b1605e03b1b1b99d4259ddabfa11b1"
+        }
+      },
+      {
+        "passed": true,
+        "mode": "runtime-activate",
+        "registered_teams": 2,
+        "dynamic_capture_teams": 1,
+        "capture_proposals": 1,
+        "progress_cycles": 3,
+        "physical_people_completed": 7,
+        "physical_positions_checked": 8,
+        "physical_motion_cycles": 90,
+        "confirmed_captures": 1,
+        "rejected_captures": 0,
+        "freed_cell_reoccupied": true,
+        "har_runtime_cycles": 6,
+        "har_runtime_suspensions": 0,
+        "native_officer_frames": 84,
+        "native_team_rounds": 28,
+        "observation_source": "native HAR core cycles, physical visibility and civilian signals; sampled/configured traits",
+        "namespace": "hybrid",
+        "scenario": "hybrid-runtime-activate",
+        "result_sha256": "1d552a0fc97c8f59e8d361bf5691ed21dbaf8430433fddbeeaf616617f7c12b5",
+        "reports_sha256": {
+          "htc_simulation_2025-01-01_00-00-00_43fdd9fd_events.jsonl": "1c1bd9ded049035adc94299f90a3c0b5c4af2b9380a419e381bf8d0caf92d3b3"
+        }
+      },
+      {
+        "passed": true,
+        "mode": "mission-target",
+        "registered_teams": 2,
+        "dynamic_capture_teams": 1,
+        "capture_proposals": 1,
+        "progress_cycles": 7,
+        "physical_people_completed": 7,
+        "physical_positions_checked": 8,
+        "physical_motion_cycles": 90,
+        "confirmed_captures": 1,
+        "rejected_captures": 0,
+        "freed_cell_reoccupied": true,
+        "har_runtime_cycles": 10,
+        "har_runtime_suspensions": 0,
+        "native_officer_frames": 84,
+        "native_team_rounds": 28,
+        "observation_source": "native HAR core cycles, physical visibility and civilian signals; sampled/configured traits",
+        "namespace": "mobility",
+        "scenario": "mobility-mission-target",
+        "result_sha256": "27ef146b06d7b5b557a3be5369ab534cbecc3492e8ad9c16c8db4a00320fc4de",
+        "reports_sha256": {
+          "htc_simulation_2025-01-01_00-00-00_043fd762_events.jsonl": "4b63b416dc8caf1beddad2e88cfe763a44e7ee2cae6bc32e2d1ea6891ee4e69c"
+        }
+      },
+      {
+        "passed": true,
+        "mode": "runtime-activate",
+        "registered_teams": 2,
+        "dynamic_capture_teams": 1,
+        "capture_proposals": 1,
+        "progress_cycles": 7,
+        "physical_people_completed": 7,
+        "physical_positions_checked": 8,
+        "physical_motion_cycles": 90,
+        "confirmed_captures": 1,
+        "rejected_captures": 0,
+        "freed_cell_reoccupied": true,
+        "har_runtime_cycles": 10,
+        "har_runtime_suspensions": 0,
+        "native_officer_frames": 84,
+        "native_team_rounds": 28,
+        "observation_source": "native HAR core cycles, physical visibility and civilian signals; sampled/configured traits",
+        "namespace": "mobility",
+        "scenario": "mobility-runtime-activate",
+        "result_sha256": "50979256fe3f70c8b09bf053089a7c1a72e2a125998fa45a1ec5af809ad5d33d",
+        "reports_sha256": {
+          "htc_simulation_2025-01-01_00-00-00_041b6dc4_events.jsonl": "d20578898e5b3630e2fa7e248c7a1e0154e16f926d12022b1d77b2fd78c71701"
+        }
+      }
+    ]
+  },
+  "scope": "Optional physical Surrounded producer with explicit cardinal probe length, shared topology walls and visible police cells. No boids/attacks/new planning or emotional contagion.",
+  "scala": {
+    "passed": 418,
+    "suites": 66,
+    "log": "/tmp/htc-har-surround-regression.log"
+  },
+  "python": {
+    "passed": 23
+  },
+  "assembly": {
+    "passed": true,
+    "jar": "target/scala-3.3.5/hyperbolic-time-chamber-3.17.3.jar"
+  },
+  "checks": [
+    "engineCompleted without runtimeFailed/engineErrors",
+    "three distinct police cardinal directions produce Surrounded",
+    "two cardinal police and a diagonal third do not produce Surrounded",
+    "two topology walls and a police body jointly produce Surrounded",
+    "four topology walls produce Surrounded without any police",
+    "Retreat at zero energy becomes Violent only when enclosed",
+    "every runtime frame records the exact expected directions and obstacle sources",
+    "all physical plans finish at tick 25 with zero travelled distance and no energy creation",
+    "earlier mission and runtime controls remain operational with surround disabled"
+  ],
+  "validator_sha256": "51379dfed325f2a2139ed50d6369c17c77b3809040fb3df1af8f9e4f3eeb4556",
+  "contract_sha256": "7b84994bf7b20025a2ca2a73bbdd0cc0b33f6011513d0f0e6ff9f9cc3fdefadc"
+}

@@ -7,7 +7,8 @@ import org.interscity.htc.model.disruption.OwnedDisruptionReason
 
 final case class CivilEnvironmentRef(id: Long, actorType: CreationTypeEnum = CreationTypeEnum.LoadBalancedDistributed)
 
-final case class CivilNeighborhoodObservation(tick: Long, nodeId: Long, otherActiveCitizens: Int, police: Int, legitimacy: Double) {
+final case class CivilNeighborhoodObservation(tick: Long, nodeId: Long, otherActiveCitizens: Int, police: Int, legitimacy: Double,
+  lemos: Option[org.interscity.htc.model.civil.behavior.lemos.LemosObservation] = None) {
   require(tick >= 0 && otherActiveCitizens >= 0 && police >= 0, "invalid civil observation counts or time")
   require(EpsteinConfig.unitInterval(legitimacy), "civil legitimacy must be in [0,1]")
 }
@@ -15,7 +16,8 @@ final case class CivilNeighborhoodObservation(tick: Long, nodeId: Long, otherAct
 final case class CivilPendingPerception(requestId: Long, nodeId: Long, tick: Long)
 
 final case class CivilPresence(tick: Long = -1L, nodeId: Long, status: CivilStatus = CivilStatus.Inactive,
-  stationary: Boolean = true, phase: ParticipationPhase = ParticipationPhase.Routine) {
+  stationary: Boolean = true, phase: ParticipationPhase = ParticipationPhase.Routine,
+  behavior: CivilBehaviorKind = CivilBehaviorKind.Scheduled) {
   require(tick >= -1L, "civil presence time must be nonnegative or -1 for initial state")
 }
 
@@ -54,7 +56,13 @@ final case class CivilEnvironmentState(
   roadRejections: Map[String, OwnedDisruptionReason] = Map.empty,
   protestCoupling: Option[CivilProtestConfig] = None,
   protestPublications: Map[String, CivilProtestPublication] = Map.empty,
-  protestNextTick: Option[Long] = None
+  protestNextTick: Option[Long] = None,
+  lemosGlobalSnapshot: Option[org.interscity.htc.model.civil.behavior.lemos.LemosPopulationSnapshot] = None,
+  harTeams: Map[String, HarRegisteredTeam] = Map.empty,
+  harClaims: Map[String, HarCaptureClaim] = Map.empty,
+  harClaimReceipts: Map[String, HarClaimReceipt] = Map.empty,
+  harCaptureAuthorizations: Map[String, HarCaptureClaim] = Map.empty,
+  harCapturedTargets: Map[String, HarCaptureClaim] = Map.empty
 ) extends BaseState(startTick = startTick, scheduleOnTimeManager = scheduleOnTimeManager) {
   require(EpsteinConfig.unitInterval(legitimacy), "civil legitimacy must be in [0,1]")
   require(legitimacyChanges.map(_.tick).distinct.size == legitimacyChanges.size, "duplicate civil legitimacy change tick")

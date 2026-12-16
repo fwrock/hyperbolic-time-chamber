@@ -92,16 +92,21 @@ object SettingOwnership {
     val value = declared(key)
     val tpe = value.valueType() match {
       case ConfigValueType.BOOLEAN => "boolean"
-      case ConfigValueType.NUMBER => if (positiveIntegers(key) || key == "htc.time-manager.node-local.nodes" ||
+      case ConfigValueType.NUMBER => if (positiveIntegers(key) || key == "htc.civil.adhesion.seed" || key == "htc.time-manager.node-local.nodes" ||
         key == "htc.report-manager.kafka.micro-update-report-every" || key.endsWith("number-of-instances") ||
         key.endsWith("number-of-instances-per-node") || key.endsWith("workers-per-node")) "integer" else "number"
       case ConfigValueType.LIST => "array"
       case ConfigValueType.OBJECT => "object"
-      case ConfigValueType.NULL => if (key.endsWith("hardship") || key.endsWith("risk-aversion")) "number" else "integer"
+      case ConfigValueType.NULL =>
+        if (key == "htc.civil.adhesion.kind" || key == "htc.civil.event-id") "string"
+        else if (key.endsWith("hardship") || key.endsWith("risk-aversion") ||
+          key == "htc.civil.adhesion.probability-per-evaluation") "number" else "integer"
       case _ => "string"
     }
     val bounds = if (positiveIntegers(key) || key.endsWith("number-of-instances") ||
         key.endsWith("number-of-instances-per-node")) Map[String, Any]("minimum" -> 1)
+      else if (key == "htc.civil.adhesion.probability-per-evaluation") Map[String, Any]("minimum" -> 0, "maximum" -> 1)
+      else if (key == "htc.civil.event-end-tick") Map[String, Any]("minimum" -> 1)
       else if (key == "htc.mobility.meso.bicycle-speed-mps") Map[String, Any]("exclusiveMinimum" -> 0)
       else if (key == "htc.report-manager.kafka.micro-update-report-every") Map[String, Any]("minimum" -> 0)
       else Map.empty[String, Any]
@@ -111,6 +116,7 @@ object SettingOwnership {
       (if (tpe == "array") SimulatorSettingsRegistry.options.get(key)
         .map(o => Map[String, Any]("items" -> Map("type" -> "string", "enum" -> o))).getOrElse(Map.empty[String, Any])
        else Map.empty[String, Any]) ++
-      SimulatorSettingsRegistry.options.get(key).filter(_ => tpe != "array").map(o => Map("enum" -> o)).getOrElse(Map.empty)
+      (if (key == "htc.civil.adhesion.kind") Map("enum" -> List("Scheduled", "Probability", "Model", "Never", null))
+       else SimulatorSettingsRegistry.options.get(key).filter(_ => tpe != "array").map(o => Map("enum" -> o)).getOrElse(Map.empty))
   }
 }

@@ -27,7 +27,9 @@ class NodeEventHandler(
   getLinkDependencyFn: Long => Option[ShardActorId],
   logWarnFn:           String => Unit,
   logDebugFn:          String => Unit,
-  scheduleFn:          Tick => Unit = _ => ()
+  scheduleFn:          Tick => Unit = _ => (),
+  spatialCanGrantFn: Long => Boolean = _ => true,
+  spatialSyncFn: () => Unit = () => ()
 ) {
 
   private def state: NodeState = getStateFn()
@@ -35,7 +37,9 @@ class NodeEventHandler(
   /** True only while the Node runs its batched decision for the current tick. */
   private var deciding = false
 
-  private def batched(c: Long): Boolean = state.batchAllRequests || state.junction.conflictsOf(c).exists(_.decisionBatching)
+  private def spatialConnector(c: Long): Boolean = state.spatial.exists(_.config.junction.exists(_.connectorLinkId == c))
+
+  private def batched(c: Long): Boolean = spatialConnector(c) || state.batchAllRequests || state.junction.conflictsOf(c).exists(_.decisionBatching)
 
   /** Ask for a decision at the next tick; at most one wake-up per tick (checkpointed, so a restored Node does not repeat it). */
   private def requestDecision(): Unit = {
@@ -46,15 +50,25 @@ class NodeEventHandler(
     }
   }
 
-  private def signalFor(approach: Long,target: Long,lane: Option[Int]): Option[SignalState] = {
+  private def signalFor(approach: Long, target: Long, lane: Option[Int], beforeTick: Option[Long] = None): Option[SignalState] = {
+    def observed(origin: Long): Option[SignalState] = beforeTick.flatMap { tick =>
+      state.spatial.flatMap(_.signalHistory.find(_.originId == origin)).map { frame =>
+        val (allowed, next) = frame.before(tick)
+        SignalState(if (allowed) Green else Red, math.max(1L, next - tick), next)
+      }
+    }.orElse(state.signals.get(origin))
     val bindings = state.junction.bindingsFor(approach,target).filter(m =>
       (lane.isEmpty || m.laneIds.isEmpty || lane.exists(m.laneIds.contains)))
     if (bindings.nonEmpty) {
-      val signals = bindings.map(m => state.signals.getOrElse(m.origin,
-        SignalState(Red,1,currentTickFn()+1)))
+      val signals = bindings.map(m => observed(m.origin).getOrElse(SignalState(Red,1,currentTickFn()+1)))
       signals.find(s => s.state == Red || s.state == TrafficSignalPhaseStateEnum.Yellow).orElse(signals.headOption)
-    } else state.connections.get(target).flatMap(i => state.signals.get(i.id))
+    } else state.connections.get(target).flatMap(i => observed(i.id))
   }
+
+  def spatialPassageRetry(approach: Long, target: Long): Option[Long] =
+    signalFor(approach, target, None, Some(currentTickFn())).filter(s =>
+      s.state != Green && s.state != TrafficSignalPhaseStateEnum.Off)
+      .map(s => math.max(Math.addExact(currentTickFn(), 1L), s.nextTick))
 
   def handleRegisterBusStop(event: ActorInteractionEvent, data: RegisterBusStopData): Unit =
     if (state != null) {
@@ -90,6 +104,13 @@ class NodeEventHandler(
           require(data.simulationMode.contains(expected),
             s"Node ${entityIdFn()} mode $expected requires connector ${data.linkId} in the same mode; got ${data.simulationMode}")
         }
+      }
+      if (spatialConnector(data.linkId)) require(data.atomicTransfer && data.capacity == 1,
+        "spatial junction connectors require atomicTransfer and capacity=1")
+      if (spatialConnector(data.linkId)) {
+        val passage = state.spatial.get.config.junction.find(_.connectorLinkId == data.linkId).get
+        require(data.junctionPath.size >= 2 && data.junctionPath.forall(passage.envelope.polygon.contains(_)),
+          "native connector path must be covered by its node spatial envelope")
       }
       if (!data.capacityManagedByLink) state.availableCapacity(data.linkId) = data.capacity
     } else {
@@ -243,10 +264,11 @@ class NodeEventHandler(
   private def sendGrant(vehicleId: Long, shardId: String, requestSeq: Long, targetLinkId: Long,
                         junction: Option[model.hybrid.entity.state.model.PrecomputedRouteItem], outgoingLane: Option[Int] = None): Unit = {
     junction.foreach { path =>
-      if (state.conflicts.nonEmpty) {
+      if (state.conflicts.nonEmpty || spatialConnector(path.linkId)) {
         state.occupiedConnectors(path.linkId) = state.occupiedConnectors.getOrElse(path.linkId, 0) + 1
         refreshPermissions()
       }
+      spatialSyncFn()
       reportFn(Map("node_id" -> entityIdFn(), "vehicle_id" -> vehicleId,
         "connector_link_id" -> path.linkId, "target_link_id" -> targetLinkId,
         "tick" -> currentTickFn()), "junction_connector_admitted")
@@ -263,8 +285,12 @@ class NodeEventHandler(
   def handleLinkCapacityFreed(data: LinkCapacityFreedData): Unit =
     if (state != null) {
       state.availableCapacity(data.linkId) = state.availableCapacity.getOrElse(data.linkId, 0) + data.freedCount
-      if (state.junction.conflictsOf(data.linkId).nonEmpty) {
+      if (spatialConnector(data.linkId)) {
         state.occupiedConnectors(data.linkId) = math.max(0, state.occupiedConnectors.getOrElse(data.linkId, 0) - data.freedCount)
+        spatialSyncFn()
+      }
+      if (state.junction.conflictsOf(data.linkId).nonEmpty) {
+        if (!spatialConnector(data.linkId)) state.occupiedConnectors(data.linkId) = math.max(0, state.occupiedConnectors.getOrElse(data.linkId, 0) - data.freedCount)
         drainConflictGroup(data.linkId)
         refreshPermissions()
       } else tryDrainCapacityQueue(data.linkId)
@@ -280,7 +306,7 @@ class NodeEventHandler(
     */
   private def conflictBlocked(connector: Option[Long], mine: (Long, Long, Long)): Boolean =
     connector.exists { c =>
-      state.junction.conflictsOf(c).exists { rule =>
+      !spatialCanGrantFn(c) || state.junction.conflictsOf(c).exists { rule =>
         val other = rule.other(c)
         val otherWins = rule.priorityConnector.contains(other)
         state.occupiedConnectors.getOrElse(other, 0) > 0 ||
@@ -386,12 +412,14 @@ class NodeEventHandler(
       deciding = true
       try {
         val ids = (if (state.batchAllRequests) state.capacityWaitQueue.keys.toList
-                   else state.conflicts.filter(_.decisionBatching).flatMap(r => List(r.connectorA, r.connectorB))).distinct.sorted
+                   else state.conflicts.filter(_.decisionBatching).flatMap(r => List(r.connectorA, r.connectorB)))
+          .concat(state.spatial.toList.flatMap(_.config.junction.map(_.connectorLinkId))).distinct.sorted
         ids.foreach { c =>
           if (state.capacityWaitQueue.get(c).exists(_.nonEmpty))
             if (state.junction.conflictsOf(c).nonEmpty) drainConflictGroup(c) else tryDrainCapacityQueue(c)
         }
       } finally deciding = false
+      if (state.capacityWaitQueue.exists { case (id, queue) => spatialConnector(id) && queue.nonEmpty }) requestDecision()
       refreshPermissions()
     }
 
@@ -463,8 +491,8 @@ class NodeEventHandler(
     if (state.junction.conflictsOf(linkId).nonEmpty) { drainConflictGroup(linkId); return }
     def mayProceed(pending: PendingLinkAccessRequest): Boolean = {
       val target = if (pending.targetLinkId == 0L) linkId else pending.targetLinkId
-      pending.signalAlreadyCleared || signalFor(pending.approachLinkId,target,pending.approachLane)
-        .forall(s => s.state == Green || s.state == TrafficSignalPhaseStateEnum.Off)
+      spatialCanGrantFn(linkId) && (pending.signalAlreadyCleared || signalFor(pending.approachLinkId,target,pending.approachLane)
+        .forall(s => s.state == Green || s.state == TrafficSignalPhaseStateEnum.Off))
     }
     if (!deciding && batched(linkId)) { requestDecision(); return }
     if (deciding && batched(linkId)) {

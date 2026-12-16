@@ -19,6 +19,10 @@ class PersonWalkingTripHandlerSpec extends AnyFlatSpec with Matchers {
     route.toList shouldBe List(10L -> 2L, 11L -> 3L, 10L -> 4L)
     rows.head("distance") shouldBe 450.0
     rows.head("arrival_tick") shouldBe 372L
+    rows.head("route") shouldBe List(
+      Map("link_id" -> "10", "to_node" -> "2", "length_m" -> 100.0),
+      Map("link_id" -> "11", "to_node" -> "3", "length_m" -> 250.0),
+      Map("link_id" -> "10", "to_node" -> "4", "length_m" -> 100.0))
   }
 
   it should "measure precomputed routes and allow a zero-length walk without running routing" in {

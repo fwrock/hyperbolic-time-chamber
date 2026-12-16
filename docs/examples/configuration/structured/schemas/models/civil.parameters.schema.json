@@ -10,6 +10,15 @@
       "x-htc-apply-phase": "preparation",
       "x-htc-runtime-editable": false
     },
+    "htc.civil.event-id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
     "htc.civil.epstein.seed": {
       "type": "number",
       "x-htc-scope": "model",
@@ -17,12 +26,6 @@
       "x-htc-runtime-editable": false
     },
     "htc.civil.police.action-end-tick": {
-      "type": "number",
-      "x-htc-scope": "model",
-      "x-htc-apply-phase": "preparation",
-      "x-htc-runtime-editable": false
-    },
-    "htc.civil.police.patrol-retry-ticks": {
       "type": "number",
       "x-htc-scope": "model",
       "x-htc-apply-phase": "preparation",
@@ -91,8 +94,20 @@
       "x-htc-apply-phase": "preparation",
       "x-htc-runtime-editable": false
     },
+    "htc.civil.planned-participation": {
+      "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
     "htc.civil.detention.release-policy": {
       "type": "string",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.adhesion.seed": {
+      "type": "integer",
       "x-htc-scope": "model",
       "x-htc-apply-phase": "preparation",
       "x-htc-runtime-editable": false
@@ -108,6 +123,16 @@
       "x-htc-scope": "model",
       "x-htc-apply-phase": "preparation",
       "x-htc-runtime-editable": false
+    },
+    "htc.civil.event-end-tick": {
+      "x-htc-runtime-editable": false,
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
     },
     "htc.civil.resume-policy": {
       "type": "string",
@@ -172,6 +197,22 @@
       "x-htc-apply-phase": "preparation",
       "x-htc-runtime-editable": false
     },
+    "htc.civil.adhesion.kind": {
+      "x-htc-runtime-editable": false,
+      "x-htc-scope": "model",
+      "enum": [
+        "Scheduled",
+        "Probability",
+        "Model",
+        "Never",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-htc-apply-phase": "preparation"
+    },
     "htc.civil.epstein.threshold": {
       "type": "number",
       "x-htc-scope": "model",
@@ -201,6 +242,23 @@
     },
     "htc.civil.keep-alive-after-plan": {
       "type": "boolean",
+      "x-htc-scope": "model",
+      "x-htc-apply-phase": "preparation",
+      "x-htc-runtime-editable": false
+    },
+    "htc.civil.adhesion.probability-per-evaluation": {
+      "x-htc-runtime-editable": false,
+      "x-htc-scope": "model",
+      "maximum": 1,
+      "x-htc-apply-phase": "preparation",
+      "minimum": 0,
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "htc.civil.police.patrol-retry-ticks": {
+      "type": "number",
       "x-htc-scope": "model",
       "x-htc-apply-phase": "preparation",
       "x-htc-runtime-editable": false

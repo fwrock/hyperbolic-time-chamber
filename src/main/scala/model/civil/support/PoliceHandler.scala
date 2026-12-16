@@ -23,10 +23,12 @@ final class PoliceHandler(port: PoliceMobilityPort) {
     port.updatePolice(p.copy(requestId = requestId,
       nextActionTick = Some(after(math.min(c.actionIntervalTicks, c.actionEndTick - port.tick)))))
     if (CivilRandom.unit(seed) < c.arrestProbability) {
-      val duration = CivilRandom.duration(seed ^ 0x632be59bd9b4e019L, c.minimumJailTicks, c.maximumJailTicks)
+      val duration = if (c.lemos.nonEmpty) CivilRandom.durationIncludingZero(seed ^ 0x632be59bd9b4e019L, c.minimumJailTicks, c.maximumJailTicks)
+        else CivilRandom.duration(seed ^ 0x632be59bd9b4e019L, c.minimumJailTicks, c.maximumJailTicks)
       port.updatePolice(port.police.copy(pendingAction = Some(PolicePendingAction(requestId, port.nodeId.get, port.tick))))
       port.requestArrest(RequestCivilArrest(requestId, port.nodeId.get, c.vision, c.requireSameNode,
-        c.targetSelection, seed, duration))
+        c.targetSelection, seed, duration, confrontationTicks = c.lemos.map(_.confrontationTicks).getOrElse(0L),
+        lemosCapture = c.lemos.nonEmpty))
     }
   }
 
@@ -39,6 +41,12 @@ final class PoliceHandler(port: PoliceMobilityPort) {
   }
 
   def beforeMobilityWake(): Option[Long] = {
+    if (port.police.busyUntilTick.exists(_ > port.tick)) return port.police.busyUntilTick
+    if (port.police.busyUntilTick.nonEmpty) {
+      port.updatePolice(port.police.copy(busyUntilTick = None))
+      port.publishPresence(stationary = true)
+      port.report(Map("tick" -> port.tick), "police_confrontation_finished")
+    }
     if (!port.police.config.enabled || !port.canAct) return None
     port.publishPresence(stationary = true)
     act()
@@ -53,7 +61,12 @@ final class PoliceHandler(port: PoliceMobilityPort) {
   }
 
   def outcomeReceived(outcome: CivilArrestOutcome): Long = {
-    port.updatePolice(port.police.copy(lastOutcome = Some(outcome)))
+    val busy = Option.when(outcome.accepted)(outcome.confrontationUntilTick).flatten.filter(_ > port.tick)
+    port.updatePolice(port.police.copy(lastOutcome = Some(outcome), busyUntilTick = busy))
+    if (busy.nonEmpty) {
+      port.publishPresence(stationary = true)
+      port.report(Map("tick" -> port.tick, "until_tick" -> busy.get), "police_confrontation_started")
+    }
     port.report(Map("tick" -> port.tick, "accepted" -> outcome.accepted, "reason" -> outcome.reason.toString,
       "arrest_id" -> outcome.arrestId.getOrElse(""), "release_tick" -> outcome.releaseTick.getOrElse(-1L)), "police_arrest_result")
     beforeMobilityWake().getOrElse(after(1))

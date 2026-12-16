@@ -78,6 +78,44 @@ class NodeEventHandlerSpec extends AnyFlatSpec with Matchers {
     (handler, sent)
   }
 
+  "Spatial passage" should "use the existing signal without consuming vehicle capacity or creating a vehicle wait" in {
+    val state = newState(connections = mutable.Map(7L -> Identify(id = 91L)),
+      signals = mutable.Map(91L -> SignalState(Red, 20L, 120L)), availableCapacity = mutable.Map(7L -> 3))
+    val (handler, sent) = newHandler(state)
+    handler.spatialPassageRetry(5, 7) shouldBe Some(120L)
+    state.signals(91L) = SignalState(Green, 20L, 120L)
+    handler.spatialPassageRetry(5, 7) shouldBe None
+    handler.spatialPassageRetry(5, 8) shouldBe None
+    state.availableCapacity(7L) shouldBe 3
+    state.signalWaitingCounts shouldBe empty
+    state.capacityWaitQueue shouldBe empty
+    sent shouldBe empty
+  }
+
+  it should "use the previous aspect for a same-tick signal change and the current aspect at later boundaries" in {
+    import org.interscity.htc.model.spatial.walking.*
+    val frame = SpatialSignalObservation(91, 100, true, 120, false, 110)
+    val config = SpatialLinkConfig("walkway", "0" * 64)
+    val state = newState(connections = mutable.Map(7L -> Identify(id = 91L)),
+      signals = mutable.Map(91L -> SignalState(Green, 20L, 120L)))
+      .copy(spatial = Some(SpatialLinkState(config, signalHistory = Vector(frame))))
+    val (sameTick, _) = newHandler(state)
+    sameTick.spatialPassageRetry(5, 7) shouldBe Some(110L)
+    val later = new NodeEventHandler(() => state, () => "2", () => 101L, mutable.Map.empty,
+      (_, _) => (), (_, _, _, _) => (), _ => None, _ => (), _ => ())
+    later.spatialPassageRetry(5, 7) shouldBe None
+  }
+
+  it should "respect movement bindings including a missing red aspect" in {
+    import model.mobility.entity.state.model.MovementSignalBinding
+    val state = newState(signals = mutable.Map(91L -> SignalState(Green, 20L, 120L)))
+      .copy(movementSignals = List(MovementSignalBinding(5, 7, 91), MovementSignalBinding(5, 7, 92)))
+    val (handler, _) = newHandler(state)
+    handler.spatialPassageRetry(5, 7) shouldBe Some(101L)
+    state.signals(92L) = SignalState(Green, 20L, 120L)
+    handler.spatialPassageRetry(5, 7) shouldBe None
+  }
+
   private def requestEvent(carId: Long = 1L): ActorInteractionEvent =
     ActorInteractionEvent(
       tick = 100L,

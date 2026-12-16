@@ -92,6 +92,7 @@ object TripExecutionState {
       * An in-flight walking leg stays separate until its arrival is processed.
       */
     accumulatedDistance: Double = 0.0,
-    walking: Option[WalkingLegProgress] = None
+    walking: Option[WalkingLegProgress] = None,
+    spatialWalking: Option[org.interscity.htc.model.spatial.walking.SpatialPersonWalk] = None
   ) extends TripExecutionState
 }

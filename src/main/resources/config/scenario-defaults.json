@@ -26,6 +26,7 @@
       "keep-alive-after-plan": true,
       "participation-duration-ticks": 600,
       "participation-tick": 3600,
+      "planned-participation": false,
       "police": {
         "action-end-tick": 86400,
         "action-interval-ticks": 60,
@@ -55,7 +56,14 @@
         "lease-ticks": 30,
         "retry-rejected-updates": false,
         "rules": []
-      }
+      },
+      "event-end-tick": null,
+      "adhesion": {
+        "kind": null,
+        "probability-per-evaluation": null,
+        "seed": 0
+      },
+      "event-id": null
     },
     "meso": {
       "carry-rounding": true,

@@ -1,0 +1,204 @@
+{
+  "date": "2026-12-15",
+  "scope": "HAR PoliceTeam/ArrestTeam coordination actors and dynamic birth under the real TM",
+  "jar_sha256": "5d71fed24eaf9ad54d7ddb775c0f7c26a4e09e6d8a2f20b7fd41640e49708a7a",
+  "assembly_passed": true,
+  "scala_tests": {
+    "passed": true,
+    "tests": 394,
+    "suites": 47,
+    "log_sha256": "41657af04f3639ea6ceb4473feb82eb632a882ad805a9c78726e541a7be64744"
+  },
+  "python_tests": {
+    "passed": true,
+    "tests": 23,
+    "log_sha256": "b4c60dcbc562b01ed5b43d4a2009443dfa7ad60760dd06eab0d7e6140b73bf7c"
+  },
+  "real_runs": 8,
+  "runtime": "single-node/discrete-event",
+  "outcomes": [
+    {
+      "passed": true,
+      "mode": "competing",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 1,
+      "progress_cycles": 3,
+      "physical_people_completed": 7,
+      "observation_source": "declared stationary fixture; native producer pending",
+      "namespace": "hybrid",
+      "scenario": "hybrid-competing",
+      "physical_positions_checked": 7,
+      "result_sha256": "912e643ab0a20893e41f04a765f220e70960775044e4a11b35641d818c696727",
+      "scenario_sha256": "ae7f3b37ef3f3ea88b7d6e65b1c165132757d9e2eae61050096dd5fe6292fea4",
+      "inputs_sha256": {
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_officers.json": "a13583846faa7a119bcb048d09766812c8ecef0282e3db7054a39621c2e99a53",
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_target.json": "49868df1dec247583f8c4ef272af5926bfbef994bc2da6efcd8b86f10f6444ba",
+        "har_teams.json": "f8ee87b5618ae442c33287b06c241a10f25d872afa8397f4b4adcb21289e5df7"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "duplicate-roster",
+      "registered_teams": 1,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 1,
+      "progress_cycles": 1,
+      "physical_people_completed": 7,
+      "observation_source": "declared stationary fixture; native producer pending",
+      "namespace": "hybrid",
+      "scenario": "hybrid-duplicate-roster",
+      "physical_positions_checked": 7,
+      "result_sha256": "60f21527e3b803e138b466f6b53db0f5e962ef1117e0de3e6c07717f9f9fbaa0",
+      "scenario_sha256": "aa17b659b9bcf0e0503245aae579033027c648c1c9936a17185654ff77768a7f",
+      "inputs_sha256": {
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_officers.json": "a13583846faa7a119bcb048d09766812c8ecef0282e3db7054a39621c2e99a53",
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_target.json": "49868df1dec247583f8c4ef272af5926bfbef994bc2da6efcd8b86f10f6444ba",
+        "har_teams.json": "7bb38386fc0bae2a110c549e2144a5251e57fbb6ee2db587b37be75d93e2e180"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "expired",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 0,
+      "progress_cycles": 1,
+      "physical_people_completed": 7,
+      "observation_source": "declared stationary fixture; native producer pending",
+      "namespace": "hybrid",
+      "scenario": "hybrid-expired",
+      "physical_positions_checked": 7,
+      "result_sha256": "afe82481985909abb3474379108238371d20d0cbcf6eadcba7001962b4a96dd5",
+      "scenario_sha256": "bcab3ba4e8b620eb618da3398d2ebe251b75516cc9a5ff7ac13f7981d14a6707",
+      "inputs_sha256": {
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_officers.json": "a13583846faa7a119bcb048d09766812c8ecef0282e3db7054a39621c2e99a53",
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_target.json": "49868df1dec247583f8c4ef272af5926bfbef994bc2da6efcd8b86f10f6444ba",
+        "har_teams.json": "faf65fef83d7071e68b41b921ad26cf1c8dfee54fdf75b811c5561150eccb917"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "peaceful",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 0,
+      "capture_proposals": 0,
+      "progress_cycles": 0,
+      "physical_people_completed": 7,
+      "observation_source": "declared stationary fixture; native producer pending",
+      "namespace": "hybrid",
+      "scenario": "hybrid-peaceful",
+      "physical_positions_checked": 7,
+      "result_sha256": "d2ee770d861b4bd6a22fd8c74cdf0757f34caa215a0c721e3f5507a4ffece677",
+      "scenario_sha256": "6e48ad3f3be6a4369a34c18f47efafbc9a754e382e5782f055042d2247085032",
+      "inputs_sha256": {
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_officers.json": "a13583846faa7a119bcb048d09766812c8ecef0282e3db7054a39621c2e99a53",
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_target.json": "49868df1dec247583f8c4ef272af5926bfbef994bc2da6efcd8b86f10f6444ba",
+        "har_teams.json": "26b5d9cfa560596c245e91eaf3e8065ae7ebbcfbee13c603b5cff1baa0c7a5ae"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "competing",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 1,
+      "progress_cycles": 1,
+      "physical_people_completed": 7,
+      "observation_source": "declared stationary fixture; native producer pending",
+      "namespace": "mobility",
+      "scenario": "mobility-competing",
+      "physical_positions_checked": 7,
+      "result_sha256": "ac063dc27df1adf0901ed13790986d916f0ada97e8c4b63eefa35c4a6d2fa2c1",
+      "scenario_sha256": "9c0ab76552b3bbf2e783bf1f461fa2436c1f1a011a00e073b2f8b0c102c21463",
+      "inputs_sha256": {
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_officers.json": "2293a80c45f122351da9308ec2ea416aa5db50ea6d6d76e92b7d385ad132af41",
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_target.json": "1cb5e2a9c25921050c23077b7d5b51e16897484fbcb0c1d24e1d8bfde10d66e2",
+        "har_teams.json": "88cdf88ee11ea6120f363710488e87d3b8845557a13f4881620fe60dd434c492"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "duplicate-roster",
+      "registered_teams": 1,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 1,
+      "progress_cycles": 1,
+      "physical_people_completed": 7,
+      "observation_source": "declared stationary fixture; native producer pending",
+      "namespace": "mobility",
+      "scenario": "mobility-duplicate-roster",
+      "physical_positions_checked": 7,
+      "result_sha256": "c5504389a872082bd32b4b5d71fea5a109ef8aad45bf213bb839656a120882a2",
+      "scenario_sha256": "6946dc5759906fd65068cf2a7134eac20d3464fc959bdc45c5dc6f6a00ad1ce8",
+      "inputs_sha256": {
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_officers.json": "2293a80c45f122351da9308ec2ea416aa5db50ea6d6d76e92b7d385ad132af41",
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_target.json": "1cb5e2a9c25921050c23077b7d5b51e16897484fbcb0c1d24e1d8bfde10d66e2",
+        "har_teams.json": "d10d060b8e13c72da7c1ca2e88bef0f8256a4b30deb12d29a559e206489cd5e1"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "expired",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 0,
+      "progress_cycles": 1,
+      "physical_people_completed": 7,
+      "observation_source": "declared stationary fixture; native producer pending",
+      "namespace": "mobility",
+      "scenario": "mobility-expired",
+      "physical_positions_checked": 7,
+      "result_sha256": "ab91537da392e4a8b70dae772f4344a6b738288872b0106482b5f07278d2c13b",
+      "scenario_sha256": "943d7eb7c0dd8b078afa432278d3a972f60a7a0996b88f90d964a3d85e0dc053",
+      "inputs_sha256": {
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_officers.json": "2293a80c45f122351da9308ec2ea416aa5db50ea6d6d76e92b7d385ad132af41",
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_target.json": "1cb5e2a9c25921050c23077b7d5b51e16897484fbcb0c1d24e1d8bfde10d66e2",
+        "har_teams.json": "7b3b7bb255185e124e58a680a97403fda8151e55a72d8d9a7c73becb05ae06a1"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "peaceful",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 0,
+      "capture_proposals": 0,
+      "progress_cycles": 0,
+      "physical_people_completed": 7,
+      "observation_source": "declared stationary fixture; native producer pending",
+      "namespace": "mobility",
+      "scenario": "mobility-peaceful",
+      "physical_positions_checked": 7,
+      "result_sha256": "d04e38b2137635c7c8e799ee04f6b556ba1f901328d3702c69fe2a50c5fc443c",
+      "scenario_sha256": "0240c69f62a6ffa07686e5088db157fec3d23a0da350795bec902ae27d5342ab",
+      "inputs_sha256": {
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_officers.json": "2293a80c45f122351da9308ec2ea416aa5db50ea6d6d76e92b7d385ad132af41",
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_target.json": "1cb5e2a9c25921050c23077b7d5b51e16897484fbcb0c1d24e1d8bfde10d66e2",
+        "har_teams.json": "31e37ccb1655f8bfd65d0bf6d45fe552f8203bdbf785406a0bc40dee52e6d889"
+      }
+    }
+  ],
+  "limitations": [
+    "Officer/target observations are declared stationary fixtures, with positions checked against the real physical people; the native HAR observation producer is not integrated.",
+    "Ready is a capture proposal; there is no civilian arrest or removal.",
+    "Physical formation/approach orders and individual release after return to formation are not integrated.",
+    "Team roster membership is fixed for the run; capture claims are released when the mission closes.",
+    "HAR2024 remains unavailable as an executable Civilian behavior profile."
+  ]
+}

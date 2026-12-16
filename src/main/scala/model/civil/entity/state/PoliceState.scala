@@ -22,7 +22,13 @@ final case class CivilDetentionConfig(enabled: Boolean = true, maximumDurationTi
 }
 
 final case class CivilDetention(arrestId: String, nodeId: Long, beganTick: Long, releaseTick: Long,
-  activityWakeTick: Option[Long], participationEndTick: Option[Long])
+  activityWakeTick: Option[Long], participationEndTick: Option[Long], confrontationUntilTick: Option[Long] = None)
+
+final case class LemosPolicingConfig(confrontationCycles: Long = 0, cycleTicks: Long = 1) {
+  require(confrontationCycles >= 0 && cycleTicks > 0, "invalid Lemos confrontation timing")
+  @com.fasterxml.jackson.annotation.JsonIgnore
+  val confrontationTicks: Long = Math.multiplyExact(confrontationCycles, cycleTicks)
+}
 
 final case class CivilEntityRef(id: Long, classType: String, actorType: CreationTypeEnum = CreationTypeEnum.LoadBalancedDistributed) {
   def key: String = s"${classType.stripPrefix("org.interscity.htc.model.")}:$id"
@@ -45,12 +51,16 @@ final case class PoliceConfig(
   patrolNodes: List[Long] = Nil,
   patrolDwellTicks: Long = 60L,
   patrolRetryTicks: Long = 60L,
-  keepAliveAfterPlan: Boolean = true
+  keepAliveAfterPlan: Boolean = true,
+  lemos: Option[LemosPolicingConfig] = None,
+  har: Option[HarPoliceConfig] = None,
+  harImpact: Option[HarImpactConfig] = None
 ) {
+  require(har.isEmpty || !enabled, "HAR team control cannot run alongside autonomous legacy policing")
   require(!enabled || environment.nonEmpty, "enabled police requires a civil environment")
   require(actionIntervalTicks > 0 && actionStartTick >= 0 && actionEndTick > actionStartTick, "invalid police action timing")
   require(arrestProbability.isFinite && arrestProbability >= 0 && arrestProbability <= 1, "invalid arrest probability")
-  require(minimumJailTicks >= 1 && maximumJailTicks >= minimumJailTicks, "invalid police jail duration range")
+  require(minimumJailTicks >= (if (lemos.nonEmpty) 0 else 1) && maximumJailTicks >= minimumJailTicks, "invalid police jail duration range")
   require(patrolDwellTicks > 0 && patrolRetryTicks > 0, "invalid police patrol timing")
 }
 
@@ -74,17 +84,22 @@ object PoliceConfig {
 final case class PolicePendingAction(requestId: Long, nodeId: Long, tick: Long)
 final case class PoliceState(config: PoliceConfig = PoliceConfig(), nextActionTick: Option[Long] = None,
   mobilityWakeTick: Option[Long] = None, requestId: Long = 0L, pendingAction: Option[PolicePendingAction] = None,
-  routineFinished: Boolean = false, patrolIndex: Int = 0, lastOutcome: Option[CivilArrestOutcome] = None)
+  routineFinished: Boolean = false, patrolIndex: Int = 0, lastOutcome: Option[CivilArrestOutcome] = None,
+  busyUntilTick: Option[Long] = None, harMotion: HarPoliceMotionState = HarPoliceMotionState(),
+  harPerception: HarPolicePerceptionState = HarPolicePerceptionState(),
+  harMissions: HarPoliceMissionState = HarPoliceMissionState(), harImpact: HarImpactState = HarImpactState())
 
 enum CivilArrestReason:
   case Accepted, Disabled, NoTarget, NotStationaryActive, WrongLocation, AlreadyDetained, DurationOutOfRange, StaleRequest
+  case PoliceBusy
 
 final case class CivilArrestOutcome(arrestId: Option[String] = None, target: Option[CivilEntityRef] = None,
-  accepted: Boolean = false, reason: CivilArrestReason = CivilArrestReason.NoTarget, releaseTick: Option[Long] = None)
+  accepted: Boolean = false, reason: CivilArrestReason = CivilArrestReason.NoTarget, releaseTick: Option[Long] = None,
+  confrontationUntilTick: Option[Long] = None)
 
 final case class CivilPoliceReplyRoute(police: CivilEntityRef, requestId: Long, requestSeq: Long)
 final case class CivilPendingArrest(arrestId: String, target: CivilEntityRef, nodeId: Long, durationTicks: Long,
-  beganTick: Long, replies: List[CivilPoliceReplyRoute])
+  beganTick: Long, replies: List[CivilPoliceReplyRoute], confrontationTicks: Long = 0)
 final case class CivilPoliceOperation(requestId: Long, pendingArrestId: Option[String] = None,
-  outcome: Option[CivilArrestOutcome] = None)
+  outcome: Option[CivilArrestOutcome] = None, busyUntilTick: Option[Long] = None)
 final case class CivilCustody(arrestId: String, target: CivilEntityRef, beganTick: Long, releaseTick: Long)

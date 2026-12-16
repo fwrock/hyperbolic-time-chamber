@@ -60,7 +60,7 @@ class HybridCivilianSpec extends CivilianLifecycleContract("hybrid") {
       def restore(snapshot: MigrationSnapshot): Unit = applyMigrationSnapshot(snapshot)
     }
     val ref = TestActorRef(new TestCivilian(Properties(entityId = "1", resourceId = "test",
-      creatorManager = probe.ref, actorType = CreationTypeEnum.PoolDistributed)))
+      creatorManager = probe.ref, reporters = mutable.Map.empty, actorType = CreationTypeEnum.PoolDistributed)))
     val actor = ref.underlyingActor
     actor.init()
     new CivilTestRig {

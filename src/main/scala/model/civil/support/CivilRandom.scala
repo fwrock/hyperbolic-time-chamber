@@ -12,4 +12,9 @@ object CivilRandom {
     require(minimum >= 1 && maximum >= minimum, "invalid jail duration range")
     minimum + java.lang.Long.remainderUnsigned(mixed(seed), maximum - minimum + 1L)
   }
+  def durationIncludingZero(seed: Long, minimum: Long, maximum: Long): Long = {
+    require(minimum >= 0 && maximum >= minimum, "invalid Lemos jail duration range")
+    val unsigned = BigInt(java.lang.Long.toUnsignedString(mixed(seed)))
+    (BigInt(minimum) + unsigned % (BigInt(maximum) - minimum + 1)).toLong
+  }
 }

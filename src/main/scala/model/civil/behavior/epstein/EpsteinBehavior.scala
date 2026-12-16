@@ -7,7 +7,9 @@ enum EpsteinRiskFormula:
   case Continuous, NetLogoFloor
 
 final case class EpsteinConfig(
+  @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentAs = classOf[java.lang.Double])
   hardship: Option[Double] = None,
+  @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentAs = classOf[java.lang.Double])
   riskAversion: Option[Double] = None,
   threshold: Double = 0.1,
   arrestScale: Double = math.log(10.0),

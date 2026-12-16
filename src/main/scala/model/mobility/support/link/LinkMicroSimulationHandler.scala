@@ -35,6 +35,7 @@ class LinkMicroSimulationHandler(
   logDebugFn:                  String => Unit,
   downstreamLeadersFn: Tick => Map[Long, model.mobility.entity.state.model.VehicleInLane] = _ => Map.empty,
   reportFn: (Map[String,Any],String) => Unit = (_,_) => (),
+  spatialRestrictionsFn: Tick => List[org.interscity.htc.model.disruption.RoadDisruption] = _ => Nil,
   observeDisruptionsFn: Tick => Unit = _ => (),
   downstreamLaneLeaderFn: Tick => (Long,Int,Long) => Option[model.mobility.entity.state.model.VehicleInLane] =
     _ => (_,_,_) => None,
@@ -77,7 +78,7 @@ class LinkMicroSimulationHandler(
       val observations = mutable.Map.empty[Long,Double]
       val updates = microSimulationStrategy.executeSubTick(
         vehiclesByLane           = mutable.Map.from(state.vehiclesByLane),
-        disruptions = state.disruptions,
+        disruptions = state.disruptions ++ spatialRestrictionsFn(tick),
         emergencyFn = (id, deceleration) => reportFn(Map("vehicle_id" -> id, "link_id" -> entityIdFn(),
           "tick" -> tick, "deceleration" -> deceleration), "micro_disruption_emergency_braking"),
         subTick                  = 0,
@@ -91,7 +92,8 @@ class LinkMicroSimulationHandler(
         downstreamLeaders        = downstreamLeadersFn(tick),
         downstreamLaneLeader     = downstreamLaneLeaderFn(tick),
         stopLineGapM             = state.stopLineGapM,
-        retainExits              = state.downstreamSpillback,
+        retainExits              = state.downstreamSpillback || state.spatial.exists(_.config.road.nonEmpty) ||
+          state.junctionGeometry.exists(_.atomicTransfer),
         laneChanging = state.laneChanging,
         laneConnections = state.laneConnections,
         laneRestrictions = state.laneConfigurations.map(c => c.laneId -> c.laneType.toString.toLowerCase).toMap,
@@ -140,7 +142,8 @@ class LinkMicroSimulationHandler(
     val state = getLinkStateFn()
     val entryPosition = state.locateVehicle(update.vehicleId).map(_._2.entryPosition).getOrElse(0.0)
     val distanceTraveled = update.distanceTraveled.getOrElse(math.max(0.0, update.position - entryPosition))
-    if (!state.downstreamSpillback)
+    if (!state.downstreamSpillback && !state.spatial.exists(_.config.road.nonEmpty) &&
+      !state.junctionGeometry.exists(_.atomicTransfer))
       state.vehiclesByLane.foreach { case (_, q) => q.dequeueAll(_.actorId == update.vehicleId) }
 
     val accWaiting = getVehicleWaitingSecondsFn(update.vehicleId)
@@ -164,7 +167,8 @@ class LinkMicroSimulationHandler(
         waitingTimeSeconds = accWaiting,
         junctionPosition = state.junctionGeometry.map(_.positionAt(update.position)),
         remainingStepSeconds = if (state.carryMicroRemainder) update.remainingStepSeconds else 0.0,
-        retainedInLane = state.downstreamSpillback,
+        retainedInLane = state.downstreamSpillback || state.spatial.exists(_.config.road.nonEmpty) ||
+          state.junctionGeometry.exists(_.atomicTransfer),
         finalLane = Some(update.currentLane)
       )
     deliverExitFn match {

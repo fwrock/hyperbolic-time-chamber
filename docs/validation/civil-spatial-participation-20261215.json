@@ -1,0 +1,219 @@
+{
+  "jar_sha256": "5e9fac0bb5ef44f45c5cdb26923e844348e8e7d87ade349a15bffd2fcb9b2391",
+  "outcomes": [
+    {
+      "passed": true,
+      "planned": true,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 0,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 13,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 17,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 30,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "namespace": "hybrid",
+      "routine_completed_tick": 110,
+      "scenario_sha256": "a71e62e0dcb7e271b333692119355fa815f028c0129db7e552d49220b3aaf25d",
+      "result_sha256": "6edbbee990cd66edd7e7c49af7ec8ca43dab5795257b49962d727c4e5e131829"
+    },
+    {
+      "passed": true,
+      "planned": false,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 0,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 13,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 17,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 30,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "namespace": "hybrid",
+      "routine_completed_tick": 110,
+      "scenario_sha256": "77c7f1564c0e0f6c22a1f406ea9a4974b960f9216b59fbfe09e52b8f251f198e",
+      "result_sha256": "42bf7a70603d24881ed514ee4d63860cd9972e014449a75883a4417167027ebb"
+    },
+    {
+      "passed": true,
+      "planned": true,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 0,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 13,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 17,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 30,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "namespace": "mobility",
+      "routine_completed_tick": 110,
+      "scenario_sha256": "69c6a6d4ac605b08d8ffa59d467487335c50ffb4b49f1202f2ca264d00787941",
+      "result_sha256": "347fe1f9a8796210233c1f37847bd8b4851bdbb170b00bd598f7389e785f2869"
+    },
+    {
+      "passed": true,
+      "planned": false,
+      "transitions": [
+        {
+          "phase": "Outbound",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 0,
+          "previous_phase": "Routine",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Present",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 13,
+          "previous_phase": "Outbound",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Returning",
+          "node_id": 2,
+          "person_id": "900000002",
+          "tick": 17,
+          "previous_phase": "Present",
+          "social_status": "Active"
+        },
+        {
+          "phase": "Completed",
+          "node_id": 1,
+          "person_id": "900000002",
+          "tick": 30,
+          "previous_phase": "Returning",
+          "social_status": "Active"
+        }
+      ],
+      "distance_m": [
+        6.0,
+        6.0
+      ],
+      "committed_transfers": 4,
+      "released_transfers": 4,
+      "namespace": "mobility",
+      "routine_completed_tick": 110,
+      "scenario_sha256": "a3d8b6d283988c3b7862201b7b5f2458ec8350424c87785c6d6f7ea16cbe4794",
+      "result_sha256": "8edb9bf823def1d530ce1fb2f82e81c2604601c15c9e773adaeba3ff227f9a1f"
+    }
+  ],
+  "date": "2026-12-15",
+  "scope": "Physical civil participation in hybrid and mobility",
+  "assembly": {
+    "passed": true,
+    "jar": "target/scala-3.3.5/hyperbolic-time-chamber-3.17.3.jar"
+  },
+  "tests": {
+    "passed": true,
+    "tests": 314,
+    "suites": 39,
+    "new_tests": 12,
+    "command": "sbt 'testOnly org.interscity.htc.model.civil.* org.interscity.htc.model.civil.support.* org.interscity.htc.model.spatial.* org.interscity.htc.model.*.actor.*Spatial*Spec org.interscity.htc.model.*.support.person.PersonPlanManagerSpec org.interscity.htc.model.*.support.person.PersonWalkingTripHandlerSpec org.interscity.htc.model.*.support.node.NodeEventHandlerSpec org.interscity.htc.core.change.SpatialResourceSessionSpec'",
+    "log_sha256": "f668a0281cf2df969b07850ccbe63f5acd3eacb3247a281be97e8bd5c535afcb"
+  },
+  "reproduction": "python3 scripts/validate-civil-spatial-participation.py --jar target/scala-3.3.5/hyperbolic-time-chamber-3.17.3.jar --output-root /tmp/civil-spatial-participation",
+  "limitations": [
+    "One-second ticks; speed must bridge adjacent cells in one tick.",
+    "Graph routes require continuous configured physical domains and explicit reverse-link aliases when needed.",
+    "Default endpoint anchors distribute deterministically but do not guarantee distinct cells.",
+    "Activity changes wait for the current mobility leg; no mid-link interruption.",
+    "Site activity retains stationary occupancy; Lemos/HAR movement and spatial social observation remain pending."
+  ]
+}

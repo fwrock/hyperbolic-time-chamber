@@ -56,4 +56,17 @@ class CivilianHandlerSpec extends AnyFlatSpec with Matchers {
     port.civil shouldBe before
     port.evaluations shouldBe Nil
   }
+
+  it should "resume an overdue social evaluation after the last local movement reply" in {
+    val spatial = CivilSpatialConfig(org.interscity.htc.model.spatial.walking.SpatialLinkConfig("site", "0" * 64),
+      siteMotion = Some(CivilSiteMotionConfig(Vector(org.interscity.htc.model.spatial.geometry.Point2(1.5, 0.5)))))
+    val port = new Port(CivilConfig(enabled = true, destinationNodeId = Some(2), participationTick = 0,
+      evaluationIntervalTicks = 2, evaluationEndTick = 100, spatialWalking = Some(spatial)))
+    port.tick = 15
+    port.civil = port.civil.copy(phase = ParticipationPhase.Present, nextEvaluationTick = Some(15),
+      presentUntilTick = Some(25), mobilityWakeTick = Some(25))
+    new CivilianHandler(port).siteMotionReceived(reached = true) shouldBe 16L
+    port.civil.nextSiteMoveTick shouldBe None
+    port.civil.presentUntilTick shouldBe Some(25L)
+  }
 }

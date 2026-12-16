@@ -1,0 +1,415 @@
+{
+  "jar_sha256": "444eaa11af937fe17233e13521a7c3258185256d6ba66718b3a5155375d189f4",
+  "outcomes": [
+    {
+      "passed": true,
+      "mode": "native-capture",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 1,
+      "progress_cycles": 7,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 8,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 1,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": true,
+      "observation_source": "native physical visibility and live civilian signals; initial HAR state declared",
+      "namespace": "hybrid",
+      "scenario": "hybrid-native-capture",
+      "native_officer_frames": 84,
+      "native_team_rounds": 28,
+      "result_sha256": "415d9c4138c240bd18a1436544180a23d5792f66846a52323e9fb8733baf6d78",
+      "scenario_sha256": "148f9189edd9b2b2b3096a4c93fb066a4c69000bcb3a6d4d141c469791d50b06",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "7496f8ceaa632b5e1adf7879630348aceb16a2020e1d67f06fa0566c327cb8c3",
+        "har_target.json": "1ebffcce80ceee69a2657c6444ac48477df95b9c5e9eeedadbdd12300cf862b3",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "fcc6a72b48c7c3b363e31be23972bbe250c20548112cafe93fa9a3121dd1823a",
+        "har_sentinel.json": "12b96a217c69c2bddcb4d7c2c8947347b01665b005187e6f5028c6c72889f25a"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_7b50ad9e_events.jsonl": "776ae09f54805ee8b24078d9bf7130438ba39f7889d16d6a4cd3c2b8f9c3d423"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "native-peaceful",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 0,
+      "capture_proposals": 0,
+      "progress_cycles": 0,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 7,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 0,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": false,
+      "observation_source": "native physical visibility and live civilian signals; initial HAR state declared",
+      "namespace": "hybrid",
+      "scenario": "hybrid-native-peaceful",
+      "native_officer_frames": 84,
+      "native_team_rounds": 28,
+      "result_sha256": "1314d607d2b28da7b846a9fbc2202d37ecf5e2fc903c4077aa087484084be86c",
+      "scenario_sha256": "b11e7c5935888411e983f4a9c154f5d40741b407c8e83322e92711db1f3b9d6b",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "7496f8ceaa632b5e1adf7879630348aceb16a2020e1d67f06fa0566c327cb8c3",
+        "har_target.json": "e6bed3fdb7ea12e590679ec0afce125bfd85463367ac082d30f72f923a1b8651",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "fcc6a72b48c7c3b363e31be23972bbe250c20548112cafe93fa9a3121dd1823a"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_616ea675_events.jsonl": "ee08e0db83f0aa7e45b23a396337f3a4d11beab1c284a3191a711692c6b38d82"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "native-hidden",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 0,
+      "capture_proposals": 0,
+      "progress_cycles": 0,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 7,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 0,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": false,
+      "observation_source": "native physical visibility and live civilian signals; initial HAR state declared",
+      "namespace": "hybrid",
+      "scenario": "hybrid-native-hidden",
+      "native_officer_frames": 84,
+      "native_team_rounds": 28,
+      "result_sha256": "e1feb5a8bfad51542851b4b7ef682904e4f144ec247f8d8df4602648170bec4c",
+      "scenario_sha256": "912d684326c4cb3013021eb7859e6e779a16936b4eabda5a56a4f2ac2263274c",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "c1aab15fc786cf22c3121ba63d5f13047bb1c8c8ea2efdfe26da4c9c6dc4d1ee",
+        "har_target.json": "1ebffcce80ceee69a2657c6444ac48477df95b9c5e9eeedadbdd12300cf862b3",
+        "har-topology.json": "09e6475b5176e01a5428221df58931a93469cf97e4f000f0b5f1687f106b8f3d",
+        "har_teams.json": "fcc6a72b48c7c3b363e31be23972bbe250c20548112cafe93fa9a3121dd1823a"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_6d1f5ecd_events.jsonl": "51c2215eccd665c6713bf6fa3b0f12a9eb40e6947e7a92986858ace1d8c67252"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "native-unavailable",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 0,
+      "capture_proposals": 0,
+      "progress_cycles": 0,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 7,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 0,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": false,
+      "observation_source": "native physical visibility and live civilian signals; initial HAR state declared",
+      "namespace": "hybrid",
+      "scenario": "hybrid-native-unavailable",
+      "native_officer_frames": 84,
+      "native_team_rounds": 28,
+      "result_sha256": "1b1f04dbd3336254c7a2e5c69d4737bfb5c55a22b6dbdb4271a3254a77d5ebb3",
+      "scenario_sha256": "3380993a7e16a88991a21355086e3a793c06d3ef6164efa91848fb99bb5f301c",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "7496f8ceaa632b5e1adf7879630348aceb16a2020e1d67f06fa0566c327cb8c3",
+        "har_target.json": "09e0e6b02cf0dd43ebf2b94735f68dcb60b43f0bcab7f82e8065f1f2813ce4e1",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "fcc6a72b48c7c3b363e31be23972bbe250c20548112cafe93fa9a3121dd1823a"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_003434e3_events.jsonl": "c67dabca24c11ee20628af0125b8bb0dafebabf8b3f5b65e73a4c7a281379576"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "capture-confirmed",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 1,
+      "progress_cycles": 3,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 8,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 1,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": true,
+      "observation_source": "native confirmed officer positions; declared stationary target state",
+      "namespace": "hybrid",
+      "scenario": "hybrid-capture-confirmed",
+      "native_officer_frames": 0,
+      "native_team_rounds": 0,
+      "result_sha256": "6966b96c4ac35d89c87ff3f4f03df8655d18772735a12b52fca471bebc3aefe8",
+      "scenario_sha256": "b46a933dc1eeafc56314ce7e143ab934c84a09e2f2bbb9085755317033d2373c",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "65ff514539305a82f7f4a3554286648c9a61c26f10ea9923ebd0a0cb96a8bc6b",
+        "har_target.json": "fcd9a71f72d7a1f8443f41703bc316d02910703112841ee3664d0c230255e8ef",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "753f46b077a8e94f33b3b9e2ff64de026b51722a5fddb2228c275d9226ab0348",
+        "har_sentinel.json": "12b96a217c69c2bddcb4d7c2c8947347b01665b005187e6f5028c6c72889f25a"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_4b87e23e_events.jsonl": "87f8f28b904e5094a62fd179c4021150b517f3a0fbc9c8a5046f878f70fe0595"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "physical-blocked",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 0,
+      "progress_cycles": 12,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 7,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 0,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": false,
+      "observation_source": "native confirmed officer positions; declared stationary target state",
+      "namespace": "hybrid",
+      "scenario": "hybrid-physical-blocked",
+      "native_officer_frames": 0,
+      "native_team_rounds": 0,
+      "result_sha256": "13b56c30718953d07fb0c2fc68e1e183e11cd140592a840f73097e79bfe09257",
+      "scenario_sha256": "e9c0edf22f07bb6917aeb96d713d993442ecfaf38ffd25547c5e086c56c0104f",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "91a71588dcebfe1c185c073edcbfd5c16e6fb28f83334cc11edcd2f20fdfe9c1",
+        "har_target.json": "49868df1dec247583f8c4ef272af5926bfbef994bc2da6efcd8b86f10f6444ba",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "686ed225eec47715d9abd5053312fe177d202db0b30adb82464fd7e9d7abc003"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_1c67f61a_events.jsonl": "69e0660423019117367b502f101f58a5d953706584eefb696833befe8fc724a9"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "native-capture",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 1,
+      "progress_cycles": 7,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 8,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 1,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": true,
+      "observation_source": "native physical visibility and live civilian signals; initial HAR state declared",
+      "namespace": "mobility",
+      "scenario": "mobility-native-capture",
+      "native_officer_frames": 84,
+      "native_team_rounds": 28,
+      "result_sha256": "8b11fa61c3cdf3b58c85d4e68169d8c419baedc9cbe1a58fc1ae17ed7cd3ad58",
+      "scenario_sha256": "360a0278f722a12dc815e8f51ce331724061dc2d73b9c4f86da3eb6229967c33",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "6d6cb7186d9f4bd056b720f739db23d6b9334b23d45bb68487ac5af2d8035200",
+        "har_target.json": "a8e9e180a098f9b590fa659dcc7091e7ebc8318a63a6ef0be1806d90c6989ccc",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "fa9940aa65bbd21284f6baaf4432b82e81eac88dc3f3b821957b5bd41caa0f37",
+        "har_sentinel.json": "210c359fbb5af70cf86081d9f74538a845785232ce576d73b739c033961d29ec"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_65bbc676_events.jsonl": "91318d8248aaab6dde3ea0aa1f2fe6db505c09f1aee0699061a1ad79033ba108"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "native-peaceful",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 0,
+      "capture_proposals": 0,
+      "progress_cycles": 0,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 7,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 0,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": false,
+      "observation_source": "native physical visibility and live civilian signals; initial HAR state declared",
+      "namespace": "mobility",
+      "scenario": "mobility-native-peaceful",
+      "native_officer_frames": 84,
+      "native_team_rounds": 28,
+      "result_sha256": "9530163afe02e68b1203ea292a250cf87fd1d803aacb35bb554ffd7726f1385e",
+      "scenario_sha256": "9b9d9f88e8ce362004ed68cfedfd17ff683114207cce15eceeadd8fd0614c318",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "6d6cb7186d9f4bd056b720f739db23d6b9334b23d45bb68487ac5af2d8035200",
+        "har_target.json": "24223770aff5ef7142686b5dbfa886bfc5eac313501fddf0552d5ec45c6c90cc",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "fa9940aa65bbd21284f6baaf4432b82e81eac88dc3f3b821957b5bd41caa0f37"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_f8ed2498_events.jsonl": "ec43fe90670895778fa2da9fc5ab2fb1ebf248580a36aed7832623c44f402a62"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "native-hidden",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 0,
+      "capture_proposals": 0,
+      "progress_cycles": 0,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 7,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 0,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": false,
+      "observation_source": "native physical visibility and live civilian signals; initial HAR state declared",
+      "namespace": "mobility",
+      "scenario": "mobility-native-hidden",
+      "native_officer_frames": 84,
+      "native_team_rounds": 28,
+      "result_sha256": "0b6be9b6a6aea7e0795648992a422b919dd7cb7e2a4cfc63535a55528adca7cd",
+      "scenario_sha256": "234e9059932c24c2be11727d3d5d0af9b21960ebdfa5e8d6e0c1f32a39c234ad",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "44baaf944d191fa606ae64ecec0486cff8de349259055245712f9b81002c6a8f",
+        "har_target.json": "a8e9e180a098f9b590fa659dcc7091e7ebc8318a63a6ef0be1806d90c6989ccc",
+        "har-topology.json": "09e6475b5176e01a5428221df58931a93469cf97e4f000f0b5f1687f106b8f3d",
+        "har_teams.json": "fa9940aa65bbd21284f6baaf4432b82e81eac88dc3f3b821957b5bd41caa0f37"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_ab8b4d89_events.jsonl": "1eff9bddeb5a00473147cf979530c7dd5974f813e0c83b8194f01ef30c1d1fcb"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "native-unavailable",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 0,
+      "capture_proposals": 0,
+      "progress_cycles": 0,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 7,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 0,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": false,
+      "observation_source": "native physical visibility and live civilian signals; initial HAR state declared",
+      "namespace": "mobility",
+      "scenario": "mobility-native-unavailable",
+      "native_officer_frames": 84,
+      "native_team_rounds": 28,
+      "result_sha256": "323c18449c17b8d35f000c42297fa13174aa35a24dfa016059de061edd3d59d7",
+      "scenario_sha256": "96961580a96b9a942c519e2dd1f259afbd8b9de1f2b39f45fbc031a5e5d85192",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "6d6cb7186d9f4bd056b720f739db23d6b9334b23d45bb68487ac5af2d8035200",
+        "har_target.json": "33e0f3fada7ac837dd182d0dc38899b20add5143bebd52dc1e4d22bfa592ee53",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "fa9940aa65bbd21284f6baaf4432b82e81eac88dc3f3b821957b5bd41caa0f37"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_782b40b2_events.jsonl": "f60b49b4cb8f30e5a2ba7cb4c8d38b06dbe11a927ca7e57c310e3f00725239ec"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "capture-confirmed",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 1,
+      "progress_cycles": 3,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 8,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 1,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": true,
+      "observation_source": "native confirmed officer positions; declared stationary target state",
+      "namespace": "mobility",
+      "scenario": "mobility-capture-confirmed",
+      "native_officer_frames": 0,
+      "native_team_rounds": 0,
+      "result_sha256": "d57e7e4124e45ed20d472b0676d667ed62bff4dbd69fa1b9f9f961adca349c61",
+      "scenario_sha256": "fa6d7e61cdb22a5653d23cf7522d98d8731591c5e3de85b1395c74df392d3e55",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "45ae14bb91c96661c614d9c6a8d76754360d6fe4c38a00b6d35250ea27d6dd78",
+        "har_target.json": "511920f02903cdf001cd7c0521a5f1897e1f2ad0e43562acce95e02a2073c94d",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "9f2fe1e1428f530e5b5b65d6e0a04b19263195e33aeb00852443678242eff493",
+        "har_sentinel.json": "210c359fbb5af70cf86081d9f74538a845785232ce576d73b739c033961d29ec"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_89d3cafe_events.jsonl": "8bf7900f6b00ff578844f0a6279ad9f7af12867cbddc21a823811ec66d2dbfcd"
+      }
+    },
+    {
+      "passed": true,
+      "mode": "physical-blocked",
+      "registered_teams": 2,
+      "dynamic_capture_teams": 1,
+      "capture_proposals": 0,
+      "progress_cycles": 12,
+      "physical_people_completed": 7,
+      "physical_positions_checked": 7,
+      "physical_motion_cycles": 90,
+      "confirmed_captures": 0,
+      "rejected_captures": 0,
+      "freed_cell_reoccupied": false,
+      "observation_source": "native confirmed officer positions; declared stationary target state",
+      "namespace": "mobility",
+      "scenario": "mobility-physical-blocked",
+      "native_officer_frames": 0,
+      "native_team_rounds": 0,
+      "result_sha256": "78a5ac51dbd1f08f0bc90b7d3f6a56582be21abca4f1d741d56ba7006ea61dab",
+      "scenario_sha256": "458a65c7919113323e7345479769ee89a0e5a25d8f4f6a313f72b57504b9f1f2",
+      "input_sha256": {
+        "har_registry.json": "2eb751aa738b03b6f1e176e9c382524bbd6bc6cfd4505e2948474a0dc8e4d5a6",
+        "har_officers.json": "81b4829f7cdfa8538cce0b5f77ed48522a15b0461b041ce8975ef9f482bfe43c",
+        "har_target.json": "1cb5e2a9c25921050c23077b7d5b51e16897484fbcb0c1d24e1d8bfde10d66e2",
+        "har-topology.json": "98e262a2391c63ffd90fa3d99495021349487f3b90bf3136a5977319575e926c",
+        "har_teams.json": "771d12430b4f5f93259db466c9353567c8f95d82eb9260afc0ce2b2a2a22c603"
+      },
+      "reports_sha256": {
+        "htc_simulation_2025-01-01_00-00-00_d4c2d6a2_events.jsonl": "a9dcf0f43b2051f077a5e763f1374d22796a619661a3413f870e64dfc209a129"
+      }
+    }
+  ],
+  "date": "2026-12-15",
+  "runtime": "single-node/discrete-event",
+  "root": "/tmp/htc-har-native-20261215",
+  "scope": "Native officer visibility/domain queries and live civilian mode/resistance queries with previous-tick signal history, integrated into team selection/cooperative capture. Initial HAR state declared; periodic HarCore behavior execution pending.",
+  "scala": {
+    "passed": 381,
+    "suites": 60,
+    "log": "/tmp/htc-har-perception-regression.log"
+  },
+  "python": {
+    "passed": 23,
+    "command": "PYTHONPATH=htc-locations /tmp/htc-har-contracts-env/bin/python -m pytest htc-locations/tests/test_actor_contracts.py htc-locations/tests/test_rail_actor_contracts.py -q"
+  },
+  "assembly": {
+    "passed": true,
+    "jar": "target/scala-3.3.5/hyperbolic-time-chamber-3.17.3.jar"
+  },
+  "validator_sha256": "ec6b110b7a966cd04e8a255421eaeaec9c74861f64e07f4b6d77970b8c554805",
+  "checks": [
+    "engineCompleted without runtimeFailed/engineErrors",
+    "native scenarios have empty initial PoliceTeam observations",
+    "every native observation and team round uses tick-1",
+    "native physical officer positions match every cooperative contribution",
+    "native detected violent target is exclusively reserved and captured",
+    "new Person occupies the removed target cell before original deadline",
+    "peaceful native target is observed without spawning an ArrestTeam",
+    "occluded target in same Node gives complete empty observations",
+    "configured target with missing HAR state gives unavailable observations",
+    "proposal-only blocked and declared-detection capture controls remain operational"
+  ],
+  "contracts_sha256": {
+    "Person.schema.json": "c39decd2789afe6a7d9933d94308c221c795dafc1f2a3a75272694657a4b52d7",
+    "PoliceTeam.schema.json": "e59102056218a0a3f4e89c774741b4a2a4e8411b7f6ebb8a824e9aeb3f2cbae7"
+  }
+}

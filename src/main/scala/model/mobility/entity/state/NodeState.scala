@@ -76,12 +76,21 @@ case class NodeState(
   permitApproaches: mutable.Map[Long, mutable.Set[Long]] = mutable.Map.empty,
   /** Destination links whose quotas were revoked and are not all back yet. */
   @JsonDeserialize(contentAs = classOf[java.lang.Long])
-  permitRevoking: mutable.Set[Long] = mutable.Set.empty
+  permitRevoking: mutable.Set[Long] = mutable.Set.empty,
+  spatial: Option[org.interscity.htc.model.spatial.walking.SpatialLinkState] = None
 ) extends BaseState(
       startTick = startTick,
       reporterType = reporterType,
       scheduleOnTimeManager = scheduleOnTimeManager
     ) {
+  private def sharedSpatial: Boolean = spatial.exists(_.config.junction.nonEmpty)
+  require(!sharedSpatial || simulationMode.contains(enumeration.SimulationModeEnum.MICRO),
+    "atomic spatial junctions require native MICRO connectors")
+  require(spatial.forall(_.config.road.isEmpty), "road spatial geometry belongs to Link")
+  require(!sharedSpatial || spatial.get.config.junction.map(_.connectorLinkId).toSet == junctionMovements.map(_.connectorLinkId).toSet,
+    "spatial junction must define an envelope for every native connector")
+  require(spatial.isEmpty || sharedSpatial || !simulationMode.contains(enumeration.SimulationModeEnum.MICRO),
+    "spatial pedestrian nodes do not yet support MICRO vehicle integration")
   require(!simulationMode.contains(enumeration.SimulationModeEnum.MICRO) || junctionMovements.nonEmpty,
     "an explicit MICRO node requires junction movements and physical connector Links")
   require(!simulationMode.contains(enumeration.SimulationModeEnum.MESO) || conflicts.forall(_.gapAcceptance.isEmpty),
