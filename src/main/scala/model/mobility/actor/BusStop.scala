@@ -94,7 +94,7 @@ class BusStop(
         BusStopMetrics.passengersLoaded.labels(data.label).inc(peopleToLoad.size)
         BusStopMetrics.passengersWaiting.dec(peopleToLoad.size)
 
-        report(
+        reportMirrored(
           data = Map(
             "event_type" -> "passengers_loaded",
             "bus_stop_id" -> getEntityId,
@@ -110,7 +110,7 @@ class BusStop(
 
         sendLoadPeopleToBus(peopleToLoad, event)
       case None =>
-        report(
+        reportMirrored(
           data = Map(
             "event_type" -> "passengers_loaded",
             "bus_stop_id" -> getEntityId,
@@ -178,7 +178,7 @@ class BusStop(
     }
     BusStopMetrics.passengersArrived.labels(data.label).inc()
     BusStopMetrics.passengersWaiting.inc()
-    report(
+    reportMirrored(
       data = Map(
         "event_type" -> "passenger_arrived_at_stop",
         "bus_stop_id" -> getEntityId,

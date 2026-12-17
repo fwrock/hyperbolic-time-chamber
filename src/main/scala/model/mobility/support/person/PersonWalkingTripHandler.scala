@@ -117,6 +117,12 @@ class PersonWalkingTripHandler(
             "walking_time_ticks" -> walkingTimeTicks,
             "arrival_tick" -> arrivalTick,
             "walking_speed" -> walkingSpeed,
+            // Publish the exact measured route; viewers must never run their own pathfinder.
+            // String IDs preserve Long precision through JSON/JavaScript.
+            "route" -> routeResult.toList.flatMap(_._2.toList).map { case (linkId, nodeId) =>
+              Map("link_id" -> linkId.toString, "to_node" -> nodeId.toString,
+                "length_m" -> linkLengthFn(linkId).get)
+            },
             "tick" -> currentTick
           ),
           "person_walking_start"

@@ -36,7 +36,8 @@ class LinkVehicleFlowHandler(
   findLeastOccupiedLaneFn:        () => Int,
   logDebugFn:                     String => Unit,
   reportFn: (Map[String,Any],String) => Unit = (_,_) => (),
-  pendingAdmissionFn: (Long,String,Long,EnterLinkData) => Boolean = (_,_,_,_) => true
+  pendingAdmissionFn: (Long,String,Long,EnterLinkData) => Boolean = (_,_,_,_) => true,
+  spatialEntryAllowedFn: (EnterLinkData, Int) => Boolean = (_, _) => true
 ) {
 
   /** Recomputes `currentSpeed`/`congestionFactor` from the link's current registered-vehicle
@@ -182,7 +183,8 @@ class LinkVehicleFlowHandler(
         val snapshot = fresh.microEntry.initialSnapshotTick.contains(pending.requestedTick)
         require(!snapshot || currentTickFn() == pending.requestedTick,
           "initial MICRO snapshot cannot be restored at a later tick")
-        val reason = if (snapshot) MicroEntryAdmission.snapshotReason(fresh,pending.data,lane)
+        val reason = if (!spatialEntryAllowedFn(checkedData, lane)) Some("entry_spatial_occupied")
+          else if (snapshot) MicroEntryAdmission.snapshotReason(fresh,pending.data,lane)
           else MicroEntryAdmission.reason(fresh,checkedData,lane,currentTickFn())
         require(!snapshot || reason.isEmpty, s"invalid initial MICRO snapshot: ${reason.getOrElse("")}")
         reason match {

@@ -288,7 +288,7 @@ class PersonPlanManagerSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
     val PlanStepResult.LegStarted(state4, nextTick4) = manager.step(state3, currentTick = 500): @unchecked
     nextTick4 shouldBe Some(500L) // zero-distance precomputed walk arrives instantly
     state4.cursor.executed.exists {
-      case WalkLeg(2L, 3L, _) => true
+      case WalkLeg(2L, 3L, _, _) => true
       case _                      => false
     } shouldBe true
     val choices = reports.collect { case (data, "person_mode_choice_resolved") => data }
@@ -369,7 +369,7 @@ class PersonPlanManagerSpec extends AnyFlatSpec with Matchers with BeforeAndAfte
     nextTick3 shouldBe Some(60L)
     decideCallCount shouldBe 2
     state3.cursor.executed.exists {
-      case WalkLeg(1L, 5L, _) => true
+      case WalkLeg(1L, 5L, _, _) => true
       case _                      => false
     } shouldBe true
     state3.tripExecution.asInstanceOf[TripExecutionState.Traveling].ptWait shouldBe None

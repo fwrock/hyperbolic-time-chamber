@@ -24,6 +24,7 @@ object ScheduledCivilBehavior extends CivilBehavior {
 object CivilBehavior {
   def forKind(kind: CivilBehaviorKind): CivilBehavior = kind match {
     case CivilBehaviorKind.Scheduled => ScheduledCivilBehavior
+    case CivilBehaviorKind.Lemos2015 => org.interscity.htc.model.civil.behavior.lemos.LemosBehavior
     case CivilBehaviorKind.Epstein => org.interscity.htc.model.civil.behavior.epstein.EpsteinBehavior
   }
 }

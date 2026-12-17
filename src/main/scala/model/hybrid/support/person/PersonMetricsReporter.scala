@@ -253,7 +253,8 @@ class PersonMetricsReporter(
     activitySequence: Int,
     nodeId: Long,
     endTime: String,
-    currentTick: Tick
+    currentTick: Tick,
+    eventId: Option[String] = None
   ): Unit =
     reportFn(
       Map(
@@ -264,7 +265,7 @@ class PersonMetricsReporter(
         "node_id" -> nodeId,
         "end_time" -> endTime,
         "tick" -> currentTick
-      ),
+      ) ++ eventId.map(id => Map("event_id" -> id)).getOrElse(Map.empty),
       "person_activity_start"
     )
 

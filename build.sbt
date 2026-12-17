@@ -1,7 +1,7 @@
 import sbt.Keys.libraryDependencies
 import scala.collection.Seq
 
-ThisBuild / version := "3.17.1"
+ThisBuild / version := "3.17.3"
 
 ThisBuild / scalaVersion := "3.3.5"
 

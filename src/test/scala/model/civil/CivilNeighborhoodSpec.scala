@@ -56,4 +56,19 @@ class CivilNeighborhoodSpec extends AnyFlatSpec with Matchers {
     CivilNeighborhood.observe(restored, "self", 1L, 0L).otherActiveCitizens shouldBe 1
     CivilNeighborhood.observe(restored, "self", 1L, 0L).police shouldBe 2
   }
+  it should "use spatial identities across nodes without adding invisible colocated people or aggregate police" in {
+    val a = CivilEntityRef(1, "civil.Civilian")
+    val b = CivilEntityRef(2, "civil.Civilian")
+    val officer = CivilEntityRef(3, "civil.Police")
+    val state = CivilEnvironmentState(members = Map(a.key -> List(active), b.key -> List(active.copy(nodeId = 2))),
+      policeMembers = Map(officer.key -> List(active.copy(nodeId = 2))),
+      policeDeployments = List(CivilPoliceDeployment(1, 50)))
+    val observed = CivilNeighborhood.observe(state, "self", 1, 10, Some(Vector(b, officer)))
+    observed.otherActiveCitizens shouldBe 1
+    observed.police shouldBe 1
+    CivilNeighborhood.observe(state, "self", 1, 10, Some(Vector.empty)).otherActiveCitizens shouldBe 0
+    CivilNeighborhood.observe(state, "self", 1, 10, Some(Vector.empty)).police shouldBe 0
+    CivilNeighborhood.observe(state, "self", 1, 10).police shouldBe 50
+  }
+
 }

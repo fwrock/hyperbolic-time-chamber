@@ -141,7 +141,8 @@ class PersonPlanManager(
       activitySequence = activitySequence,
       nodeId = activity.nodeId,
       endTime = activity.endTime.toString,
-      currentTick = currentTick
+      currentTick = currentTick,
+      eventId = activity.eventId
     )
     logDebug(s"$personId arrived at ${activity.activityType} (${activity.nodeId})")
 
@@ -195,6 +196,17 @@ class PersonPlanManager(
     }
 
     leg match {
+      case w: WalkLeg if w.spatial.nonEmpty =>
+        val generation = Math.addExact(state.spatialWalkSequence, 1L)
+        val begin = org.interscity.htc.model.spatial.walking.BeginSpatialWalk(generation,
+          w.originNodeId, w.destinationNodeId, w.spatial.get)
+        val traveling = TripExecutionState.Traveling(physicalNodeId = w.originNodeId, tripId = tripId,
+          legStartTick = currentTick, replanStrategyId = replanStrategyId, replanAllowedModes = replanAllowedModes,
+          accumulatedDistance = accumulatedDistance,
+          spatialWalking = Some(org.interscity.htc.model.spatial.walking.SpatialPersonWalk(generation, begin)))
+        reportFn(Map("person_id" -> personId, "origin" -> w.originNodeId, "destination" -> w.destinationNodeId,
+          "link_id" -> w.spatial.get.linkId.toString, "tick" -> currentTick, "physical" -> true), "person_walking_start")
+        LegStarted(state.copy(cursor = next, tripExecution = traveling, spatialWalkSequence = generation), None)
       case w: WalkLeg =>
         walkingHandler.initiateWalkingTrip(w, currentTick, logWarn) match {
           case Some(progress) =>
@@ -308,7 +320,7 @@ class PersonPlanManager(
     resolved: Option[Either[NoViableJourney, List[AtomicLeg]]] = None
   ): PlanStepResult =
     state.tripExecution match {
-      case t @ TripExecutionState.Traveling(physicalNodeId, _, _, Some(ptWait), replanStrategyId, replanAllowedModes, _, _) =>
+      case t @ TripExecutionState.Traveling(physicalNodeId, _, _, Some(ptWait), replanStrategyId, replanAllowedModes, _, _, _) =>
         val waited = currentTick - ptWait.waitingSinceTick
         logWarn(s"$personId PT wait for line ${ptWait.line} timed out after $waited ticks — triggering replan")
 
@@ -406,9 +418,21 @@ class PersonPlanManager(
     * i.e. a walking leg has just arrived (private-vehicle legs never self-schedule; see
     * `onLegAdvanced`).
     */
+  def completeSpatialWalk(state: PersonState, distance: Double, currentTick: Tick): PlanStepResult = {
+    val traveling = state.tripExecution.asInstanceOf[TripExecutionState.Traveling]
+    require(traveling.spatialWalking.nonEmpty && distance.isFinite && distance >= 0.0,
+      "physical completion without an active measured walk")
+    continueAfterWalkArrival(state.copy(tripExecution = traveling.copy(spatialWalking = None,
+      walking = Some(model.hybrid.entity.state.WalkingLegProgress(distance, currentTick)))), currentTick)
+  }
+
+  def failSpatialWalk(state: PersonState, currentTick: Tick, reason: String): PlanStepResult =
+    abortCurrentRun(state.cursor, state, currentTick, s"physical walking rejected: $reason")
+
   def continueAfterWalkArrival(state: PersonState, currentTick: Tick): PlanStepResult =
     (state.cursor.executed.lastOption, state.tripExecution) match {
       case (Some(w: WalkLeg), t: TripExecutionState.Traveling) =>
+        if (t.spatialWalking.nonEmpty) return LegStarted(state, t.spatialWalking.flatMap(_.retryAt))
         val progress = t.walking.getOrElse(throw new IllegalStateException("walking arrival without recorded route distance"))
         if (currentTick < progress.arrivalTick) LegStarted(state, Some(progress.arrivalTick))
         else {

@@ -43,6 +43,18 @@ scripts/*
 !scripts/validate-hybrid-boundaries.py
 !scripts/validate-structured-configuration.py
 !scripts/validate-civil-coupling.py
+!scripts/validate-spatial-walking.py
+!scripts/validate-spatial-road.py
+!scripts/validate-spatial-junction.py
+!scripts/validate-civil-spatial-participation.py
+!scripts/validate-lemos.py
+!scripts/validate-har-teams.py
+!scripts/validate-har-retreat.py
+!scripts/validate-har-surround.py
+!scripts/validate-har-other-arrest.py
+!scripts/validate-har-actions.py
+!scripts/validate-har-integrated.py
+!scripts/validate-har-urban-impact.py
 !scripts/validate-disruption-events.py
 !scripts/validate-micro-disruption-events.py
 !scripts/validate-micro-entry-offers.py
@@ -270,3 +282,5 @@ scripts/tests/*
 .codex/
 .agents/
 .metals/
+!scripts/validate-civil-adhesion.py
+!scripts/validate-civil-enrichment.py

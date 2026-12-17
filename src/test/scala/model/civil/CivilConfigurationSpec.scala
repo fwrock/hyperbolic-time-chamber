@@ -84,6 +84,37 @@ class CivilConfigurationSpec extends AnyFlatSpec with Matchers {
     JsonUtil.fromJson[CivilState](JsonUtil.toJson(state)) shouldBe state
   }
 
+  it should "load independent adhesion and an absolute event end without changing legacy defaults" in {
+    CivilConfig.fromConfig(ConfigFactory.load()).adhesion shouldBe None
+    CivilConfig.fromConfig(ConfigFactory.load()).eventEndTick shouldBe None
+    val config = CivilConfig.fromConfig(ConfigFactory.parseString("""
+      htc.civil {
+        enabled = true
+        destination-node-id = 2
+        event-end-tick = 700
+        adhesion { kind = Probability, probability-per-evaluation = 0.25, seed = 41 }
+      }
+    """))
+    config.eventEndTick shouldBe Some(700L)
+    config.adhesion shouldBe Some(CivilAdhesionConfig(CivilAdhesionKind.Probability, Some(0.25), 41))
+    val a = CivilState(config).initialized(9223372036854770000L)
+    a.adhesionSeed should not be CivilState(config).initialized(9223372036854770001L).adhesionSeed
+    a.initialized(9223372036854770000L) shouldBe a
+    JsonUtil.fromJson[CivilState](JsonUtil.toJson(a)) shouldBe a
+  }
+
+  it should "reject ambiguous policies, missing probabilities and invalid absolute timing" in {
+    an[IllegalArgumentException] should be thrownBy CivilAdhesionConfig(CivilAdhesionKind.Probability)
+    for (p <- List(-0.1, 1.1, Double.NaN, Double.PositiveInfinity)) {
+      an[IllegalArgumentException] should be thrownBy CivilAdhesionConfig(CivilAdhesionKind.Probability, Some(p))
+    }
+    an[IllegalArgumentException] should be thrownBy CivilAdhesionConfig(CivilAdhesionKind.Scheduled, Some(0.5))
+    an[IllegalArgumentException] should be thrownBy CivilConfig(plannedParticipation = true,
+      adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Scheduled)))
+    an[IllegalArgumentException] should be thrownBy CivilConfig(adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Model)))
+    an[IllegalArgumentException] should be thrownBy CivilConfig(eventEndTick = Some(0))
+  }
+
   "Civil actor selection" should "resolve one stable class label to the active model" in {
     val active = ModelBindings.active
     StringUtil.getModelClassName("civil.actor.Civilian") shouldBe

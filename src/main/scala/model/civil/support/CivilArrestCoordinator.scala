@@ -14,10 +14,14 @@ object CivilArrestCoordinator {
     val visible = if (request.vision == PoliceVision.CoLocated || request.requireSameNode) Set(request.nodeId)
       else s.neighborhoods.get(request.nodeId.toString).fold(Set.empty[Long])(_.nodes.toSet) + request.nodeId
     val reserved = s.pendingArrests.valuesIterator.map(_.target.key).toSet ++ s.custody.keySet
+    val spatial = request.visibleEntities.map(_.map(_.key).toSet)
     val candidates = s.members.iterator.filterNot(p => reserved(p._1)).flatMap { case (member, history) =>
       for {
         presence <- history.find(_.tick < now)
-        if presence.stationary && presence.status == CivilStatus.Active && visible(presence.nodeId)
+        if presence.stationary && presence.status == CivilStatus.Active &&
+          (!request.lemosCapture || presence.behavior == CivilBehaviorKind.Lemos2015) &&
+          spatial.fold(visible(presence.nodeId))(_(member)) &&
+          (!(request.requireSameNode || request.vision == PoliceVision.CoLocated) || presence.nodeId == request.nodeId)
         target <- s.memberRefs.get(member)
       } yield (target, presence.nodeId)
     }.toVector.sortBy(p => (p._1.id, p._1.classType))
@@ -68,6 +72,9 @@ final class CivilArrestCoordinator(
       case Some(op) if request.requestId < op.requestId || op.pendingArrestId.nonEmpty =>
         rejected(CivilArrestReason.StaleRequest)
         return
+      case Some(op) if op.busyUntilTick.exists(_ > tickFn()) =>
+        rejected(CivilArrestReason.PoliceBusy)
+        return
       case _ => ()
     }
     CivilArrestCoordinator.select(s, request, tickFn()) match {
@@ -79,10 +86,10 @@ final class CivilArrestCoordinator(
       case Some((target, node)) =>
         val sequence = Math.addExact(s.arrestSequence, 1L)
         val id = s"civil-arrest:${environmentIdFn()}:$sequence"
-        val pending = CivilPendingArrest(id, target, node, request.durationTicks, tickFn(), List(route))
+        val pending = CivilPendingArrest(id, target, node, request.durationTicks, tickFn(), List(route), request.confrontationTicks)
         setStateFn(s.copy(arrestSequence = sequence, pendingArrests = s.pendingArrests.updated(id, pending),
           policeOperations = s.policeOperations.updated(police.key, CivilPoliceOperation(request.requestId, Some(id)))))
-        detainFn(target, DetainCivilian(id, node, request.durationTicks))
+        detainFn(target, DetainCivilian(id, node, request.durationTicks, request.confrontationTicks))
     }
   }
 
@@ -94,13 +101,14 @@ final class CivilArrestCoordinator(
         consumeFn(CivilArrestCoordinator.key(reply.arrestId))
         val accepted = reply.accepted && reply.releaseTick.nonEmpty
         val outcome = CivilArrestOutcome(Some(reply.arrestId), Some(pending.target), accepted,
-          if (accepted) CivilArrestReason.Accepted else reply.reason, reply.releaseTick)
+          if (accepted) CivilArrestReason.Accepted else reply.reason, reply.releaseTick,
+          if (accepted) reply.confrontationUntilTick else None)
         val custody = if (accepted && reply.releaseTick.exists(_ > tickFn()))
           s.custody.updated(pending.target.key, CivilCustody(reply.arrestId, pending.target,
             reply.releaseTick.get - pending.durationTicks, reply.releaseTick.get)) else s.custody
         var operations = s.policeOperations
         pending.replies.foreach { route => operations = operations.updated(route.police.key,
-          CivilPoliceOperation(route.requestId, outcome = Some(outcome))) }
+          CivilPoliceOperation(route.requestId, outcome = Some(outcome), busyUntilTick = outcome.confrontationUntilTick)) }
         setStateFn(s.copy(pendingArrests = s.pendingArrests - reply.arrestId, custody = custody, policeOperations = operations))
         pending.replies.foreach(answer(_, outcome))
         reportFn(Map("tick" -> tickFn(), "arrest_id" -> reply.arrestId, "target_id" -> pending.target.id,

@@ -109,4 +109,38 @@ class CivilArrestCoordinatorSpec extends AnyFlatSpec with Matchers {
     CivilArrestCoordinator.select(f.state, request().copy(requireSameNode = false), 10L).get._1 shouldBe far
     CivilArrestCoordinator.select(f.state, request().copy(requireSameNode = false, vision = PoliceVision.CoLocated), 10L) shouldBe None
   }
+  it should "select only spatially observed identities while retaining the same-node arrest policy" in {
+    val far = citizen.copy(id = 9)
+    val state = CivilEnvironmentState(members = Map(citizen.key -> List(CivilPresence(-1, 1, CivilStatus.Active)),
+      far.key -> List(CivilPresence(-1, 2, CivilStatus.Active))), memberRefs = Map(citizen.key -> citizen, far.key -> far))
+    val spatial = request().copy(visibleEntities = Some(Vector(far)), requireSameNode = false)
+    CivilArrestCoordinator.select(state, spatial, 10).map(_._1) shouldBe Some(far)
+    CivilArrestCoordinator.select(state, spatial.copy(requireSameNode = true), 10) shouldBe None
+    CivilArrestCoordinator.select(state, spatial.copy(visibleEntities = Some(Vector.empty)), 10) shouldBe None
+    CivilArrestCoordinator.select(state, request(), 10).map(_._1) shouldBe Some(citizen)
+  }
+
+  it should "reserve a Lemos confrontation, acknowledge immediately and reject another capture while the officer is busy" in {
+    val f = new Fixture
+    f.state = f.state.copy(members = Map(citizen.key -> List(CivilPresence(-1, 1, CivilStatus.Active,
+      behavior = CivilBehaviorKind.Lemos2015))))
+    val capture = request().copy(lemosCapture = true, confrontationTicks = 4)
+    f.handler.requested(event(police, capture), capture)
+    val (target, command) = f.commands.head
+    command.confrontationTicks shouldBe 4L
+    val reply = CivilDetentionReply(command.arrestId, 77, true, CivilArrestReason.Accepted, Some(34), Some(14))
+    f.handler.completed(event(target, reply), reply)
+    f.state.pendingArrests shouldBe empty
+    f.state.policeOperations(police.key).busyUntilTick shouldBe Some(14L)
+    f.state.custody(citizen.key).beganTick shouldBe 14L
+    f.replies.last._2.asInstanceOf[CivilArrestResult].outcome.confrontationUntilTick shouldBe Some(14L)
+    f.handler.requested(event(police, capture), capture)
+    f.replies.last._2.asInstanceOf[CivilArrestResult].outcome.accepted shouldBe true
+    val another = capture.copy(requestId = 2)
+    f.handler.requested(event(police, another), another)
+    f.replies.last._2.asInstanceOf[CivilArrestResult].outcome.reason shouldBe CivilArrestReason.PoliceBusy
+    f.commands.size shouldBe 1
+    JsonUtil.fromJson[CivilEnvironmentState](JsonUtil.toJson(f.state)).policeOperations shouldBe f.state.policeOperations
+  }
+
 }

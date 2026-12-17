@@ -41,6 +41,7 @@ class LinkVehicleFlowHandler(
   logDebugFn:                     String => Unit,
   reportFn: (Map[String,Any],String) => Unit = (_,_) => (),
   pendingAdmissionFn: (Long,String,Long,EnterLinkData) => Boolean = (_,_,_,_) => true,
+  spatialEntryAllowedFn: (EnterLinkData, Int) => Boolean = (_, _) => true,
   scheduleDelegatedFn: (core.runtime.DelegatedWake, Tick) => Unit = (_, _) => (),
   leaveWithoutReplyFn: () => Boolean = () => model.mobility.util.VehicleSimulationConfig.leaveWithoutReply,
   leavesAtGrantFn: () => Boolean = () => model.mobility.util.VehicleSimulationConfig.linkLeavesAtGrant,
@@ -312,7 +313,8 @@ class LinkVehicleFlowHandler(
         val snapshot = fresh.microEntry.initialSnapshotTick.contains(pending.requestedTick)
         require(!snapshot || currentTickFn() == pending.requestedTick,
           "initial MICRO snapshot cannot be restored at a later tick")
-        val reason = if (snapshot) MicroEntryAdmission.snapshotReason(fresh,pending.data,lane)
+        val reason = if (!spatialEntryAllowedFn(checkedData, lane)) Some("entry_spatial_occupied")
+          else if (snapshot) MicroEntryAdmission.snapshotReason(fresh,pending.data,lane)
           else MicroEntryAdmission.reason(fresh,checkedData,lane,currentTickFn())
         require(!snapshot || reason.isEmpty, s"invalid initial MICRO snapshot: ${reason.getOrElse("")}")
         reason match {

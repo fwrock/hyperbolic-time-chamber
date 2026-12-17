@@ -13,6 +13,7 @@ trait CivilMobilityPort {
   def depart(destination: Long, duration: Long): Boolean
   def returnToRoutine(): Boolean
   def restoreRoutine(): Unit
+  def moveAtSite(target: org.interscity.htc.model.spatial.geometry.Point2, motionId: Long): Boolean = false
   def requestObservation(): Unit = throw new UnsupportedOperationException("civil perception port unavailable")
   def publishPresence(stationary: Boolean): Unit = ()
   def canDetain: Boolean = canChangeActivity

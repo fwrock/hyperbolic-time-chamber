@@ -184,7 +184,13 @@ case class PersonState(
   var scheduleCompleteReported: Boolean = false,
   civil: Option[org.interscity.htc.model.civil.entity.state.CivilState] = None,
   civilContinuation: Option[CivilPlanContinuation] = None,
-  civilPolice: Option[org.interscity.htc.model.civil.entity.state.PoliceState] = None
+  civilPolice: Option[org.interscity.htc.model.civil.entity.state.PoliceState] = None,
+  spatialWalkSequence: Long = 0L,
+  spatialActivityHold: Option[org.interscity.htc.model.spatial.walking.SpatialActivityHold] = None,
+  spatialVision: Option[org.interscity.htc.model.spatial.SpatialVisionConfig] = None,
+  spatialObservationSequence: Long = 0L,
+  pendingSpatialObservation: Option[org.interscity.htc.model.spatial.PendingSpatialObservation] = None,
+  lastSpatialObservation: Option[org.interscity.htc.model.spatial.SpatialObservation] = None
 ) extends BaseState(
       startTick = startTick,
       scheduleOnTimeManager = scheduleOnTimeManager
@@ -212,6 +218,8 @@ case class PersonState(
   def withInternedStrings: PersonState =
     copy(
       originalPlan = originalPlan.map(PersonState.internPlanElement),
+      spatialActivityHold = spatialActivityHold.map(h => h.copy(placement = h.placement.copy(
+        entity = h.placement.entity.copy(classType = StringPool.intern(h.placement.entity.classType))))),
       civilContinuation = civilContinuation.map(c => c.copy(remaining = c.remaining.map(PersonState.internPlanElement))),
       cursor = cursor.copy(
         executed = cursor.executed.map(PersonState.internExecuted),

@@ -80,10 +80,43 @@ class Link(
       properties = properties
     ) {
 
+  protected def spatialTopology(config: org.interscity.htc.model.spatial.walking.SpatialLinkConfig):
+    org.interscity.htc.model.spatial.SpatialTopology =
+    org.interscity.htc.model.spatial.walking.SpatialTopologyResources.get(core.change.ChangeRuntime(context.system).current, config)
+
+  private lazy val spatialRoadHandler = new model.mobility.support.link.LinkSpatialRoadHandler(
+    () => state, s => state = s, () => getEntityId.toLong, () => currentTick, spatialTopology)
+
+  private lazy val spatialWalkingHandler = new org.interscity.htc.model.spatial.walking.SpatialLinkWalkingHandler(
+    stateFn = () => state.spatial, setStateFn = value => state = state.copy(spatial = Some(value)),
+    linkIdFn = () => getEntityId.toLong, endpointsFn = () => (state.from, state.to), tickFn = () => currentTick,
+    topologyFn = config => spatialTopology(config),
+    sendFn = (id, shard, data, kind) => sendMessageTo(id, shard, data, kind, LoadBalancedDistributed),
+    scheduleFn = tick => scheduleLinkWake(tick), reportFn = (data, label) => report(data, label),
+    domainShardFn = domain => s"mobility.actor.${domain.kind}",
+    requestFn = Some((id, shard, data, kind, key, replyKind) => requestInteraction(id, shard, data, kind, key, replyKind)),
+    consumeReplyFn = (key, kind, seq) => {
+      val matched = matchesAwaitedReply(key, kind, seq)
+      if (matched) consumeAwaitedReply(key)
+      matched
+    })
+
+  override protected def isKnownSupersededReply(event: ActorInteractionEvent): Boolean = event.data match {
+    case reply: org.interscity.htc.model.spatial.walking.SpatialTransferReply =>
+      !isAwaitingReply(org.interscity.htc.model.spatial.walking.SpatialTransferProtocol.replyKey(reply.key, reply.phase),
+        org.interscity.htc.model.spatial.walking.SpatialTransferProtocol.replyKind(reply.phase), reply.requestSeq)
+    case _ => super.isKnownSupersededReply(event)
+  }
+
   override protected def validateRuntimeCapabilities(): Unit = {
     model.mobility.util.HybridRuntimeCapabilities.validateAccountedRouting(DynamicWeightCache.configuredStrategy,
       getCurrentTimeManagerType)
     val clock = core.util.SimulationClock.current
+    require(state.spatial.isEmpty || clock.secondsPerTick == 1.0, "physical walking requires one-second scenario ticks")
+    if (state.spatial.nonEmpty) {
+      spatialRoadHandler.validate()
+      spatialWalkingHandler.validate()
+    }
     require(!state.downstreamLookahead || math.abs(state.microTimeStep - clock.secondsPerTick) < 1e-9,
       "downstream lookahead requires one physics step per scenario tick")
     if (clock.secondsPerTick != 1.0) {
@@ -97,6 +130,7 @@ class Link(
 
   override protected def internStateStrings(s: LinkState): LinkState =
     s.copy(
+      spatial = s.spatial.map(_.interned),
       disruptions = s.disruptions.map(d => d.copy(id = StringPool.intern(d.id))),
       disruptedTraversals = s.disruptedTraversals.map(t => t.copy(shardId = StringPool.intern(t.shardId))),
       following = s.following.copy(otherSubscribers = s.following.otherSubscribers.map(p =>
@@ -262,6 +296,7 @@ class Link(
     metricsReporter               = metricsReporter,
     logDebugFn                    = msg => logDebug(msg),
     observeDisruptionsFn = tick => disruptionHandler.observeMicro(tick),
+    spatialRestrictionsFn = tick => spatialRoadHandler.restrictions(tick),
     downstreamLeadersFn           = tick => followingHandler.leaders(tick),
     downstreamLaneLeaderFn        = tick => (road, lane, self) => followingHandler.laneLeader(tick, road, lane, self),
     reportFn = (data,label) => report(data,label),
@@ -299,6 +334,7 @@ class Link(
     findLeastOccupiedLaneFn     = () => microSimHandler.findLeastOccupiedLane(),
     logDebugFn                  = msg => logDebug(msg),
     reportFn                    = (data,label) => report(data,label),
+    spatialEntryAllowedFn = (data, lane) => spatialRoadHandler.entryAllowed(data, lane),
     pendingAdmissionFn = (id,shard,seq,data) => disruptionHandler.beforeEntry(
       ActorInteractionEvent(tick=currentTick,lamportTick=currentTick,actorRefId=id,shardRefId=shard,
         actorPathRef="",actorClassType=shard,data=data,resourceId="",seq=seq),data),
@@ -310,7 +346,8 @@ class Link(
     stateFn=() => state,setStateFn=s => state=s,tickFn=() => currentTick,linkIdFn=() => getEntityId.toLong,
     sendFn=(id,shard,data,eventType) => sendMessageTo(entityId=id,shardId=shard,data=data,
       eventType=eventType,actorType=LoadBalancedDistributed),
-    scheduleFn=tick => scheduleEvent(tick),reportFn=(data,label) => report(data,label),
+    scheduleFn=tick => scheduleLinkWake(tick),reportFn=(data,label) => report(data,label),
+    spatialEntryAllowedFn=data => spatialRoadHandler.entryAllowed(data, 0),
     enteredFn=id => {
       vehicleEntryTick.put(id,currentTick)
       vehicleWaitingSeconds.getOrElseUpdate(id,0.0)
@@ -376,7 +413,10 @@ class Link(
       entityId  = nodeId,
       shardId   = "mobility.actor.Node",
       data      = RegisterLinkCapacityData(linkId = getEntityId.toLong, capacity = state.capacity.toInt,
-        simulationMode = Some(state.simulationMode), capacityManagedByLink = state.mesoCapacity.nonEmpty),
+        simulationMode = Some(state.simulationMode), capacityManagedByLink = state.mesoCapacity.nonEmpty,
+        atomicTransfer = state.junctionGeometry.exists(_.atomicTransfer),
+        junctionPath = state.junctionGeometry.toVector.flatMap(_.shape).map(p =>
+          org.interscity.htc.model.spatial.geometry.Point2(p.x, p.y))),
       eventType = EventTypeEnum.RegisterLinkCapacity.toString,
       actorType = LoadBalancedDistributed
     )
@@ -385,6 +425,13 @@ class Link(
 
   override def actInteractWith(event: ActorInteractionEvent): Unit =
     event.data match {
+      case query: org.interscity.htc.model.spatial.SpatialDomainObservationRequest =>
+        val domain = org.interscity.htc.model.spatial.SpatialDomainRef(
+          org.interscity.htc.model.spatial.SpatialDomainKind.Link, getEntityId.toLong)
+        replyInteraction(event, org.interscity.htc.model.spatial.SpatialPerception.domainReply(
+          state.spatial, domain, query, event.seq, currentTick), org.interscity.htc.model.spatial.SpatialPerception.ReplyKind)
+      case message: org.interscity.htc.model.spatial.walking.SpatialTransferMessage => spatialWalkingHandler.receiveTransfer(event, message)
+      case command: org.interscity.htc.model.spatial.walking.SpatialWalkCommand => spatialWalkingHandler.receive(event, command)
       case data: SetLinkProtestCount =>
         val updated = LinkProtestHandler.update(state.protest, event.actorRefId,
           org.interscity.htc.core.util.str.StringUtil.getModelClassName(event.actorClassType) ==
@@ -442,9 +489,11 @@ class Link(
     */
   override protected def actSpontaneous(event: SpontaneousEvent): Unit = {
     val nextDisruption = disruptionHandler.onTick()
+    spatialRoadHandler.syncVehicles()
+    val nextSpatial = if (state.spatial.nonEmpty) spatialWalkingHandler.onTick() else None
     val nextExit = vehicleFlowHandler.answerDueExits()
     def finishMerged(next: Option[Tick]): Unit =
-      onFinishSpontaneous((next ++ nextExit ++ nextDisruption).minOption)
+      onFinishSpontaneous((next ++ nextExit ++ nextDisruption ++ nextSpatial).minOption)
     // logInfo(s"[LINK] actSpontaneous tick=$currentTick id=$getEntityId =${state.isMicroMode} vehicles=${if (state.isMicroMode) state.totalVehiclesInMicro else 0}")
     if (state.mesoCapacity.nonEmpty) {
       finishMerged(mesoCapacityHandler.onTick())
@@ -479,6 +528,7 @@ class Link(
     emptyGraceTick = 0
     microTickScheduled = true
     microSimHandler.handleGlobalTick(currentTick)
+    spatialRoadHandler.syncVehicles()
     followingHandler.publish()
 
     val hasVehiclesAfterTick = state.totalVehiclesInMicro > 0 || state.pendingMicroEntries.nonEmpty
@@ -500,6 +550,12 @@ class Link(
   }
 
   private def handleEnterLink(event: ActorInteractionEvent, data: EnterLinkData): Unit = {
+    require(state.spatial.isEmpty || state.spatial.exists(_.config.road.nonEmpty),
+      "vehicles cannot enter an exclusive spatial pedestrian link")
+    if (state.spatial.exists(_.config.road.nonEmpty)) {
+      require(data.actorType == model.mobility.entity.state.enumeration.ActorTypeEnum.Car && !data.mesoOriginAtEnd,
+        "shared spatial roads currently support full-link Car traversals only")
+    }
     if (!disruptionHandler.beforeEntry(event, data)) return
     metricsReporter.ensureSummaryTick(currentTick)
     logDebug(s"Vehicle ${event.actorRefId} entering link (mode=${state.simulationMode})")

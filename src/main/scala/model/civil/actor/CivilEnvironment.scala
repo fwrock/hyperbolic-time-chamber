@@ -68,17 +68,50 @@ class CivilEnvironment(properties: Properties) extends SimulationBaseActor[Civil
       CreationTypeEnum.valueOf(event.actorType))
     val member = source.key
     event.data match {
+      case authorize: HarAuthorizeCapture =>
+        val (updated, status) = org.interscity.htc.model.civil.support.HarTeamRegistry.authorize(state, source, authorize.claim)
+        state = updated
+        replyInteraction(event, HarCaptureRegistryReply(event.seq, authorize.claim.generation, false, status), "HarCaptureRegistryReply")
+      case commit: HarCommitCapture =>
+        val (updated, status) = org.interscity.htc.model.civil.support.HarTeamRegistry.commit(state, source, commit.claim)
+        state = updated
+        replyInteraction(event, HarCaptureRegistryReply(event.seq, commit.claim.generation, true, status), "HarCaptureRegistryReply")
+      case abort: HarAbortCapture =>
+        state = org.interscity.htc.model.civil.support.HarTeamRegistry.abort(state, source, abort.claim)
+        replyInteraction(event, HarCaptureRegistryReply(event.seq, abort.claim.generation, false,
+          if (source.key == HarTeamInterning.ref(abort.claim.target.target).key) HarRegistryStatus.Granted else HarRegistryStatus.Invalid), "HarCaptureRegistryReply")
+      case register: HarRegisterTeam =>
+        val (updated, status) = org.interscity.htc.model.civil.support.HarTeamRegistry.register(state, source, register.members)
+        state = updated
+        replyInteraction(event, HarRegistryReply(event.seq, 0, status), "HarRegistryReply")
+      case request: HarClaimTarget =>
+        val (updated, status) = org.interscity.htc.model.civil.support.HarTeamRegistry.claim(state, source, request.claim)
+        state = updated
+        report(Map("tick" -> currentTick, "team_id" -> source.id, "target_id" -> request.claim.target.target.id,
+          "generation" -> request.claim.generation, "status" -> status.toString), "har_target_claimed")
+        replyInteraction(event, HarRegistryReply(event.seq, request.claim.generation, status), "HarRegistryReply")
+      case release: HarReleaseTarget =>
+        val updated = org.interscity.htc.model.civil.support.HarTeamRegistry.release(state, source, release.claim)
+        if (updated != state) report(Map("tick" -> currentTick, "target_id" -> release.claim.target.target.id,
+          "generation" -> release.claim.generation), "har_target_released")
+        state = updated
       case request: ObserveCivilNeighborhood =>
-        val observation = CivilNeighborhood.observe(state, member, request.nodeId, currentTick)
+        val base = CivilNeighborhood.observe(state, member, request.nodeId, currentTick, request.visibleEntities)
+        val observation = if (request.includeLemos) {
+          val global = org.interscity.htc.model.civil.support.LemosPopulation.snapshot(state, currentTick)
+          state = state.copy(lemosGlobalSnapshot = Some(global))
+          base.copy(lemos = Some(org.interscity.htc.model.civil.support.LemosPopulation.observe(
+            state, member, request.nodeId, currentTick, request.visibleEntities, global)))
+        } else base
         replyInteraction(event, CivilNeighborhoodObserved(request.requestId, event.seq, observation),
           CivilEventType.CivilNeighborhoodObserved.toString)
       case update: CivilPresenceChanged =>
         state = CivilNeighborhood.updated(state, member,
-          CivilPresence(currentTick, update.nodeId, update.status, update.stationary, update.phase))
+          CivilPresence(currentTick, update.nodeId, update.status, update.stationary, update.phase, update.behavior))
         state = state.copy(memberRefs = state.memberRefs.updated(member, source))
       case update: PolicePresenceChanged =>
         val updated = CivilNeighborhood.updated(state.copy(members = state.policeMembers), member,
-          CivilPresence(currentTick, update.nodeId, stationary = update.stationary))
+          CivilPresence(currentTick, update.nodeId, status = if (update.available) CivilStatus.Inactive else CivilStatus.Fighting, stationary = update.stationary))
         state = state.copy(policeMembers = updated.members, memberRefs = state.memberRefs.updated(member, source))
       case request: RequestCivilArrest => arrestCoordinator.requested(event, request)
       case reply: CivilDetentionReply =>

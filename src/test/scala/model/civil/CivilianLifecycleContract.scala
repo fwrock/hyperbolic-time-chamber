@@ -258,4 +258,129 @@ abstract class CivilianLifecycleContract(namespace: String) extends AnyFlatSpec 
     rig.node shouldBe Some(1L)
     rig.distance shouldBe 0.0
   }
+  it should "execute the selectable Lemos profile through native observation and snapshot hooks" in {
+    import org.interscity.htc.model.civil.behavior.lemos.*
+    import org.interscity.htc.model.civil.behavior.epstein.EpsteinConfig
+    val parameters = config.copy(behavior = CivilBehaviorKind.Lemos2015, environment = Some(CivilEnvironmentRef(500)),
+      lemos = LemosConfig(initialLegitimacy = 0.85, individual = EpsteinConfig(hardship = Some(1), riskAversion = Some(0))))
+    val rig = make(parameters)
+    rig.wake(0)
+    rig.civil.pendingPerception.map(_.requestId) shouldBe Some(1L)
+    rig.restore(JsonUtil.fromJson[MigrationSnapshot](JsonUtil.toJson(rig.checkpoint)))
+    rig.reply(1, CivilNeighborhoodObservation(0, 1, 0, 0, 1,
+      Some(LemosObservation(LemosCounts(quiet = 1), LemosCounts(quiet = 1)))))
+    rig.civil.status shouldBe CivilStatus.Active
+    rig.civil.phase shouldBe ParticipationPhase.Outbound
+    rig.civil.lastLemosEvaluation.get.counts.total shouldBe 1L
+    rig.reports.exists(_._1 == "civil_lemos_decision") shouldBe true
+    rig.civil.epsteinTraits shouldBe None
+    rig.civil.lemosTraits should not be empty
+  }
+
+  it should "depart at an independent scheduled tick and leave at the absolute event end" in {
+    val rig = make(config.copy(participationTick = 7L, eventEndTick = Some(30L),
+      adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Scheduled))))
+    rig.dispatch(0L).scheduleTick shouldBe Some("7")
+    rig.dispatch(7L).scheduleTick shouldBe Some("8")
+    rig.civil.adhesionAcceptedTick shouldBe Some(7L)
+    rig.wake(8L)
+    rig.wake(18L)
+    rig.civil.phase shouldBe ParticipationPhase.Present
+    rig.civil.presentUntilTick shouldBe Some(30L)
+    runUntil(rig, 30L)
+    rig.civil.phase shouldBe ParticipationPhase.Returning
+    runUntil(rig, 2000L)
+    rig.node shouldBe Some(3L)
+    rig.completedTrips shouldBe 3
+    rig.reports.count(_._1 == "civil_adhesion_accepted") shouldBe 1
+  }
+
+  it should "return without participating when the journey arrives after the event ends" in {
+    val rig = make(config.copy(participationTick = 7L, eventEndTick = Some(15L),
+      adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Scheduled))))
+    rig.wake(0L)
+    runUntil(rig, 18L)
+    rig.node shouldBe Some(2L)
+    rig.civil.phase shouldBe ParticipationPhase.Returning
+    rig.reports.exists { case (label, data) =>
+      label == "civil_transition" && data.get("phase").contains("Present")
+    } shouldBe false
+    rig.reports.count(_._1 == "civil_arrived_after_event") shouldBe 1
+    runUntil(rig, 2000L)
+    rig.node shouldBe Some(3L)
+    rig.completedTrips shouldBe 3
+  }
+
+  it should "keep eligible nonadherents on their original plan and persist independent adhesion state" in {
+    val never = make(config.copy(adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Probability, Some(0), 42))))
+    never.wake(0L)
+    runUntil(never, 2000L)
+    never.completedTrips shouldBe 1
+    never.distance shouldBe 42.0
+    never.civil.adhesionAcceptedTick shouldBe None
+
+    val joins = make(config.copy(adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Probability, Some(1), 42))))
+    joins.wake(0L)
+    joins.civil.phase shouldBe ParticipationPhase.Outbound
+    joins.civil.adhesionAcceptedTick shouldBe Some(0L)
+    val state = joins.civil
+    joins.restore(JsonUtil.fromJson[MigrationSnapshot](JsonUtil.toJson(joins.checkpoint)))
+    joins.civil shouldBe state
+    runUntil(joins, 2000L)
+    joins.completedTrips shouldBe 3
+    joins.reports.count(_._1 == "civil_adhesion_accepted") shouldBe 1
+  }
+
+  it should "retry an unavailable return after arriving at a closed event without resuming remotely" in {
+    val rig = make(config.copy(participationTick = 7L, eventEndTick = Some(15L),
+      adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Scheduled))), unreachable = Set((2L, 1L)))
+    rig.wake(0L)
+    runUntil(rig, 50L)
+    rig.node shouldBe Some(2L)
+    rig.completedTrips shouldBe 1
+    rig.destroyed shouldBe false
+    rig.reports.count(_._1 == "civil_return_unavailable") should be >= 2
+    rig.reports.exists { case (label, data) =>
+      label == "civil_transition" && data.get("phase").contains("Present")
+    } shouldBe false
+  }
+
+  it should "compose scheduled adhesion with Lemos without requesting routine risk observations" in {
+    val rig = make(config.copy(behavior = CivilBehaviorKind.Lemos2015, participationTick = 7L,
+      environment = Some(CivilEnvironmentRef(500)),
+      adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Scheduled))))
+    rig.wake(0L)
+    rig.next shouldBe Some(7L)
+    rig.civil.pendingPerception shouldBe None
+    rig.wake(7L)
+    rig.civil.phase shouldBe ParticipationPhase.Outbound
+    rig.civil.pendingPerception shouldBe None
+    rig.wake(8L)
+    rig.wake(18L)
+    rig.civil.phase shouldBe ParticipationPhase.Present
+    rig.civil.pendingPerception should not be empty
+  }
+
+  it should "advance mobility after an observation when Lemos evaluates on every tick" in {
+    import org.interscity.htc.model.civil.behavior.lemos.*
+    import org.interscity.htc.model.civil.behavior.epstein.EpsteinConfig
+    val rig = make(config.copy(behavior = CivilBehaviorKind.Lemos2015, evaluationIntervalTicks = 1,
+      participationTick = 7, environment = Some(CivilEnvironmentRef(500)),
+      adhesion = Some(CivilAdhesionConfig(CivilAdhesionKind.Scheduled)),
+      lemos = LemosConfig(initialLegitimacy = 0, mode = LemosLegitimacyMode.None,
+        individual = EpsteinConfig(hardship = Some(1), riskAversion = Some(0)))))
+    rig.wake(0)
+    runUntil(rig, 7)
+    rig.wake(8)
+    val pending = rig.civil.pendingPerception.get
+    rig.reply(pending.requestId, CivilNeighborhoodObservation(8, 1, 0, 0, 0,
+      Some(LemosObservation(LemosCounts(quiet = 1), LemosCounts(active = 1)))))
+    rig.civil.pendingPerception shouldBe None
+    rig.traveling shouldBe true
+    rig.next shouldBe Some(18L)
+    rig.wake(18)
+    rig.node shouldBe Some(2L)
+    rig.civil.phase shouldBe ParticipationPhase.Present
+  }
+
 }

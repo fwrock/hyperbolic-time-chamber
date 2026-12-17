@@ -11,7 +11,8 @@ final case class JunctionGeometry(
   outgoingLinkId: Long,
   lengthMeters: Double,
   speedLimitMps: Double,
-  shape: List[MetricPoint]
+  shape: List[MetricPoint],
+  atomicTransfer: Boolean = false
 ) {
   require(lengthMeters.isFinite && lengthMeters > 0.0, "junction length must be positive metres")
   require(speedLimitMps.isFinite && speedLimitMps > 0.0, "junction speed must be positive m/s")

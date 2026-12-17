@@ -69,7 +69,7 @@ class SubwayStation(
     getStateFn          = () => state,
     entityIdFn          = () => getEntityId,
     currentTickFn       = () => currentTick,
-    reportFn            = (data, label) => report(data, label),
+    reportFn            = (data, label) => reportMirrored(data, label),
     spawnDynamicActorFn = (ct, eid, sd) => {
       val managed = state.railBinding.nonEmpty && !usesAccountedRuntime
       if (managed) state = state.copy(railDispatch = state.railDispatch.copy(pendingBirths = state.railDispatch.pendingBirths + eid))
@@ -90,7 +90,7 @@ class SubwayStation(
     getStateFn    = () => state,
     entityIdFn    = () => getEntityId,
     currentTickFn = () => currentTick,
-    reportFn      = (data, label) => report(data, label),
+    reportFn      = (data, label) => reportMirrored(data, label),
     sendMessageFn = (entityId, shardId, data) => sendMessageTo(entityId, shardId, data)
   )
 

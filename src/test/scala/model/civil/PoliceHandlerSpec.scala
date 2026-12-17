@@ -93,4 +93,25 @@ class PoliceHandlerSpec extends AnyFlatSpec with Matchers {
     an[IllegalArgumentException] should be thrownBy config.copy(environment = None)
     PoliceConfig.fromConfig(ConfigFactory.load()).enabled shouldBe false
   }
+  it should "keep a Lemos officer busy only during confrontation and support a zero jail sentence" in {
+    val p = new Port(config.copy(actionIntervalTicks = 1, minimumJailTicks = 0, maximumJailTicks = 0,
+      lemos = Some(LemosPolicingConfig(confrontationCycles = 2, cycleTicks = 2))))
+    val handler = new PoliceHandler(p)
+    handler.activityWaiting(500)
+    p.requests.head.durationTicks shouldBe 0L
+    p.requests.head.confrontationTicks shouldBe 4L
+    p.requests.head.lemosCapture shouldBe true
+    p.police = p.police.copy(pendingAction = None)
+    handler.outcomeReceived(CivilArrestOutcome(accepted = true, releaseTick = Some(4), confrontationUntilTick = Some(4))) shouldBe 4L
+    p.police = JsonUtil.fromJson[PoliceState](JsonUtil.toJson(p.police))
+    p.tick = 2
+    handler.beforeMobilityWake() shouldBe Some(4L)
+    p.requests.size shouldBe 1
+    p.tick = 4
+    handler.beforeMobilityWake() shouldBe None
+    p.requests.size shouldBe 2
+    p.police.busyUntilTick shouldBe None
+    (0L until 100).map(CivilRandom.durationIncludingZero(_, 0, 0)).distinct shouldBe Vector(0L)
+  }
+
 }

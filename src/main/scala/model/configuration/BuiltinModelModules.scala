@@ -41,11 +41,16 @@ object BuiltinModelModules {
           "properties" -> (props ++ extra)))
       }
       override val entitySchemas = if (ns == "civil") Map(CivilActorClasses.Environment -> environmentSchema) else Map.empty
-      override val resourceRoles = if (ns == "mobility") Map("roadNetwork" -> Set("road-network")) else Map.empty
+      override val resourceRoles = if (ns == "mobility") Map("roadNetwork" -> Set("road-network"),
+        org.interscity.htc.model.spatial.walking.SpatialTopologyResources.Role ->
+          Set(org.interscity.htc.model.spatial.walking.SpatialTopologyResources.Loader)) else Map.empty
       override val bindingRoles = if (ns == "civil-mobility") Map("civil" -> "civil", "mobility" -> "mobility") else Map.empty
       override def initialSettings(parameters: String): Map[String, Any] =
         parametersCodec.decode(parameters).filter((k,_) => selected.contains(k))
       override def validate(simulation: Simulation, instance: ModelInstance): Unit = {
+        if (ns == "civil" && simulation.actorsDataSources.exists(_.classType.stripPrefix("org.interscity.htc.model.") == CivilActorClasses.PoliceTeam))
+          require(simulation.dynamicActorTypes.exists(_.stripPrefix("org.interscity.htc.model.") == CivilActorClasses.ArrestTeam),
+            "PoliceTeam requires civil.actor.ArrestTeam in dynamicActorTypes")
         if (ns == "civil" && simulation.actorsDataSources.exists(s => CivilActorClasses.isMobileCivil(s.classType))) {
           require(simulation.modelInstances.exists(i => i.namespaces.contains("civil-mobility") &&
             i.bindings.get("civil").contains(instance.id)),
@@ -63,7 +68,10 @@ object BuiltinModelModules {
           modelPlugins = Option(json.get("plugins")).map(n => pluginsCodec.decode(n.toString)).getOrElse(Map.empty))
       }
       override def loadResource(resource: GlobalResource): AnyRef = {
-        require(ns == "mobility" && resource.loader == "road-network", "unsupported model resource")
+        require(ns == "mobility", "unsupported model resource namespace")
+        if (resource.loader == org.interscity.htc.model.spatial.walking.SpatialTopologyResources.Loader)
+          return org.interscity.htc.model.spatial.walking.SpatialTopologyResources.load(resource)
+        require(resource.loader == "road-network", "unsupported model resource")
         require((resource.sourceType == "sqlite") == resource.path.endsWith(".db"),
           "road-network SQLite resources require a .db path; JSON resources must not use .db")
         loadRoad(resource)

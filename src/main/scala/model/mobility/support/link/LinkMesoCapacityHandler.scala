@@ -20,7 +20,8 @@ class LinkMesoCapacityHandler(
   scheduleFn: Tick => Unit,
   reportFn: (Map[String, Any], String) => Unit,
   enteredFn: Long => Unit,
-  leftFn: Long => Unit
+  leftFn: Long => Unit,
+  spatialEntryAllowedFn: EnterLinkData => Boolean = _ => true
 ) {
   private def state = stateFn()
   private def queue = state.mesoCapacityState
@@ -135,7 +136,7 @@ class LinkMesoCapacityHandler(
     refresh()
     while (queue.exits.nonEmpty && queue.credit > epsilon) release(queue.exits.head,false)
     val admitted = scala.collection.mutable.Set.empty[Long]
-    val physical = queue.entries.iterator.filter(p => !p.data.mesoOriginAtEnd)
+    val physical = queue.entries.iterator.filter(p => !p.data.mesoOriginAtEnd && spatialEntryAllowedFn(p.data))
     while (physicalCount < config.storageVehicles && physical.hasNext) {
       val p = physical.next()
       admit(p)
@@ -155,7 +156,8 @@ class LinkMesoCapacityHandler(
   private def nextWake: Option[Tick] = {
     val needsFlow = queue.exits.nonEmpty || (originBufferHasSpace && queue.entries.exists(_.data.mesoOriginAtEnd))
     // A full origin buffer can only unblock when its owner receives downstream admission.
-    if (!needsFlow) None
+    if (queue.entries.exists(p => !spatialEntryAllowedFn(p.data))) Some(tickFn() + 1L)
+    else if (!needsFlow) None
     else Some(tickFn() + math.max(1L, math.floor(math.max(0.0,-queue.credit)/rate + epsilon).toLong+1L))
   }
 
