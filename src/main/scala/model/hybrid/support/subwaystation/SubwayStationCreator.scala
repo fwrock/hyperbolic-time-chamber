@@ -11,13 +11,8 @@ import org.interscity.htc.core.util.IdUtil
 import org.interscity.htc.core.util.json.JsonUtil.toJson
 import org.interscity.htc.core.metrics.model.hybrid.SubwayStationMetrics
 import core.actor.trace.ActorTrace
+import org.interscity.htc.model.rail.entity.state.model.{RailServiceKey, RailServiceConditions, RailTechnicalSchedule}
 import scala.collection.mutable
-
-/** A dequeued-and-prepared subway (state built, route validated, `report()` already emitted)
-  * whose irrevocable [[SubwayStationCreator.spawnPreparedSubway]] step has not yet run. See
-  * `SubwayStationCreator.prepareSubwaysFrom`.
-  */
-case class PreparedSubway(subway: SubwayInformation, line: String, stateJson: String)
 
 class SubwayStationCreator(
   getStateFn:          () => SubwayStationState,
@@ -32,6 +27,45 @@ class SubwayStationCreator(
 ) {
 
   private def state: SubwayStationState = getStateFn()
+
+  private def directionMatches(vehicle: SubwayInformation, service: RailServiceKey): Boolean =
+    vehicle.direction == service.direction || (vehicle.direction.isEmpty && state.railBinding.exists(b =>
+      b.services.count(s => s.dispatch && s.service.lineId == service.lineId) == 1))
+
+  def hasManagedVehicle(service: RailServiceKey): Boolean =
+    state.garage && state.subways.get(service.lineId).exists(_.exists(v => directionMatches(v, service)))
+
+  def managedAvailability(service: RailServiceKey, tick: Long): Option[Long] = {
+    val candidate = state.subways.get(service.lineId).flatMap(_.find(v => directionMatches(v, service)))
+    val operator = state.railBinding.toList.flatMap(_.services).find(_.service == service).map(_.operatorId)
+    val holds = operator.flatMap(id => state.railDispatch.schedules.get(id.toString)).toList.flatMap(_.holds)
+      .filter(h => candidate.exists(v => h.applies(v.actorId, service)))
+    if (org.interscity.htc.model.rail.support.RailTechnicalTiming.held(holds, tick))
+      org.interscity.htc.model.rail.support.RailTechnicalTiming.nextBoundary(holds, tick)
+    else None
+  }
+
+  def dispatchManaged(service: RailServiceKey, conditions: RailServiceConditions, tick: Long): Boolean = {
+    val queue = state.subways.get(service.lineId)
+    val candidate = queue.flatMap(_.dequeueFirst(v => directionMatches(v, service)))
+    candidate.exists { vehicle =>
+      val effective = vehicle.copy(capacity = conditions.capacity.map(math.min(_, vehicle.capacity)).getOrElse(vehicle.capacity),
+        numberOfPorts = conditions.numberOfPorts.map(math.min(_, vehicle.numberOfPorts)).getOrElse(vehicle.numberOfPorts),
+        direction = service.direction)
+      try {
+        spawnPreparedSubway(effective, prepareSubway(effective, service.lineId, tick, Some(service)))
+        addDependencyFn(vehicle.actorId.toString, ShardActorId(vehicle.actorId, "hybrid.actor.Subway"))
+        reportFn(Map("subway_id" -> vehicle.actorId, "line" -> service.lineId, "direction" -> service.direction,
+          "capacity" -> effective.capacity, "number_of_ports" -> effective.numberOfPorts, "tick" -> tick), "rail_departure")
+        true
+      } catch {
+        case scala.util.control.NonFatal(error) =>
+          queue.foreach(_.enqueue(vehicle))
+          logErrorFn(s"Cannot dispatch rail vehicle ${vehicle.actorId}: ${error.getMessage}")
+          false
+      }
+    }
+  }
 
   def createSubwayFrom(lines: mutable.Map[String, SubwayLineInformation]): Int = {
     var spawned = 0
@@ -117,14 +151,20 @@ class SubwayStationCreator(
     * `spawnDynamicActorFn`, which the caller defers separately under Time Warp; see
     * `docs/TIME_WARP_DESIGN.md`'s dynamic-actor-spawn entry.
     */
-  def prepareSubway(subway: SubwayInformation, line: String, startTick: Long): String = {
-    val route = convertLineRouteToPath(line)
+  def prepareSubway(subway: SubwayInformation, line: String, startTick: Long, service: Option[RailServiceKey] = None): String = {
+    val explicit = service.flatMap(key => state.railRoutes.find(_.service == key))
+    val route = explicit.map(r => mutable.Queue.from(r.stops.map(s => s.railLinkId -> s.nodeId))).getOrElse(convertLineRouteToPath(line))
     if (route.isEmpty) {
       logWarnFn(s"Cannot create subway ${subway.actorId} for line $line - no valid route available")
       throw new IllegalStateException(s"No route available for subway line $line")
     }
 
-    val subwayStations = convertLineToSubwayStations(line)
+    val subwayStations = explicit.map(r => mutable.Map.from(r.stops.map(s => s.stationId -> s.nodeId)))
+      .getOrElse(convertLineToSubwayStations(line))
+    val operator = for (key <- service; binding <- state.railBinding; entry <- binding.services.find(_.service == key)) yield entry.operatorId
+    val schedule = operator.flatMap(id => state.railDispatch.schedules.get(id.toString))
+    val technical = schedule.map(s => RailTechnicalSchedule(s.revision,
+      s.holds.filter(h => service.exists(key => h.applies(subway.actorId, key))))).getOrElse(RailTechnicalSchedule())
     if (subwayStations.isEmpty) {
       logWarnFn(s"Cannot create subway ${subway.actorId} for line $line - no subway stations available")
       throw new IllegalStateException(s"No subway stations available for line $line")
@@ -141,7 +181,10 @@ class SubwayStationCreator(
         subwayStations = subwayStations,
         origin       = state.nodeId,
         destination  = route.last._2,
-        speedFactor  = subway.speedFactor
+        speedFactor  = subway.speedFactor,
+        railOperatorId = operator,
+        serviceDirection = service.map(_.direction).getOrElse(subway.direction),
+        railTechnicalSchedule = technical
       )
       s.bestRoute    = Some(route)
       s.movableStatus = MovableStatusEnum.Start

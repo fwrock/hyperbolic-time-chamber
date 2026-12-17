@@ -1,5 +1,8 @@
 package org.interscity.htc
+
 package model.mobility.entity.state
+
+import org.interscity.htc.model.rail.entity.state.model.LinkProtestState
 
 import core.types.Tick
 import core.entity.state.BaseState
@@ -119,7 +122,8 @@ case class LinkState(
   var dynamicDisruptionLedger: org.interscity.htc.model.disruption.DynamicDisruptionLedger = org.interscity.htc.model.disruption.DynamicDisruptionLedger(),
   var disruptedTraversals: List[org.interscity.htc.model.disruption.MesoDisruptedTraversal] = Nil,
   var disruptionLastNotifiedTick: Long = -1L,
-  var microDisruptionKnowledge: List[org.interscity.htc.model.disruption.MicroDisruptionKnowledge] = Nil
+  var microDisruptionKnowledge: List[org.interscity.htc.model.disruption.MicroDisruptionKnowledge] = Nil,
+  protest: Option[LinkProtestState] = None
 ) extends BaseState(
       startTick = startTick,
       reporterType = reporterType,

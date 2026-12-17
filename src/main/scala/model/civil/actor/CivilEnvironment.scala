@@ -1,5 +1,9 @@
 package org.interscity.htc.model.civil.actor
 
+import org.interscity.htc.model.civil.support.CivilEnvironmentChanges
+import org.interscity.htc.model.civil.support.CivilProtestCoupling
+import org.interscity.htc.model.rail.entity.event.enumeration.RailEventType
+
 import org.interscity.htc.core.actor.SimulationBaseActor
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.entity.event.{ ActorInteractionEvent, SpontaneousEvent }
@@ -14,7 +18,7 @@ import org.interscity.htc.model.disruption.*
 class CivilEnvironment(properties: Properties) extends SimulationBaseActor[CivilEnvironmentState](properties) {
   override protected def entityChangeHandler =
     org.interscity.htc.core.change.ChangeRuntime(context.system).currentOption.flatMap(_.modelForNamespace("civil")).map { id =>
-      new org.interscity.htc.model.civil.support.CivilEnvironmentChanges(id)
+      new CivilEnvironmentChanges(id)
     }
 
   private lazy val roadCoupling = new CivilRoadCoupling(() => state, s => state = s, () => currentTick,
@@ -22,9 +26,14 @@ class CivilEnvironment(properties: Properties) extends SimulationBaseActor[Civil
       DynamicRoadEventType.OwnedDisruptionUpdate.toString, CivilRoadCoupling.key(update.channelId, target.linkId),
       DynamicRoadEventType.OwnedDisruptionAck.toString, target.actorType), (data, label) => report(data, label))
 
+  private lazy val protestCoupling = new CivilProtestCoupling(
+    () => state, s => state = s,
+    (linkId, data) => sendMessageTo(linkId, ModelBindings.active.roadLinkActorClassType, data,
+      RailEventType.SetLinkProtestCount.toString))
+
   private def refreshRoadWake(): Unit = {
     if (state.roadCoupling.exists(_.enabled)) {
-      val desired = roadCoupling.nextWake()
+      val desired = (roadCoupling.nextWake() ++ state.protestNextTick.filter(_ >= currentTick)).minOption
       nextSelfTick.filter(_ >= currentTick) match {
         case Some(existing) => desired.filter(_ < existing).foreach(scheduleEvent(_))
         case None => onFinishSpontaneous(desired)
@@ -43,12 +52,16 @@ class CivilEnvironment(properties: Properties) extends SimulationBaseActor[Civil
   override protected def internStateStrings(s: CivilEnvironmentState): CivilEnvironmentState = {
     val config = s.roadCoupling.getOrElse(CivilRoadConfig.fromConfig(org.interscity.htc.core.api.SimulatorSettingsRegistry.effective))
     s.copy(neighborhoods = s.neighborhoods.map { case (id, nodes) => StringPool.intern(id) -> nodes },
-      roadCoupling = Some(config), scheduleOnTimeManager = s.scheduleOnTimeManager || config.enabled,
-      startTick = if (config.enabled) math.max(s.startTick, config.beginTick) else s.startTick)
+      roadCoupling = Some(config), scheduleOnTimeManager = s.scheduleOnTimeManager || config.enabled || s.protestCoupling.nonEmpty,
+      startTick = (Option.when(config.enabled)(math.max(s.startTick, config.beginTick)) ++
+        s.protestCoupling.map(c => math.max(s.startTick, c.beginTick))).minOption.getOrElse(s.startTick))
   }
 
-  override def actSpontaneous(event: SpontaneousEvent): Unit =
-    onFinishSpontaneous(if (state.roadCoupling.exists(_.enabled)) roadCoupling.onTick() else None)
+  override def actSpontaneous(event: SpontaneousEvent): Unit = {
+    val road = if (state.roadCoupling.exists(_.enabled)) roadCoupling.onTick() else None
+    val protest = protestCoupling.onTick(currentTick)
+    onFinishSpontaneous((road ++ protest).minOption)
+  }
 
   override def actInteractWith(event: ActorInteractionEvent): Unit = {
     val source = CivilEntityRef(event.actorRefId, StringPool.intern(StringUtil.getModelClassNameWithoutPackage(event.actorClassType)),

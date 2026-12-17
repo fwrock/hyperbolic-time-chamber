@@ -1,0 +1,65 @@
+{
+  "startTick": 0,
+  "evaluationIntervalTicks": 60,
+  "lines": [
+    {
+      "lineId": "A",
+      "operatorId": 9001,
+      "stationIds": [
+        101,
+        102,
+        103
+      ],
+      "directions": [
+        "outbound",
+        "inbound"
+      ]
+    },
+    {
+      "lineId": "B",
+      "operatorId": 9002,
+      "stationIds": [
+        102,
+        104
+      ],
+      "directions": [
+        "outbound",
+        "inbound"
+      ]
+    }
+  ],
+  "dispatchPoints": [
+    {
+      "stationId": 101,
+      "service": {
+        "lineId": "A",
+        "direction": "outbound"
+      }
+    },
+    {
+      "stationId": 103,
+      "service": {
+        "lineId": "A",
+        "direction": "inbound"
+      }
+    },
+    {
+      "stationId": 104,
+      "service": {
+        "lineId": "B",
+        "direction": "outbound"
+      }
+    }
+  ],
+  "protestPolicies": [
+    {
+      "stationId": 102,
+      "accessNodeIds": [
+        1002
+      ],
+      "radiusMeters": 1000,
+      "threshold": 500
+    }
+  ],
+  "roadNetworkFile": "catchment-map.json"
+}

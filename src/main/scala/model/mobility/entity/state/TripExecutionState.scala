@@ -26,7 +26,9 @@ final case class PTWaitState(
   boardedVehicleId: Option[Long] = None,
   boardedVehicleClassType: Option[String] = None,
   boardingDistance: Option[Double] = None,
-  boardingTick: Option[Tick] = None
+  boardingTick: Option[Tick] = None,
+  alightingDenied: Boolean = false,
+  deniedAccessStationId: Option[Long] = None
 )
 
 /** What a [[model.mobility.actor.Person]] is doing right now with respect to its plan.

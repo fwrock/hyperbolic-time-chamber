@@ -82,9 +82,10 @@ class PersonPTTripHandler(
     mode: ConcreteMode,
     alightingNodeId: Long,
     expectedVehicleId: Option[Long] = None,
-    expectedVehicleClassType: Option[String] = None
+    expectedVehicleClassType: Option[String] = None,
+    alightingAllowed: Boolean = true
   ): Boolean = {
-    val isArrival = alightingNodeId == nodeId && expectedVehicleId.forall(_ == event.actorRefId) &&
+    val isArrival = alightingAllowed && alightingNodeId == nodeId && expectedVehicleId.forall(_ == event.actorRefId) &&
       expectedVehicleClassType.forall(expected =>
         StringUtil.getModelClassName(expected) == str.StringUtil.getModelClassName(event.actorClassType))
 

@@ -168,4 +168,45 @@ class SubwayStationCreatorSpec extends AnyFlatSpec with Matchers {
     newCreator(state, mutable.ListBuffer.empty).prepareSubwaysFrom(state.lines).map(_.line) shouldBe Seq("line-a", "line-z")
   }
 
+  "Managed dispatch" should "create at the actual departure tick with reduced capacity, restore it later and seed technical plans" in {
+    import org.interscity.htc.model.rail.entity.state.model.*
+    import org.interscity.htc.model.rail.entity.configuration.RailTechnicalHold
+    val key = RailServiceKey("line-1", "outbound")
+    val technical = RailTechnicalHold("repair", key, 50, 80)
+    val station = stateWithRoute().copy(railBinding = Some(RailStationBinding(10,
+      List(RailStationService(key, 10, dispatch = true)))),
+      railDispatch = RailDispatchState(Map("10" -> RailDispatchSchedule(1, holds = List(technical)))),
+      subways = mutable.Map("line-1" -> mutable.Queue(subwayInfo(41), subwayInfo(42))))
+    val spawned = mutable.ListBuffer.empty[(String, Long, String)]
+    val creator = newCreator(station, spawned)
+    creator.dispatchManaged(key, RailServiceConditions(10, Some(100), Some(2)), 20) shouldBe true
+    val reduced = JsonUtil.fromJson[model.mobility.entity.state.SubwayState](spawned.head._3)
+    reduced.startTick shouldBe 20L
+    reduced.capacity shouldBe 100
+    reduced.numberOfPorts shouldBe 2
+    reduced.railOperatorId shouldBe Some(10L)
+    reduced.railTechnicalSchedule.holds shouldBe List(technical)
+    creator.dispatchManaged(key, RailServiceConditions(10), 30) shouldBe true
+    JsonUtil.fromJson[model.mobility.entity.state.SubwayState](spawned.last._3).capacity shouldBe 200
+  }
+
+  it should "select inventory and explicit routes independently for each direction" in {
+    import org.interscity.htc.model.rail.entity.state.model.*
+    val out = RailServiceKey("line-1", "outbound")
+    val in = RailServiceKey("line-1", "inbound")
+    val station = stateWithRoute().copy(railBinding = Some(RailStationBinding(10,
+      List(RailStationService(out, 10, true), RailStationService(in, 10, true)))),
+      railRoutes = List(RailServiceRoute(out, List(RailRouteStop(1000, 2, 20))),
+        RailServiceRoute(in, List(RailRouteStop(1001, 1, 10)))),
+      subways = mutable.Map("line-1" -> mutable.Queue(subwayInfo(42).copy(direction = "inbound"), subwayInfo(41).copy(direction = "outbound"))))
+    val spawned = mutable.ListBuffer.empty[(String, Long, String)]
+    val creator = newCreator(station, spawned)
+    creator.dispatchManaged(out, RailServiceConditions(10), 20) shouldBe true
+    spawned.head._2 shouldBe 41L
+    JsonUtil.fromJson[model.mobility.entity.state.SubwayState](spawned.head._3).destination shouldBe 20L
+    creator.dispatchManaged(in, RailServiceConditions(10), 20) shouldBe true
+    spawned.last._2 shouldBe 42L
+    JsonUtil.fromJson[model.mobility.entity.state.SubwayState](spawned.last._3).destination shouldBe 10L
+  }
+
 }

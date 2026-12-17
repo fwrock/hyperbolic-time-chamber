@@ -51,7 +51,10 @@ final case class CivilEnvironmentState(
   roadRules: Map[String, CivilRoadRuleState] = Map.empty,
   roadPending: Map[String, CivilRoadPending] = Map.empty,
   roadApplied: Map[String, CivilRoadApplied] = Map.empty,
-  roadRejections: Map[String, OwnedDisruptionReason] = Map.empty
+  roadRejections: Map[String, OwnedDisruptionReason] = Map.empty,
+  protestCoupling: Option[CivilProtestConfig] = None,
+  protestPublications: Map[String, CivilProtestPublication] = Map.empty,
+  protestNextTick: Option[Long] = None
 ) extends BaseState(startTick = startTick, scheduleOnTimeManager = scheduleOnTimeManager) {
   require(EpsteinConfig.unitInterval(legitimacy), "civil legitimacy must be in [0,1]")
   require(legitimacyChanges.map(_.tick).distinct.size == legitimacyChanges.size, "duplicate civil legitimacy change tick")

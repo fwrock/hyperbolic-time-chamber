@@ -1,5 +1,24 @@
 package org.interscity.htc
+
 package model.hybrid.actor
+
+import org.interscity.htc.model.rail.entity.event.data.RailPublicationFailure
+import org.interscity.htc.model.rail.entity.event.data.RailScheduleResult
+import org.interscity.htc.model.rail.entity.event.data.RegisterRailVehicleData
+import org.interscity.htc.model.rail.entity.event.data.SetRailTechnicalSchedule
+import org.interscity.htc.model.rail.entity.event.enumeration.RailCommandStatus
+import org.interscity.htc.model.rail.entity.event.enumeration.RailScheduleKind
+import org.interscity.htc.model.rail.entity.state.model.RailServiceKey
+import org.interscity.htc.model.rail.entity.state.model.RailVehicleMotion
+import org.interscity.htc.model.rail.entity.state.model.RailVehicleNotice
+import org.interscity.htc.model.rail.support.RailScheduleValidation
+import org.interscity.htc.model.rail.support.RailSharedData
+import org.interscity.htc.model.rail.support.RailTechnicalTiming
+
+import org.interscity.htc.model.rail.entity.event.data.RailStationVisitRequest
+import org.interscity.htc.model.rail.entity.event.data.RailStationVisitResponse
+import org.interscity.htc.model.rail.entity.event.enumeration.RailEventType
+import org.interscity.htc.model.rail.entity.state.model.RailPendingVisit
 
 import org.interscity.htc.core.entity.actor.properties.Properties
 import org.interscity.htc.core.actor.manager.loadbalance.migration.MigrationSnapshot
@@ -80,6 +99,85 @@ class Subway(
   private lazy val simulationEndTick: Tick =
     model.hybrid.util.VehicleSimulationConfig.simulationEndTick
 
+  override protected def internStateStrings(s: SubwayState): SubwayState = {
+    require(s.railOperatorId.isEmpty || s.serviceDirection.nonEmpty, "managed rail vehicle needs a service direction")
+    // A case-class copy would discard the route and status inherited from MovableState.
+    s.line = org.interscity.htc.core.util.str.StringPool.intern(s.line)
+    s.serviceDirection = org.interscity.htc.core.util.str.StringPool.intern(s.serviceDirection)
+    s.railTechnicalSchedule = s.railTechnicalSchedule.copy(holds = s.railTechnicalSchedule.holds.map(h =>
+      h.copy(id = org.interscity.htc.core.util.str.StringPool.intern(h.id), service = h.service.interned)))
+    s
+  }
+
+  override def onInitialize(event: org.interscity.htc.core.entity.event.control.load.InitializeEvent): Unit = {
+    super.onInitialize(event)
+    if (state != null) state.railOperatorId.foreach { operator =>
+      sendMessageTo(operator, "hybrid.actor.RailServiceManager",
+        RegisterRailVehicleData(
+          RailServiceKey(state.line, state.serviceDirection)),
+        RailEventType.RegisterRailVehicle.toString)
+    }
+  }
+
+  protected def publishTechnicalNotice(): Unit = {
+    if (state.railOperatorId.nonEmpty) {
+      val held = RailTechnicalTiming.held(state.railTechnicalSchedule.holds, currentTick)
+      if (!state.railReportedHeld.contains(held)) {
+        state.railReportedHeld = Some(held)
+        state.railNoticeRevision = Math.addExact(state.railNoticeRevision, 1L)
+        report(Map("subway_id" -> getEntityId, "line" -> state.line, "direction" -> state.serviceDirection,
+          "held" -> held, "tick" -> currentTick), "rail_vehicle_technical_state")
+        if (org.interscity.htc.core.shared.SharedState.enabled(context.system)) {
+          require(getCurrentTimeManagerType != org.interscity.htc.core.enumeration.TimeManagerTypeEnum.TIME_WARP,
+            "shared rail technical notices require conservative simulation time")
+          RailSharedData.publish(
+            org.interscity.htc.core.shared.SharedState(context.system).current,
+            RailSharedData.vehicleKey(getEntityId.toLong),
+            RailVehicleNotice(getEntityId.toLong,
+              RailServiceKey(state.line, state.serviceDirection), held, currentTick),
+            getEntityId, state.railNoticeRevision, currentTick, failure => self ! failure)(using context.dispatcher)
+        }
+      }
+    }
+  }
+
+  override protected def handleEvent: Receive = {
+    case failure: RailPublicationFailure =>
+      logError(s"Shared rail technical publication failed for ${failure.key}: ${failure.reason}")
+      report(Map("subway_id" -> getEntityId, "reason" -> failure.reason), "rail_shared_publication_failed")
+    case other => super.handleEvent(other)
+  }
+
+  private def dwellWake(tick: Tick): Tick =
+    RailTechnicalTiming.nextBoundary(state.railTechnicalSchedule.holds, currentTick)
+      .map(math.min(_, tick)).getOrElse(tick)
+
+  private def technicalBeforeWake(): Boolean = {
+    val holds = state.railTechnicalSchedule.holds
+    publishTechnicalNotice()
+    if (state.status == Moving && state.railMotion.nonEmpty) {
+      val motion = RailTechnicalTiming.advance(state.railMotion.get, holds, currentTick)
+      state.railMotion = Some(motion)
+      if (motion.remainingTicks > 1e-9 || RailTechnicalTiming.held(holds, currentTick)) {
+        onFinishSpontaneous(RailTechnicalTiming.nextWake(motion, holds, currentTick))
+        return true
+      }
+      state.railMotion = None
+    }
+    if (state.status == Stopped) {
+      state.railDwellReadyTick match {
+        case None => onFinishSpontaneous(None); return true
+        case Some(ready) if currentTick < ready => onFinishSpontaneous(Some(dwellWake(ready))); return true
+        case _ => ()
+      }
+    }
+    if ((state.status == Start || state.status == Ready || state.status == Stopped) &&
+        RailTechnicalTiming.held(holds, currentTick)) {
+      onFinishSpontaneous(RailTechnicalTiming.nextBoundary(holds, currentTick))
+      true
+    } else false
+  }
+
   private lazy val passengerHandler = new SubwayPassengerHandler(
     getStateFn       = () => state,
     entityIdFn       = () => getEntityId,
@@ -88,7 +186,7 @@ class Subway(
     selfRefFn        = () => self,
     reportFn         = (data, label) => report(data, label),
     sendMessageFn    = (entityId, shardId, data) => sendMessageTo(entityId, shardId, data),
-    scheduleEventFn  = tick => scheduleEvent(tick),
+    scheduleEventFn  = tick => { state.railDwellReadyTick = Some(tick); scheduleEvent(dwellWake(tick)) },
     logInfoFn        = logInfo,
     logWarnFn        = logWarn
   )
@@ -118,6 +216,7 @@ class Subway(
       return
     }
 
+    if (technicalBeforeWake()) return
     val routeSize = state.bestRoute.map(_.size).getOrElse(0)
     state.status match
       case Start =>
@@ -161,16 +260,19 @@ class Subway(
             state.status = Stopped
             // ActorTrace.trace(getEntityId, currentTick, "subway_stop_arrived", // #actor-trace
             //   s"line=${state.line} node=$nodeId passengers=${state.passengers.size}") // #actor-trace
-            expectedUnloadResponses = state.passengers.size
-            passengerHandler.requestUnloadPeopleData()
-            if (expectedUnloadResponses > 0) registerAwaitedReply(unloadReplyKey, "SubwayUnloadPassengerData")
-            passengerHandler.requestLoadPassenger(stationOpt)
-            registerAwaitedReply(loadReplyKey, "SubwayLoadPassengerData")
+            state.railVisitSequence = Math.addExact(state.railVisitSequence, 1L)
+            state.pendingRailVisit = Some(RailPendingVisit(
+              state.railVisitSequence, stationId, nodeId))
+            requestInteraction(stationId, "hybrid.actor.SubwayStation",
+              RailStationVisitRequest(state.railVisitSequence, state.line),
+              RailEventType.RailStationVisitRequest.toString,
+              "rail-station-visit", RailEventType.RailStationVisitResponse.toString)
             onFinishSpontaneous(None)
           case None =>
             leavingLink()
         }
       case Stopped =>
+        state.railDwellReadyTick = None
         leavingLink()
       case other =>
         super.actSpontaneous(event)
@@ -178,6 +280,42 @@ class Subway(
 
   override def actInteractWith(event: ActorInteractionEvent): Unit =
     event.data match {
+      case command: SetRailTechnicalSchedule =>
+        val authorized = state.railOperatorId.contains(event.actorRefId) &&
+          org.interscity.htc.core.util.str.StringUtil.getModelClassName(event.actorClassType) ==
+            org.interscity.htc.core.util.str.StringUtil.getModelClassName("hybrid.actor.RailServiceManager") &&
+          command.schedule.holds.forall(h => h.applies(getEntityId.toLong,
+            RailServiceKey(state.line, state.serviceDirection)))
+        val old = state.railTechnicalSchedule
+        val status = RailScheduleValidation.status(authorized,
+          Option.when(old.revision > 0)(old.revision -> old), command.schedule.revision, command.schedule)
+        if (status == RailCommandStatus.Applied) {
+          state.railMotion = state.railMotion.map(m => RailTechnicalTiming.advance(m, old.holds, currentTick))
+          state.railTechnicalSchedule = command.schedule
+          publishTechnicalNotice()
+          if (state.status == Moving) state.railMotion.flatMap(m =>
+            RailTechnicalTiming.nextWake(m, command.schedule.holds, currentTick)).foreach(scheduleEvent(_))
+          else if (state.status == Stopped) state.railDwellReadyTick.foreach(t => scheduleEvent(dwellWake(t)))
+        }
+        replyInteraction(event, RailScheduleResult(
+          RailScheduleKind.Vehicle, command.schedule.revision, status), RailEventType.RailScheduleResult.toString)
+      case response: RailStationVisitResponse =>
+        if (state.pendingRailVisit.exists(p => p.stationId == event.actorRefId && p.stationId == response.stationId &&
+            p.requestId == response.requestId) &&
+            org.interscity.htc.core.util.str.StringUtil.getModelClassName(event.actorClassType) ==
+              org.interscity.htc.core.util.str.StringUtil.getModelClassName("hybrid.actor.SubwayStation") &&
+            matchesAwaitedReply("rail-station-visit", RailEventType.RailStationVisitResponse.toString, response.requestSeq)) {
+          consumeAwaitedReply("rail-station-visit")
+          state.pendingRailVisit = None
+          state.railAlightingAllowed = response.alightingAllowed
+          state.railStationId = Some(response.stationId)
+          state.railStationRevision = response.revision
+          expectedUnloadResponses = state.passengers.size
+          passengerHandler.requestUnloadPeopleData()
+          if (expectedUnloadResponses > 0) registerAwaitedReply(unloadReplyKey, "SubwayUnloadPassengerData")
+          passengerHandler.requestLoadPassenger(Some(response.stationId))
+          registerAwaitedReply(loadReplyKey, "SubwayLoadPassengerData")
+        }
       case d: SubwayLoadPassengerData =>
         passengerHandler.handleLoadPeople(event, d)
         consumeAwaitedReply(loadReplyKey)
@@ -263,7 +401,9 @@ class Subway(
       ),
       label = "enter_link"
     )
-    onFinishSpontaneous(Some(currentTick + time.toLong))
+    state.railMotion = Some(RailVehicleMotion(time.toDouble, currentTick))
+    onFinishSpontaneous(RailTechnicalTiming.nextWake(state.railMotion.get,
+      state.railTechnicalSchedule.holds, currentTick))
   }
 
   override def getNextPath: Option[(Long, Long)] =

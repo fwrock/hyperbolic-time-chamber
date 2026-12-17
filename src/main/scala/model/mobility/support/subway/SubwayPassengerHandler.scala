@@ -70,7 +70,8 @@ class SubwayPassengerHandler(
       sendMessageFn(
         person.id,
         person.classType,
-        SubwayRequestUnloadPassengerData(nodeId = nodeId, nodeRef = selfRefFn(), vehicleDistance = state.distance)
+        SubwayRequestUnloadPassengerData(nodeId = nodeId, nodeRef = selfRefFn(), vehicleDistance = state.distance,
+          alightingAllowed = state.railAlightingAllowed, stationId = state.railStationId, stationRevision = state.railStationRevision)
       )
     }
   }
