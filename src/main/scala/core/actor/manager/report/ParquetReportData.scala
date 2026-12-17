@@ -52,18 +52,18 @@ class ParquetReportData(
       |  "name":      "SimulationEvent",
       |  "namespace": "org.interscity.htc",
       |  "fields": [
-      |    {"name": "entity_id",     "type": "str"},
+      |    {"name": "entity_id",     "type": "string"},
       |    {"name": "tick",          "type": "long"},
       |    {"name": "real_time_ms",  "type": "long"},
       |    {"name": "lamport_tick",  "type": "long"},
-      |    {"name": "event_type",    "type": ["null", "str"], "default": null},
-      |    {"name": "simulation_id", "type": "str"},
-      |    {"name": "scenario_id", "type": "str"},
-      |    {"name": "data",          "type": ["null", "str"], "default": null},
-      |    {"name": "node",          "type": ["null", "str"], "default": null},
-      |    {"name": "from_node",     "type": ["null", "str"], "default": null},
-      |    {"name": "message_type",  "type": ["null", "str"], "default": null},
-      |    {"name": "from_type",     "type": ["null", "str"], "default": null}
+      |    {"name": "event_type",    "type": ["null", "string"], "default": null},
+      |    {"name": "simulation_id", "type": "string"},
+      |    {"name": "scenario_id", "type": "string"},
+      |    {"name": "data",          "type": ["null", "string"], "default": null},
+      |    {"name": "node",          "type": ["null", "string"], "default": null},
+      |    {"name": "from_node",     "type": ["null", "string"], "default": null},
+      |    {"name": "message_type",  "type": ["null", "string"], "default": null},
+      |    {"name": "from_type",     "type": ["null", "string"], "default": null}
       |  ]
       |}""".stripMargin
 

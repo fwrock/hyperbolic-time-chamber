@@ -184,7 +184,7 @@ class Subway(
     currentTickFn    = () => currentTick,
     getCurrentNodeFn = () => getCurrentNode,
     selfRefFn        = () => self,
-    reportFn         = (data, label) => report(data, label),
+    reportFn         = (data, label) => reportMirrored(data, label),
     sendMessageFn    = (entityId, shardId, data) => sendMessageTo(entityId, shardId, data),
     scheduleEventFn  = tick => { state.railDwellReadyTick = Some(tick); scheduleEvent(dwellWake(tick)) },
     logInfoFn        = logInfo,
@@ -248,7 +248,7 @@ class Subway(
         if (!state.linkArrivalCounted) {
           state.distance += state.currentLinkLength
           state.linkArrivalCounted = true
-          report(Map("event_type" -> "subway_arrival", "subway_id" -> getEntityId,
+          reportMirrored(Map("event_type" -> "subway_arrival", "subway_id" -> getEntityId,
             "link_id" -> state.currentPath.map(_._1).getOrElse(0L), "line" -> state.line,
             "distance_traveled" -> state.currentLinkLength, "total_distance" -> state.distance,
             "tick" -> currentTick), "subway_arrival")
@@ -388,7 +388,7 @@ class Subway(
       velocity = effectiveVelocity
     )
     state.status = Moving
-    report(
+    reportMirrored(
       data = Map(
         "event_type" -> "enter_link",
         "subway_id" -> getEntityId,
