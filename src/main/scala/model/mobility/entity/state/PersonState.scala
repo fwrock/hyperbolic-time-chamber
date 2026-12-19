@@ -1,7 +1,7 @@
 package org.interscity.htc
 package model.mobility.entity.state
 
-import core.entity.state.BaseState
+import core.entity.state.{ BaseState, SpatialPosition, SpatialState }
 import core.types.Tick
 import enumeration.TravelMode
 import org.interscity.htc.model.mobility.entity.state.plan.{ Activity as PlanActivity, ExecutedElement, PendingDecision, PlanCursor, PlanElement, PrivateVehicleLeg, RemainingQueue, TransitLeg, WalkLeg }
@@ -194,7 +194,20 @@ case class PersonState(
 ) extends BaseState(
       startTick = startTick,
       scheduleOnTimeManager = scheduleOnTimeManager
-    ) {
+    ) with SpatialState {
+
+  override def initialSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    originalPlan.iterator.collectFirst {
+      case activity: PlanActivity => activity.nodeId
+      case walk: WalkLeg => walk.originNodeId
+      case transit: TransitLeg => transit.boardingStop.nodeId
+    }.flatMap(nodePosition)
+
+  override def currentSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    currentPhysicalNodeId match {
+      case Some(nodeId) => nodePosition(nodeId)
+      case None => initialSpatialPosition(nodePosition)
+    }
 
   /** Road-network node the person is physically at right now.
     *

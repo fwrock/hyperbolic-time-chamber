@@ -15,4 +15,4 @@ package core.enumeration
   *     whole-shard moves; built-in weights count live entities rather than CPU load.
   */
 enum LoadBalanceStrategyEnum:
-  case Hybrid, Default, Disabled, GeoAffinity, TypeAware
+  case Hybrid, Default, Disabled, GeoAffinity, TypeAware, Conk

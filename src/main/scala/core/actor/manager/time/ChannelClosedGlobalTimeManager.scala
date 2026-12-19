@@ -71,7 +71,7 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
   protected def simulationMetrics: SimulationMetricSet = SimulationMetrics
   protected lazy val nodeLocalScheduling: Boolean = {
     TimeManagerSchedulingStrategy.fromConfig(config).useNodeLocal(directInteractions,
-      SimulatorSettingsRegistry.getBoolean("htc.load-balance-manager.enabled", config))
+      core.actor.manager.loadbalance.strategy.LoadBalanceSettings.liveBalancingEnabled(config))
   }
   private lazy val nodeLocalNodeCount: Int = {
     val requested = SimulatorSettingsRegistry.getInt("htc.time-manager.node-local.nodes", config)
@@ -105,7 +105,7 @@ class ChannelClosedGlobalTimeManager(duration: Tick, extendAfterEnd: Boolean, ma
     if (!nodeLocalScheduling) super.createTimeManagersPool()
     else {
       require(expectedWorkers > 0, "node-local node count must be positive")
-      require(!SimulatorSettingsRegistry.getBoolean("htc.load-balance-manager.enabled", config),
+      require(!core.actor.manager.loadbalance.strategy.LoadBalanceSettings.liveBalancingEnabled(config),
         "node-local-tick requires live load balancing disabled")
       timeManagersPool = ActorCreatorUtil.createRouterPool(
         context, context.system, localTimeManagerProps(), "node-local-time-managers", expectedWorkers, 1)

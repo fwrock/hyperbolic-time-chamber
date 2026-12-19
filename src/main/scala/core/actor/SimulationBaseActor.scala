@@ -1917,10 +1917,16 @@ abstract class SimulationBaseActor[T <: BaseState](
       val model = StringUtil.getModelClassName(classType)
       val child = LogicalProcessId(model, entityId)
       val json = stateData match { case value: String => value; case value => JsonUtil.toJson(value) }
+      val conkStateClass = stateData match {
+        case childState: core.entity.state.BaseState
+            if core.actor.manager.loadbalance.allocation.AllocationRuntime(context.system).conk =>
+          Some(childState.getClass.getName)
+        case _ => None
+      }
       val selectedManager = Option(timeManagers).flatMap(_.get(currentTimeManagerType)).getOrElse(currentTimeManager)
       sendMessageTo(entityId, model, RuntimeBirthData(json, relationships.toMap, properties.resourceId,
         Map(currentTimeManagerType -> selectedManager),
-        Option(reporters).fold(Map.empty[ReportTypeEnum, ActorRef])(_.toMap)), eventType = "runtime_birth")
+        Option(reporters).fold(Map.empty[ReportTypeEnum, ActorRef])(_.toMap), conkStateClass), eventType = "runtime_birth")
       registerAwaitedReply(birthReplyKey(child), "runtime-birth")
       return
     }

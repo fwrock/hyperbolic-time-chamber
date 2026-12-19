@@ -4,8 +4,10 @@ package core.actor.manager.loadbalance.allocation
 import org.apache.pekko.actor.ActorRef
 
 sealed trait SpatialDirectoryWire
-case class SpatialAssignment(entityId: String, shardId: String, typeName: String, x: Double, y: Double)
-    extends SpatialDirectoryWire
+case class SpatialAssignment(entityId: String, shardId: String, typeName: String, x: Double, y: Double,
+  hasPosition: Boolean = true) extends SpatialDirectoryWire {
+  def position: Option[(Double, Double)] = Option.when(hasPosition)(x -> y)
+}
 case class RegisterSpatialReplica(requestId: String, address: String, incarnation: String, replica: ActorRef)
     extends SpatialDirectoryWire
 case class InstallSpatialAssignments(requestId: String, epoch: String, revision: Long,
@@ -16,7 +18,7 @@ case class SpatialInstallFailed(requestId: String, epoch: String, address: Strin
   incarnation: String, reason: String) extends SpatialDirectoryWire
 case class SpatialReplicaRegistered(requestId: String, epoch: String, revision: Long) extends SpatialDirectoryWire
 case class PublishSpatialAssignments(requestId: String, epoch: String, address: String,
-  incarnation: String, entries: Vector[SpatialAssignment]) extends SpatialDirectoryWire
+  incarnation: String, entries: Vector[SpatialAssignment], expectedMembers: Set[String] = Set.empty) extends SpatialDirectoryWire
 case class SpatialAssignmentsPublished(requestId: String, epoch: String, revision: Long) extends SpatialDirectoryWire
 case class SpatialDirectoryRejected(requestId: String, reason: String) extends SpatialDirectoryWire
 case class SpatialDirectoryFailed(epoch: String, reason: String) extends SpatialDirectoryWire

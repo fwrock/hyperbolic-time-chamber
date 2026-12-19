@@ -37,6 +37,9 @@ trait ModelBindings {
 
   def actorClassAliases: Map[String, String] = Map.empty
   def roadLinkActorClassType: String = s"$namespace.actor.Link"
+  def localDemandEstimator(windowTicks: Long, microFactor: Double,
+    corridor: Option[CorridorParameters] = None): InitialWorkloadEstimator
+  def degreeEstimator(incomingFactor: Double, outgoingFactor: Double): InitialWorkloadEstimator
 
   def fractionalClockActorClassTypes: Set[String]
 

@@ -11,7 +11,7 @@ import org.interscity.htc.core.util.actor.ActorCreatorUtil.createShardRegion
 import org.apache.pekko.cluster.sharding.ShardRegion
 import org.interscity.htc.core.entity.actor.ShardActorId
 import org.htc.protobuf.core.entity.event.control.load.{ InitializeEntityAckEvent, StartCreationEvent }
-import org.interscity.htc.core.actor.manager.loadbalance.allocation.SpatialShardIdRegistry
+import org.interscity.htc.core.actor.manager.loadbalance.allocation.{ AllocationRuntime, SpatialShardIdRegistry }
 import org.interscity.htc.core.entity.actor.properties.{ CreatorProperties, Properties }
 import org.interscity.htc.core.entity.actor.{ ActorSimulationCreation, Initialization }
 import org.interscity.htc.core.entity.control.loadbalance.SpatialEntityData
@@ -150,6 +150,20 @@ class CreatorLoadData(
     val chunk = currentActors.take(CREATE_CHUNK_SIZE)
 
     if (chunk.nonEmpty) {
+      if (AllocationRuntime(context.system).conk) {
+        try {
+          chunk.foreach { creation =>
+            val actor = creation.actor
+            SpatialShardIdRegistry.requirePublishedShardId(actor.id.toString, StringUtil.getModelClassName(actor.typeActor))
+          }
+          createEntitiesFromChunk(chunk, batchId)
+          advanceToNextChunk(batchId, chunk.size)
+        } catch { case scala.util.control.NonFatal(error) =>
+          spatialCreationFailed = true
+          stopForSpatialFailure(error.getMessage)
+        }
+        return
+      }
       val lbProxy = getLoadBalanceProxy
       if (lbProxy.isDefined) {
         val spatialEntities = chunk.map {

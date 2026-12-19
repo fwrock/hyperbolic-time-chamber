@@ -3,7 +3,7 @@ package model.hybrid.entity.state
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import org.htc.protobuf.core.entity.actor.Identify
-import org.interscity.htc.core.entity.state.BaseState
+import org.interscity.htc.core.entity.state.{ BaseState, SpatialPosition, SpatialState }
 import org.interscity.htc.core.types.Tick
 import org.interscity.htc.model.hybrid.entity.state.enumeration.BusStationStateEnum
 import org.interscity.htc.model.hybrid.entity.state.enumeration.BusStationStateEnum.Start
@@ -38,4 +38,8 @@ case class BusStationState(
   ),
   returningBestCost: Double = Double.MaxValue,
   var status: BusStationStateEnum = Start
-) extends BaseState(startTick = startTick)
+) extends BaseState(startTick = startTick) with SpatialState {
+
+  override def initialSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    nodePosition(origin)
+}

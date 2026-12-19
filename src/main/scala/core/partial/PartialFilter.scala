@@ -92,15 +92,18 @@ object PartialFilter {
   def filter(actors: List[ActorSimulation]): List[ActorSimulation] =
     if (!expected) actors
     else {
-      val a = active.getOrElse(
-        throw new IllegalStateException(
-          "partial filter is enabled but was not prepared before loading actors"
-        )
-      )
-      actors.filter(
-        actor => !a.isFilterable(actor.typeActor) || a.kept.contains(actor.id)
-      )
+      val selection = activeSelection
+      actors.filter(actor => selectionKeeps(selection, actor))
     }
+
+  def keeps(actor: ActorSimulation): Boolean =
+    !expected || selectionKeeps(activeSelection, actor)
+
+  private def activeSelection: Active = active.getOrElse(
+    throw new IllegalStateException("partial filter is enabled but was not prepared before loading actors"))
+
+  private def selectionKeeps(selection: Active, actor: ActorSimulation): Boolean =
+    !selection.isFilterable(actor.typeActor) || selection.kept.contains(actor.id)
 
   /** Matches exact class names or dotted suffixes without requiring a common package prefix. */
   def matches(filterable: Set[String]): String => Boolean =

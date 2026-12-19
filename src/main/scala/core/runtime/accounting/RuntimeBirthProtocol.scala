@@ -10,7 +10,8 @@ final case class RuntimeBirthOrigin(parent: LogicalProcessId, key: String, tick:
   def order: core.runtime.EventOrder = core.runtime.EventOrder(tick, microstep, key)
 }
 final case class RuntimeBirthData(stateJson: String, relationships: Map[String, ShardActorId],
-  resourceId: String, timeManagers: Map[String, ActorRef], reporters: Map[ReportTypeEnum, ActorRef]) extends BaseEventData
+  resourceId: String, timeManagers: Map[String, ActorRef], reporters: Map[ReportTypeEnum, ActorRef],
+  stateClass: Option[String] = None) extends BaseEventData
 final case class RuntimeBirthAccepted(child: LogicalProcessId, requestSeq: Long) extends BaseEventData
 sealed trait RuntimeBirthCommand
 final case class RequestRuntimeBirth(epoch: String, target: LogicalProcessId, origin: RuntimeBirthOrigin) extends RuntimeBirthCommand

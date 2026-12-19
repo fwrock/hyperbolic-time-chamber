@@ -5,7 +5,7 @@ package model.mobility.entity.state
 import org.interscity.htc.model.rail.entity.state.model.LinkProtestState
 
 import core.types.Tick
-import core.entity.state.BaseState
+import core.entity.state.{ BaseState, SpatialPosition, SpatialState }
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.databind.annotation.{ JsonDeserialize, JsonSerialize }
 
@@ -129,7 +129,14 @@ case class LinkState(
       startTick = startTick,
       reporterType = reporterType,
       scheduleOnTimeManager = scheduleOnTimeManager
-    ) {
+    ) with SpatialState {
+
+  override def initialSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    for {
+      start <- nodePosition(from)
+      end <- nodePosition(to)
+    } yield SpatialPosition.midpoint(start, end)
+
   private def sharedSpatial: Boolean = spatial.exists(_.config.road.nonEmpty)
   require(spatial.forall(_.config.junction.isEmpty), "junction spatial envelopes belong to Node, not connector Link")
   require(!junctionGeometry.exists(_.atomicTransfer) || (isMicroMode && microEntry.enabled &&

@@ -11,7 +11,7 @@ import org.interscity.htc.model.rail.entity.state.model.RailStationControl
 import core.types.Tick
 
 import org.htc.protobuf.core.entity.actor.Identify
-import org.interscity.htc.core.entity.state.BaseState
+import org.interscity.htc.core.entity.state.{ BaseState, SpatialPosition, SpatialState }
 import org.interscity.htc.model.mobility.entity.state.enumeration.SubwayStationStateEnum
 import org.interscity.htc.model.mobility.entity.state.enumeration.SubwayStationStateEnum.Start
 import org.interscity.htc.model.mobility.entity.state.model.{ SubwayInformation, SubwayLineInformation, SubwayRouteEntry }
@@ -36,7 +36,11 @@ case class SubwayStationState(
   railDispatch: RailDispatchState = RailDispatchState(),
   railStationSchedule: RailStationSchedule = RailStationSchedule(),
   railRoutes: List[RailServiceRoute] = Nil
-) extends BaseState(startTick = startTick) {
+) extends BaseState(startTick = startTick) with SpatialState {
+
+  override def initialSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    nodePosition(nodeId)
+
   require(railBinding.forall(b => b.services.map(_.service.lineId).toSet == lines.keySet.toSet),
     "rail binding must cover exactly the station lines")
   require(railRoutes.map(_.service).distinct.size == railRoutes.size, "duplicate managed rail route")

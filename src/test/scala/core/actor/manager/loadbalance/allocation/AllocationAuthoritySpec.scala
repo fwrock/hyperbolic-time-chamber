@@ -2,6 +2,8 @@ package org.interscity.htc
 package core.actor.manager.loadbalance.allocation
 
 import com.typesafe.config.ConfigFactory
+import core.actor.manager.loadbalance.strategy.{ HybridStrategy, StrategyConfig }
+import core.entity.control.loadbalance.{ SpatialBounds, SpatialEntityData }
 import org.apache.pekko.actor.{ ActorRef, ActorSystem, Props }
 import org.apache.pekko.cluster.{ Cluster, MemberStatus }
 import org.apache.pekko.testkit.{ TestKit, TestProbe }
@@ -206,5 +208,54 @@ class AllocationAuthoritySpec extends AnyFlatSpec with Matchers with ScalaFuture
       s.source.ref, "cell", biased))
     s.wire.expectMsgType[AllocateShardReply].region shouldBe s.target.ref
     s.controller.expectNoMessage(100.millis)
+  }
+
+  it should "place adjacent unplanned cells on different members as shard counts change" in {
+    val s = new Session
+    val strategy = new HybridStrategy
+    strategy.initialize(SpatialBounds(0, 0, 1, 1), StrategyConfig(initialSpatialDepth = 1))
+    val west = strategy.assignShard(SpatialEntityData("west", 0.49, 0.25, entityClassType = "hybrid.actor.Car"))
+    val east = strategy.assignShard(SpatialEntityData("east", 0.51, 0.25, entityClassType = "hybrid.actor.Car"))
+    west should not be east
+    val first = AllocateShardRequest("western", s.epoch, "Car", here, "source-client", 2L,
+      s.source.ref, west, s.rows)
+    s.wire.send(s.authority, first)
+    s.wire.expectMsgType[AllocateShardReply].region shouldBe s.target.ref
+
+    val afterWest = Vector(s.rows.head, s.rows.last.copy(shards = Vector(west)))
+    s.wire.send(s.authority, first.copy(requestId = "eastern", sequence = 3L,
+      shardId = east, regions = afterWest))
+    s.wire.expectMsgType[AllocateShardReply].region shouldBe s.source.ref
+  }
+
+  it should "honor a startup owner for every physical type and reject shards outside the plan" in {
+    val s = new Session
+    // Install against an empty real cohort. Session's synthetic migration snapshot is deliberately occupied.
+    val authority = system.actorOf(AllocationAuthority.props())
+    s.wire.send(authority, BindAllocationController("bind-conk", "", s.controller.ref, "conk-controller"))
+    val epoch = s.wire.expectMsgType[AllocationControllerBound].epoch
+    for (actorType <- Vector("Car", "Person"); (address, ref, client) <-
+      Vector((here, s.source.ref, "source-client"), (there, s.target.ref, "target-client"))) {
+      s.wire.send(authority, RegisterAllocationRegion(s"$actorType-$client", epoch, actorType, address, client, ref))
+      s.wire.expectMsgType[AllocationRegionRegistered]
+    }
+    val install = InstallConkOwners("install-conk", epoch, "conk-controller", Set(here, there), Map("conk-0-0" -> there))
+    val car = AllocateShardRequest("car", epoch, "Car", here, "source-client", 1L, s.source.ref, "conk-0-0",
+      Vector(AllocationRegion(s.source.ref, here, Vector.empty), AllocationRegion(s.target.ref, there, Vector.empty)))
+
+    s.wire.send(authority, car)
+    s.wire.expectMsgType[AllocationRejected].reason should include("not been installed")
+    s.wire.send(authority, install.copy(members = Set(here)))
+    s.wire.expectMsgType[AllocationRejected].reason should include("cohort changed")
+    s.wire.send(authority, install)
+    s.wire.expectMsg(ConkOwnersInstalled(install.requestId, epoch))
+    s.wire.send(authority, car.copy(sequence = 2L, regions = Vector(car.regions.head)))
+    s.wire.expectMsgType[AllocationRejected].reason should include("logical shard target")
+    s.wire.send(authority, car.copy(sequence = 3L))
+    s.wire.expectMsgType[AllocateShardReply].region shouldBe s.target.ref
+    s.wire.send(authority, car.copy(typeName = "Person", sequence = 1L))
+    s.wire.expectMsgType[AllocateShardReply].region shouldBe s.target.ref
+    s.wire.send(authority, car.copy(shardId = "conk-1-0", sequence = 4L))
+    s.wire.expectMsgType[AllocationRejected].reason should include("missing from the CONK plan")
   }
 }

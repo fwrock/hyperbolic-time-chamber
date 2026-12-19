@@ -29,4 +29,28 @@ class LoadBalanceSettingsSpec extends AnyFlatSpec with Matchers {
       htc.load-balance-manager.world-bounds { min-x=10, max-x=5, min-y=0, max-y=1 }
     """))
   }
+
+  it should "accept directed degree weights and reject negative factors" in {
+    val overrides = """
+      htc.load-balance-manager.strategy = conk
+      htc.load-balance-manager.conk.weighting = degree
+      htc.load-balance-manager.conk.degree.incoming-factor = 2.0
+    """
+    settings(overrides).strategyType shouldBe LoadBalanceStrategyEnum.Conk
+    intercept[IllegalArgumentException](
+      settings(overrides + "\nhtc.load-balance-manager.conk.degree.outgoing-factor = -1.0"))
+  }
+
+  it should "require valid settings for every signal in combined weights" in {
+    val overrides = """
+      htc.load-balance-manager.strategy = conk
+      htc.load-balance-manager.conk.weighting = combined
+    """
+    intercept[IllegalArgumentException](settings(overrides))
+    val withScores = overrides + "\nhtc.load-balance-manager.conk.betweenness.score-file = scores.json"
+    settings(withScores).strategyType shouldBe LoadBalanceStrategyEnum.Conk
+    for (invalid <- Seq("degree.incoming-factor = -1", "corridor.radius-meters = 0",
+      "local-demand.window-ticks = 0", "betweenness.link-factor = -1"))
+      intercept[IllegalArgumentException](settings(withScores + s"\nhtc.load-balance-manager.conk.$invalid"))
+  }
 }

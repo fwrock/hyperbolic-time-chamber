@@ -7,7 +7,7 @@ import core.actor.manager.loadbalance.allocation.{ LoadBalanceShardAllocator, Sh
 import core.actor.manager.loadbalance.allocation.*
 import core.actor.manager.loadbalance.migration.{ MigrationRequestResult, MigrationStateStoreRegistry, MigrationWindowSubscriber, ShardMigrationCoordinator }
 import core.actor.manager.loadbalance.strategy.{ BalancingStrategy, StrategyConfig, StrategyFactory }
-import core.actor.manager.loadbalance.spatial.{ RegionLoadObservation, ShardLoadObservation }
+import core.actor.manager.loadbalance.spatial.{ ConkPlacement, RegionLoadObservation, ShardLoadObservation }
 import core.entity.control.loadbalance._
 import core.entity.event.EntityEnvelopeEvent
 import core.entity.event.control.loadbalance._
@@ -132,6 +132,9 @@ class LoadBalanceManager(
   private lazy val allocationRuntime = AllocationRuntime(context.system)
   private val allocationControllerId = java.util.UUID.randomUUID().toString
   private var allocationEpoch: Option[String] = None
+  private val conk = strategyType == LoadBalanceStrategyEnum.Conk
+  private var conkPlacement: Option[ConkPlacement] = None
+  private var conkSetupPending = false
   private val startupMigrations = mutable.Queue.empty[MigrationPlan]
   private lazy val spatialDirectory = SpatialDirectoryRuntime(context.system)
   private val pendingSpatialPublications = mutable.Map.empty[String, (ActorRef, Any)]
@@ -201,13 +204,14 @@ class LoadBalanceManager(
     if (!allocationRuntime.enabled) ShardAllocatorRegistry.register(shardAllocator)
 
     ManagerMetrics.balanceStrategy.clear()
-    ManagerMetrics.balanceStrategy.labels(strategy.map(_.name).getOrElse("disabled")).set(1.0)
+    val strategyName = if (conk) "conk" else strategy.map(_.name).getOrElse("disabled")
+    ManagerMetrics.balanceStrategy.labels(strategyName).set(1.0)
 
     // Schedule periodic rebalancing
     if (strategy.isDefined) {
       scheduleRebalancing()
-      scheduleMetricsCollection()
     }
+    if (strategy.isDefined || conk) scheduleMetricsCollection()
 
     // Initialize proxies
     selfProxy = if (allocationRuntime.enabled) self else createSingletonProxy(LOAD_BALANCE_MANAGER_ACTOR_NAME)
@@ -225,7 +229,7 @@ class LoadBalanceManager(
     }
 
     logInfo(
-      s"LoadBalanceManager ready. Strategy: ${strategy.map(_.name).getOrElse("disabled")}, " +
+      s"LoadBalanceManager ready. Strategy: $strategyName, " +
         s"Cluster nodes: ${cluster.state.members.count(_.status == MemberStatus.Up)}"
     )
   }
@@ -257,6 +261,16 @@ class LoadBalanceManager(
       simulationManager ! LoadBalanceReadyEvent(getSelfProxy)
       startupMigrations.dequeueAll(_ => true).foreach(plan => self ! RequestMigrationEvent(plan))
     case AllocationStartupFailed(reason) => failMigrationPreparation(reason)
+    case event: PrepareConkPlan => prepareConkPlan(event, sender())
+    case event: ConkSetupDone =>
+      conkSetupPending = false
+      event.failure match {
+        case Some(reason) => event.replyTo ! ConkPlanRejected(event.requestId, reason)
+        case None =>
+          conkPlacement = Some(event.placement)
+          event.replyTo ! ConkPlanReady(event.requestId)
+      }
+    case event: RegisterConkBirth => handleSpatialRegistration(registerConkBirth(event))
     case e: AllocationAuthorityFailure if e.controllerId == allocationControllerId => failMigrationPreparation(e.reason)
     case _: AllocationAuthorityFailure => ()
     case e: SpatialDirectoryFailed => failMigrationPreparation(e.reason)
@@ -275,6 +289,7 @@ class LoadBalanceManager(
     case event: RegisterSpatialEntityEvent        => handleSpatialRegistration(handleRegisterEntity(event))
     case event: RegisterSpatialEntitiesBatchEvent => handleSpatialRegistration(handleBatchRegisterEntities(event))
     case _: RequestMigrationEvent if migrationClosed => ()
+    case _: RequestMigrationEvent if conk => logWarn("Ignoring a migration request for a fixed CONK layout")
     case event: RequestMigrationEvent if allocationRuntime.enabled && allocationEpoch.isEmpty => startupMigrations.enqueue(event.plan)
     case event: RequestMigrationEvent             => handleMigrationRequest(event)
     case event: MigrationCompleteEvent            => handleMigrationComplete(event)
@@ -323,6 +338,36 @@ class LoadBalanceManager(
   private def handleUpdateMetrics(event: UpdateLoadMetricsEvent): Unit =
     strategy.foreach(_.updateMetrics(event.metrics))
 
+  private def prepareConkPlan(event: PrepareConkPlan, replyTo: ActorRef): Unit = {
+    if (!conk || !allocationRuntime.conk || allocationEpoch.isEmpty || conkSetupPending || conkPlacement.nonEmpty) {
+      replyTo ! ConkPlanRejected(event.requestId, "CONK cannot install a startup plan in the current state")
+      return
+    }
+    val placement = event.placement
+    val request = InstallConkOwners(event.requestId, allocationEpoch.get, allocationControllerId,
+      placement.members.toSet, placement.shardOwners)
+    conkSetupPending = true
+    allocationRuntime.request(request).map {
+      case ConkOwnersInstalled(id, epoch) if id == request.requestId && epoch == request.epoch =>
+        ConkSetupDone(event.requestId, replyTo, placement, None)
+      case rejected: AllocationRejected =>
+        ConkSetupDone(event.requestId, replyTo, placement, Some(rejected.reason))
+      case _ =>
+        ConkSetupDone(event.requestId, replyTo, placement, Some("uncorrelated CONK owner installation"))
+    }.recover { case scala.util.control.NonFatal(error) =>
+      ConkSetupDone(event.requestId, replyTo, placement, Some(error.getMessage))
+    }.pipeTo(self)
+  }
+
+  private def registerConkBirth(event: RegisterConkBirth): Unit = {
+    require(conkPlacement.nonEmpty, "CONK birth before the startup plan")
+    val placement = conkPlacement.get
+    val row = placement.assignment(event.entityId, event.actorClass, event.position)
+    val response = BatchShardAssignmentResponse(Map(row.entityId -> row.shardId),
+      row.position.map { case (x, y) => row.entityId -> Array(x, y) }.toMap, event.requestId)
+    publishAssignmentRows(Vector(row), response, sender(), placement.members.toSet)
+  }
+
   private def handleSpatialRegistration(registration: => Unit): Unit =
     try {
       require(!allocationRuntime.enabled || activeWave.isEmpty,
@@ -344,9 +389,14 @@ class LoadBalanceManager(
       SpatialAssignment(entity.spatialEntityId, assignments(entity.spatialEntityId),
         StringUtil.getModelClassName(entity.entityClassType.trim), x, y)
     }.toVector.sortBy(_.entityId)
+    publishAssignmentRows(rows, response, replyTo)
+  }
+
+  private def publishAssignmentRows(rows: Vector[SpatialAssignment], response: Any, replyTo: ActorRef,
+    members: Set[String] = Set.empty): Unit = {
     val requestId = java.util.UUID.randomUUID().toString
     pendingSpatialPublications(requestId) = replyTo -> response
-    spatialDirectory.publish(requestId, rows).map(e => SpatialPublicationCompleted(requestId, Right(e.revision)))
+    spatialDirectory.publish(requestId, rows, members).map(e => SpatialPublicationCompleted(requestId, Right(e.revision)))
       .recover { case scala.util.control.NonFatal(error) => SpatialPublicationCompleted(requestId, Left(error.getMessage)) }
       .pipeTo(self)
   }
@@ -948,7 +998,7 @@ class LoadBalanceManager(
   }
 
   private def handleCollectAndFeedMetrics(): Unit = {
-    if (strategy.isEmpty || metricsInFlight || activeWave.nonEmpty || awaitingMigrationPause ||
+    if ((!conk && strategy.isEmpty) || metricsInFlight || activeWave.nonEmpty || awaitingMigrationPause ||
       (allocationRuntime.enabled && (!balancingStarted || allocationEpoch.isEmpty))) return
     metricsInFlight = true
     metricsSequence += 1L
@@ -994,6 +1044,16 @@ class LoadBalanceManager(
         ManagerMetrics.loadObservations.labels("failed").inc()
         logWarn(s"Discarding incomplete load observation ${event.sequence}: $reason")
       case None =>
+        val unexpectedOwner = conkPlacement.flatMap { placement =>
+          val expected = placement.shardOwners
+          event.rows.iterator.flatMap(row =>
+            row.state.stats.keysIterator.filterNot(id => expected.get(id).contains(row.address.toString))
+              .map(id => s"${row.typeName}/$id at ${row.address}")).nextOption()
+        }
+        if (unexpectedOwner.nonEmpty) {
+          failMigrationPreparation(s"observed CONK shard ownership differs from the startup plan: ${unexpectedOwner.get}")
+          return
+        }
         val snapshot = try ShardLoadObservation.collect(event.rows, event.nodes, System.nanoTime())
         catch { case error: IllegalArgumentException =>
           ManagerMetrics.loadObservations.labels("failed").inc()
@@ -1287,6 +1347,8 @@ object LoadBalanceManager {
   private case class SpatialPublicationCompleted(requestId: String, result: Either[String, Long])
   private case class AllocationBound(epoch: String)
   private case class AllocationStartupFailed(reason: String)
+  private case class ConkSetupDone(requestId: String, replyTo: ActorRef, placement: ConkPlacement,
+    failure: Option[String])
   private case class DestinationsResolved(batchId: String,
     results: Vector[(String, Either[String, Seq[ResolvedMigrationTarget]])])
   private case class IntentAcknowledged(shardId: String, batchId: String, attemptId: String,

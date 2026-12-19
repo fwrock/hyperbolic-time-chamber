@@ -1,7 +1,7 @@
 package org.interscity.htc
 package model.mobility.entity.state
 
-import core.entity.state.BaseState
+import core.entity.state.{ BaseState, SpatialNodeState, SpatialPosition }
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
@@ -82,7 +82,11 @@ case class NodeState(
       startTick = startTick,
       reporterType = reporterType,
       scheduleOnTimeManager = scheduleOnTimeManager
-    ) {
+    ) with SpatialNodeState {
+
+  override def nodeSpatialPosition: Option[SpatialPosition] =
+    Option.when(longitude.isFinite && latitude.isFinite)(SpatialPosition(longitude, latitude))
+
   private def sharedSpatial: Boolean = spatial.exists(_.config.junction.nonEmpty)
   require(!sharedSpatial || simulationMode.contains(enumeration.SimulationModeEnum.MICRO),
     "atomic spatial junctions require native MICRO connectors")
