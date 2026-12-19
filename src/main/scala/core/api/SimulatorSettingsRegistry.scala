@@ -133,7 +133,7 @@ object SimulatorSettingsRegistry {
     SettingDef(
       "htc.load-balance-manager.strategy",
       "HTC_LOAD_BALANCE_STRATEGY",
-      "Load balance strategy: hybrid | default | disabled",
+      "Load balance strategy",
       "default"
     ),
     SettingDef(
@@ -213,7 +213,7 @@ object SimulatorSettingsRegistry {
     Map(
       "htc.mobility.meso.entry-density" -> List("inclusive", "existing-vehicles"),
       "htc.mobility.mode-choice.private-cost-model" -> List("shared-dynamic", "car-dynamic-bicycle-static"),
-      "htc.load-balance-manager.strategy" -> List("hybrid", "type-aware", "geo-affinity", "default", "disabled"),
+      "htc.load-balance-manager.strategy" -> List("hybrid", "type-aware", "geo-affinity", "default", "disabled", "conk"),
       "htc.node.label-strategy" -> List("rank", "animals", "cities"),
       "htc.report-manager.default-strategy" -> reporters,
       "htc.report-manager.enabled-strategies" -> reporters,

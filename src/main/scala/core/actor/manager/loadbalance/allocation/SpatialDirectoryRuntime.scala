@@ -11,7 +11,8 @@ import scala.concurrent.Future
 import scala.concurrent.duration.*
 import scala.util.control.NonFatal
 
-private[allocation] case class LocalPublishSpatial(requestId: String, entries: Vector[SpatialAssignment])
+private[allocation] case class LocalPublishSpatial(requestId: String, entries: Vector[SpatialAssignment],
+  expectedMembers: Set[String] = Set.empty)
 private[allocation] case class ObserveSpatialDirectory(controller: ActorRef)
 
 class SpatialDirectoryReplica(authority: ActorRef, address: Address) extends Actor {
@@ -32,7 +33,7 @@ class SpatialDirectoryReplica(authority: ActorRef, address: Address) extends Act
     observers.foreach(_ ! SpatialDirectoryFailed(epoch.getOrElse(""), reason))
   }
   private def publish(e: LocalPublishSpatial, replyTo: ActorRef): Unit =
-    authority.tell(PublishSpatialAssignments(e.requestId, epoch.get, address.toString, incarnation, e.entries), replyTo)
+    authority.tell(PublishSpatialAssignments(e.requestId, epoch.get, address.toString, incarnation, e.entries, e.expectedMembers), replyTo)
 
   override def receive: Receive = {
     case ObserveSpatialDirectory(ref) =>
@@ -79,11 +80,12 @@ class SpatialDirectoryRuntime(system: ExtendedActorSystem) extends Extension {
     Cluster(system).selfAddress), "spatial-directory-replica")
   def start(): Unit = if (enabled) { val initialized = replica; () }
   def observe(controller: ActorRef): Unit = { require(enabled); replica ! ObserveSpatialDirectory(controller) }
-  def publish(requestId: String, entries: Vector[SpatialAssignment]): Future[SpatialAssignmentsPublished] = {
+  def publish(requestId: String, entries: Vector[SpatialAssignment],
+    expectedMembers: Set[String] = Set.empty): Future[SpatialAssignmentsPublished] = {
     require(enabled, "spatial directory is disabled")
     implicit val timeout: Timeout = Timeout(20.seconds)
     implicit val ec: scala.concurrent.ExecutionContext = system.dispatcher
-    (replica ? LocalPublishSpatial(requestId, entries)).map {
+    (replica ? LocalPublishSpatial(requestId, entries, expectedMembers)).map {
       case e: SpatialAssignmentsPublished if e.requestId == requestId &&
           SpatialShardIdRegistry.confirmsPublication(e.epoch, e.revision, entries) => e
       case e: SpatialDirectoryRejected => throw new IllegalStateException(e.reason)

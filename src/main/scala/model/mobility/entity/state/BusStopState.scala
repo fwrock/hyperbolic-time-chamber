@@ -1,7 +1,7 @@
 package org.interscity.htc
 package model.mobility.entity.state
 
-import core.entity.state.BaseState
+import core.entity.state.{ BaseState, SpatialPosition, SpatialState }
 
 import org.htc.protobuf.core.entity.actor.Identify
 
@@ -12,4 +12,8 @@ case class BusStopState(
   label: String,
   people: mutable.Map[String, mutable.Seq[Identify]] = mutable.Map.empty,
   deadLines: mutable.Set[String] = mutable.Set.empty
-) extends BaseState(scheduleOnTimeManager = false)
+) extends BaseState(scheduleOnTimeManager = false) with SpatialState {
+
+  override def initialSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    nodePosition(nodeId)
+}

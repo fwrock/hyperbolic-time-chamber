@@ -60,7 +60,7 @@ object SpatialShardIdRegistry {
         require(Option(entityClassNames.get(row.entityId)).forall(_ == row.typeName), "legacy actor type conflicts with directory")
       }
       val updated = if (replace) incoming else current.entries ++ incoming
-      entries.foreach(row => entityPositions.put(row.entityId, (row.x, row.y)))
+      entries.foreach(row => row.position.foreach(entityPositions.put(row.entityId, _)))
       directory.set(Directory(epoch, revision, updated))
     }
   }
@@ -97,7 +97,10 @@ object SpatialShardIdRegistry {
 
   /** Retrieves a previously stored entity position, if any. */
   def getPosition(entityId: String): Option[(Double, Double)] =
-    Option(entityPositions.get(entityId)).orElse(directory.get().entries.get(entityId).map(row => row.x -> row.y))
+    directory.get().entries.get(entityId) match {
+      case Some(row) if !row.hasPosition => None
+      case row => Option(entityPositions.get(entityId)).orElse(row.flatMap(_.position))
+    }
 
   /** Stores multiple shard assignments at once. */
   def putAllShardIds(assignments: Map[String, String]): Unit =

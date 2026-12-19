@@ -11,7 +11,7 @@ object StrategyFactory {
     * @param strategyType
     *   The strategy type from configuration
     * @return
-    *   A new strategy instance, or None for Disabled
+    *   A per-entity strategy, if the selected mode uses one
     */
   def create(strategyType: LoadBalanceStrategyEnum): Option[BalancingStrategy] =
     strategyType match {
@@ -20,6 +20,7 @@ object StrategyFactory {
       case LoadBalanceStrategyEnum.GeoAffinity => Some(new GeoAffinityStrategy())
       case LoadBalanceStrategyEnum.TypeAware   => Some(new TypeAwareStrategy())
       case LoadBalanceStrategyEnum.Disabled    => None
+      case LoadBalanceStrategyEnum.Conk        => None
     }
 
   /** Creates a BalancingStrategy from a str name.

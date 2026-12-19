@@ -14,6 +14,7 @@ class AllocationAuthority extends Actor with ActorLogging {
   private val intents = mutable.Map.empty[String, InstallAllocationIntent]
   private val placements = mutable.Map.empty[(String, String), ActorRef]
   private val logicalPlacements = mutable.Map.empty[String, String]
+  private var conkOwners: Option[Map[String, String]] = None
   private val retired = mutable.Map.empty[String, (String, String)]
   private var controller: Option[(ActorRef, String)] = None
   private var failure: Option[String] = None
@@ -112,6 +113,20 @@ class AllocationAuthority extends Actor with ActorLogging {
         sender() ! AllocationControllerBound(e.requestId, epoch, e.controllerId)
       } catch { case scala.util.control.NonFatal(error) => reject(e.requestId, error.getMessage, true) }
 
+    case e: InstallConkOwners =>
+      try {
+        checkController(e.epoch, e.controllerId)
+        val members = Cluster(context.system).state.members.iterator.filter(_.status == MemberStatus.Up)
+          .map(_.address.toString).toSet
+        require(e.members.nonEmpty && e.members == members, "CONK cluster cohort changed during planning")
+        require(e.owners.nonEmpty && e.owners.keysIterator.forall(_.startsWith("conk-")) &&
+          e.owners.valuesIterator.forall(members.contains), "invalid CONK shard owners")
+        require(conkOwners.contains(e.owners) || (conkOwners.isEmpty && logicalPlacements.isEmpty && placements.isEmpty &&
+          snapshots.valuesIterator.flatten.forall(_.shards.isEmpty)), "CONK owners must be installed before sharding starts")
+        conkOwners = Some(e.owners)
+        sender() ! ConkOwnersInstalled(e.requestId, epoch)
+      } catch { case scala.util.control.NonFatal(error) => reject(e.requestId, error.getMessage) }
+
     case e: AllocateShardRequest =>
       try {
         checkEpoch(e.epoch)
@@ -123,7 +138,14 @@ class AllocationAuthority extends Actor with ActorLogging {
           case None =>
             val eligible = e.regions.filter(r => up(r.address))
             require(eligible.nonEmpty, "no eligible registered allocation regions")
-            val chosen = logicalPlacements.get(e.shardId) match {
+            val owner = conkOwners match {
+              case Some(planned) => Some(planned.getOrElse(e.shardId,
+                throw new IllegalArgumentException(s"Shard '${e.shardId}' is missing from the CONK plan")))
+              case None =>
+                require(!e.shardId.startsWith("conk-"), "CONK owners have not been installed")
+                logicalPlacements.get(e.shardId)
+            }
+            val chosen = owner match {
               case Some(address) => eligible.find(_.address == address).getOrElse(
                 throw new IllegalArgumentException("logical shard target is not yet in the registered callback cohort"))
               case None =>
@@ -161,6 +183,7 @@ class AllocationAuthority extends Actor with ActorLogging {
     case e: InstallAllocationIntent =>
       try {
         checkController(e.epoch, e.controllerId)
+        require(conkOwners.isEmpty, "CONK startup assignments are fixed for the run")
         require(e.batchId.nonEmpty && e.attemptId.nonEmpty && e.targets.nonEmpty, "missing allocation intent identity")
         intents.get(e.shardId) match {
           case Some(existing) =>

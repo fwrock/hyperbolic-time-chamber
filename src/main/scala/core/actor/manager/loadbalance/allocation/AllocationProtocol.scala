@@ -2,6 +2,8 @@ package org.interscity.htc
 package core.actor.manager.loadbalance.allocation
 
 import org.apache.pekko.actor.ActorRef
+import core.actor.manager.loadbalance.spatial.ConkPlacement
+import core.entity.state.SpatialPosition
 
 sealed trait AllocationWire
 case class AllocationRegion(region: ActorRef, address: String, shards: Vector[String]) extends AllocationWire
@@ -12,6 +14,14 @@ case class AllocationRegionRegistered(requestId: String, epoch: String, typeName
 case class BindAllocationController(requestId: String, epoch: String, controller: ActorRef,
   controllerId: String) extends AllocationWire
 case class AllocationControllerBound(requestId: String, epoch: String, controllerId: String) extends AllocationWire
+case class InstallConkOwners(requestId: String, epoch: String, controllerId: String,
+  members: Set[String], owners: Map[String, String]) extends AllocationWire
+case class ConkOwnersInstalled(requestId: String, epoch: String) extends AllocationWire
+case class PrepareConkPlan(requestId: String, placement: ConkPlacement) extends AllocationWire
+case class ConkPlanReady(requestId: String) extends AllocationWire
+case class ConkPlanRejected(requestId: String, reason: String) extends AllocationWire
+case class RegisterConkBirth(requestId: String, entityId: Long, actorClass: String,
+  position: Option[SpatialPosition]) extends AllocationWire
 case class AllocateShardRequest(requestId: String, epoch: String, typeName: String, address: String,
   incarnation: String, sequence: Long, requester: ActorRef, shardId: String,
   regions: Vector[AllocationRegion]) extends AllocationWire

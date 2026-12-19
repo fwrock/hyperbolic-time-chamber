@@ -4,7 +4,7 @@ package model.hybrid.entity.state
 import core.types.Tick
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import org.interscity.htc.core.entity.state.BaseState
+import org.interscity.htc.core.entity.state.{ BaseState, SpatialPosition, SpatialState }
 import org.interscity.htc.model.hybrid.entity.state.model.{ Phase, SignalState }
 
 import scala.collection.mutable
@@ -24,6 +24,10 @@ case class TrafficSignalState(
   signalStates: mutable.Map[Long, SignalState] = mutable.Map.empty,
   program: Option[model.SignalProgram] = None,
   var programRuntime: model.SignalProgramRuntime = model.SignalProgramRuntime()
-) extends BaseState(startTick = startTick) {
+) extends BaseState(startTick = startTick) with SpatialState {
+
+  override def initialSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    program.flatMap(_.movements.headOption.map(_.nodeId)).orElse(nodes.headOption).flatMap(nodePosition)
+
   override def getStartTick: Tick = if (program.nonEmpty) startTick else startTick + offset
 }

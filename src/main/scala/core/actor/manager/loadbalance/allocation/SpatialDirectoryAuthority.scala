@@ -41,6 +41,8 @@ class SpatialDirectoryAuthority extends Actor {
     else if (cohort.nonEmpty && cohort.forall(a => replicas.get(a).exists(_.ready))) {
       val (request, replyTo) = queued.dequeue()
       try {
+        require(request.expectedMembers.isEmpty || request.expectedMembers == cohort,
+          "spatial publication does not match the planned cluster cohort")
         receipts.get(request.requestId) match {
           case Some((rows, version)) =>
             require(rows == request.entries, "spatial request ID reused with different assignments")

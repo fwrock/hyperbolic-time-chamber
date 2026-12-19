@@ -3,14 +3,20 @@ package core.actor.manager.load
 
 import core.actor.manager.load.{CreatorLoadData, CreatorPoolLoadData}
 import core.actor.manager.BaseManager
+import core.actor.manager.loadbalance.allocation.*
+import core.actor.manager.loadbalance.strategy.LoadBalanceSettings
 import core.entity.actor.properties.{CreatorProperties, Properties}
 import core.entity.configuration.ActorDataSource
 import core.entity.event.control.load.*
 import core.entity.state.DefaultState
 import core.enumeration.{LoadingStrategyEnum, ReportTypeEnum}
-import core.util.ManagerConstantsUtil.{LOAD_MANAGER_ACTOR_NAME, POOL_CREATOR_LOAD_DATA_ACTOR_NAME, POOL_CREATOR_POOL_LOAD_DATA_ACTOR_NAME, POST_LOAD_REGISTRATION_MANAGER_ACTOR_NAME}
+import core.modelbinding.{InitialWorkloadEstimator, ModelBindings}
+import core.util.ManagerConstantsUtil.{LOAD_BALANCE_MANAGER_ACTOR_NAME, LOAD_MANAGER_ACTOR_NAME, POOL_CREATOR_LOAD_DATA_ACTOR_NAME, POOL_CREATOR_POOL_LOAD_DATA_ACTOR_NAME, POST_LOAD_REGISTRATION_MANAGER_ACTOR_NAME}
 
 import org.apache.pekko.actor.{ActorRef, Props}
+import org.apache.pekko.cluster.{ Cluster, MemberStatus }
+import org.apache.pekko.pattern.{ ask, pipe }
+import org.apache.pekko.util.Timeout
 import org.htc.protobuf.core.entity.event.control.execution.{DestructEvent, StopSimulationEvent}
 import org.interscity.htc.core.actor.manager.loadbalance.allocation.SpatialShardIdRegistry
 import org.interscity.htc.core.modifications.ScenarioModifications
@@ -21,7 +27,10 @@ import org.interscity.htc.core.util.actor.ActorCreatorUtil
 
 import scala.collection.mutable
 import scala.compiletime.uninitialized
+import scala.concurrent.Future
+import scala.concurrent.duration.*
 import scala.util.{Failure, Success}
+import scala.util.control.NonFatal
 
 class LoadDataManager(
   val timeSingletonManager: ActorRef,
@@ -61,6 +70,19 @@ class LoadDataManager(
     case event: LoadDataManager.PreflightDone  => handlePreflightDone(event)
     case event: LoadDataManager.PartialFilterReady => handlePartialFilterReady(event)
     case event: LoadDataManager.ModificationsReady => handleModificationsReady(event)
+    case event: LoadDataManager.ConkPrepared =>
+      event.result match {
+        case Right(prepared) =>
+          val plan = prepared.placement.plan
+          logInfo(s"[CONK] leaves=${plan.leaves.size} loads=${plan.loads.mkString(",")} " +
+            s"imbalance=${plan.imbalance} withinTolerance=${plan.meetsTolerance} " +
+            s"unresolvedByType=${prepared.unresolvedByType.toSeq.sorted.mkString(",")} nonSpatial=${prepared.nonSpatial}")
+          logInfo(s"[CONK-WEIGHTS] estimateNanos=${prepared.estimateNanos}")
+          startLoaders(event.eagerSources, event.totalSources)
+        case Left(reason) =>
+          simulationManager ! ScenarioPreflightValidationFailedEvent(ScenarioLoadError(s"CONK: $reason"))
+          selfDestruct()
+      }
     case event: ScenarioPreflightValidationFailedEvent =>
       simulationManager ! event
       selfDestruct()
@@ -255,6 +277,71 @@ class LoadDataManager(
     progressive: List[ActorDataSource],
     totalSources: Int
   ): Unit = {
+    val system = context.system
+    if (!AllocationRuntime(system).conk) {
+      startLoaders(eagerSources, totalSources)
+      return
+    }
+
+    val members = Cluster(system).state.members.iterator.filter(_.status == MemberStatus.Up)
+      .map(_.address.toString).toVector.sorted
+    val startupConfig = config
+    val settings = LoadBalanceSettings.read(startupConfig)
+    val (maxDepth, tolerance) = LoadBalanceSettings.conkParameters(startupConfig)
+    val weighting = LoadBalanceSettings.conkWeighting(startupConfig)
+    val weightReport = LoadBalanceSettings.conkWeightReport(startupConfig)
+    def createEstimator(): Option[InitialWorkloadEstimator] = {
+      def demand(includeCorridor: Boolean): InitialWorkloadEstimator = {
+        val (windowTicks, microFactor) = LoadBalanceSettings.conkDemandParameters(startupConfig)
+        val corridor = Option.when(includeCorridor)(LoadBalanceSettings.conkCorridorParameters(startupConfig))
+        ModelBindings.active.localDemandEstimator(windowTicks, microFactor, corridor)
+      }
+      def degree(): InitialWorkloadEstimator = {
+        val (incoming, outgoing) = LoadBalanceSettings.conkDegreeParameters(startupConfig)
+        ModelBindings.active.degreeEstimator(incoming, outgoing)
+      }
+      def betweenness(): InitialWorkloadEstimator = {
+        val (file, nodeFactor, linkFactor) = LoadBalanceSettings.conkBetweennessParameters(startupConfig)
+        BetweennessWeights.read(file, nodeFactor, linkFactor)
+      }
+
+      weighting match {
+        case "local-demand" => Some(demand(includeCorridor = false))
+        case "corridor" => Some(demand(includeCorridor = true))
+        case "degree" => Some(degree())
+        case "betweenness" => Some(betweenness())
+        case "combined" => Some(InitialWorkloadEstimator.combine(demand(includeCorridor = true), degree(), betweenness()))
+        case _ => None
+      }
+    }
+    val controller = createSingletonProxy(LOAD_BALANCE_MANAGER_ACTOR_NAME)
+    val directory = SpatialDirectoryRuntime(system)
+    implicit val timeout: Timeout = Timeout(30.seconds)
+    implicit val ec: scala.concurrent.ExecutionContext = context.dispatcher
+    val io = system.dispatchers.lookup("pekko.actor.io-dispatcher")
+
+    logInfo(s"[CONK-WEIGHTING] profile=$weighting")
+    Future(ConkScenario.prepare(eagerSources ++ progressive, members, settings.worldBounds,
+      maxDepth, tolerance, createEstimator(), weightReport))(io)
+      .flatMap { prepared =>
+        val requestId = java.util.UUID.randomUUID().toString
+        (controller ? PrepareConkPlan(requestId, prepared.placement)).flatMap {
+          case ConkPlanReady(`requestId`) =>
+            val batches = prepared.assignments.grouped(1000)
+            def publishNext(): Future[ConkScenario.Prepared] =
+              if (!batches.hasNext) Future.successful(prepared)
+              else directory.publish(java.util.UUID.randomUUID().toString, batches.next(), members.toSet)
+                .flatMap(_ => publishNext())
+            publishNext()
+          case ConkPlanRejected(`requestId`, reason) => Future.failed(new IllegalStateException(reason))
+          case _ => Future.failed(new IllegalStateException("uncorrelated CONK startup reply"))
+        }
+      }.map(prepared => LoadDataManager.ConkPrepared(Right(prepared), eagerSources, totalSources))
+      .recover { case NonFatal(error) => LoadDataManager.ConkPrepared(Left(error.getMessage), eagerSources, totalSources) }
+      .pipeTo(self)
+  }
+
+  private def startLoaders(eagerSources: List[ActorDataSource], totalSources: Int): Unit = {
     creatorRef = createCreatorLoadData(totalSources)
     creatorPoolRef = createCreatorPoolLoadData(totalSources)
 
@@ -403,6 +490,8 @@ class LoadDataManager(
 }
 
 object LoadDataManager {
+  private[load] final case class ConkPrepared(result: Either[String, ConkScenario.Prepared],
+    eagerSources: List[ActorDataSource], totalSources: Int)
 
   /** Internal self-message carrying the result of `ScenarioPreflightValidator.validate`, along
     * with the state `loadData` needs to resume (or abort) once the async scan completes. Never

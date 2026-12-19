@@ -111,11 +111,12 @@ class RemoteShardAllocator(client: ActorRef, typeName: String, address: Address)
 }
 
 class AllocationRuntime(system: ExtendedActorSystem) extends Extension {
-  val enabled: Boolean = org.interscity.htc.core.api.SimulatorSettingsRegistry.overlay(system.settings.config).getBoolean("htc.load-balance-manager.enabled")
+  private def config = org.interscity.htc.core.api.SimulatorSettingsRegistry.overlay(system.settings.config)
+  val enabled: Boolean = config.getBoolean("htc.load-balance-manager.enabled")
+  val conk: Boolean = core.actor.manager.loadbalance.strategy.LoadBalanceSettings.conkEnabled(config)
   def validateSettings(): Unit = {
-    val requested = org.interscity.htc.core.api.SimulatorSettingsRegistry.overlay(system.settings.config)
-      .getBoolean("htc.load-balance-manager.enabled")
-    require(requested == enabled,
+    require(config.getBoolean("htc.load-balance-manager.enabled") == enabled &&
+      core.actor.manager.loadbalance.strategy.LoadBalanceSettings.conkEnabled(config) == conk,
       "Load balancing mode changed after shard preparation; reset the engine JVM before applying the new mode")
   }
   private val name = "allocation-authority"

@@ -3,7 +3,7 @@ package model.hybrid.entity.state
 
 import core.types.Tick
 
-import org.interscity.htc.core.entity.state.BaseState
+import org.interscity.htc.core.entity.state.{ BaseState, SpatialPosition, SpatialState }
 import org.interscity.htc.model.hybrid.entity.state.enumeration.SimulationModeEnum
 import com.fasterxml.jackson.databind.annotation.{ JsonDeserialize, JsonSerialize }
 import org.interscity.htc.model.hybrid.entity.state.model.LinkRegistry
@@ -80,7 +80,13 @@ case class RailLinkState(
 ) extends BaseState(
       startTick = startTick,
       scheduleOnTimeManager = scheduleOnTimeManager
-    ) {
+    ) with SpatialState {
+
+  override def initialSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    for {
+      start <- nodePosition(from)
+      end <- nodePosition(to)
+    } yield SpatialPosition.midpoint(start, end)
 
   /** Calculate effective speed considering gradient and curvature.
     *

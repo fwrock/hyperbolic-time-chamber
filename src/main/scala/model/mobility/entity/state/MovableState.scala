@@ -1,7 +1,7 @@
 package org.interscity.htc
 package model.mobility.entity.state
 
-import org.interscity.htc.core.entity.state.BaseState
+import org.interscity.htc.core.entity.state.{ BaseState, SpatialPosition, SpatialState }
 import org.interscity.htc.core.enumeration.ReportTypeEnum
 import org.interscity.htc.model.mobility.entity.state.enumeration.{ ActorTypeEnum, MovableStatusEnum }
 import org.interscity.htc.model.mobility.entity.state.enumeration.MovableStatusEnum.RouteWaiting
@@ -28,7 +28,13 @@ abstract class MovableState(
       startTick = startTick,
       reporterType = reporterType,
       scheduleOnTimeManager = scheduleOnTimeManager
-    ) {
+    ) with SpatialState {
+
+  override def initialSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    nodePosition(origin)
+
+  override def currentSpatialPosition(nodePosition: Long => Option[SpatialPosition]): Option[SpatialPosition] =
+    nodePosition(if (movableCurrentNode == 0L) origin else movableCurrentNode)
 
   var pendingEntryOffer: Option[org.interscity.htc.model.disruption.LinkEntryOffer] = None
   var entryOfferConsent: Option[org.interscity.htc.model.disruption.EntryOfferToken] = None
